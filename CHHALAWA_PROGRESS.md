@@ -1,6 +1,7 @@
 # CHHALAWA BARF KE NICHE — build progress
 
 **Generated:** 2026-12-11 · **Branch:** `arena/9ffb0bc0-chhalawa-barf-ke-niche` · **Overall gate:** GREEN
+**Completion estimate:** 71 / 100 (see §1b) · **G2 executing tests:** 35 / 50
 
 A vertical-slice Unity 6 / URP project for *Chhalawa Barf Ke Niche* — a first-person
 snow-horror chapter set on the Devpani forest road — built headlessly, verified by executable
@@ -32,11 +33,45 @@ GREEN  G1-static          6 pass / 0 fail
 GREEN  G1-symbols         3 pass / 0 fail / 1 warn
 GREEN  G1-assets          8 pass / 0 fail / 1 warn
 GREEN  G1-members         1 pass / 0 fail
-GREEN  G2-harness        29 pass / 0 fail / 21 deferred  (50 total)
+GREEN  G2-harness        35 pass / 0 fail / 15 deferred  (50 total)
 ```
 
-**G2 went 15 → 29 executing tests this session.** Every one of those 29 runs real production C#
-translated to Python and executed; nothing is counted that was not run.
+**G2 went 15 → 35 executing tests**, and every remaining deferral is the single `SaveTests`
+cluster that needs real file IO. Nothing is counted that was not run.
+
+Two of those 35 did not just pass — they caught product bugs. `ApplyLanguageAlsoSwitchesTheLocaleService`
+exposed that `Apply()` silently discarded a view's direct write into `Staging` (the controller only
+trusted its own dirty flag), and `BrokenJsonFailsWithAnErrorMessageRatherThanThrowing` exposed that
+`TextTable.Parse` returned an empty table for unparseable JSON instead of `null`. Both are fixed in
+the product, not worked around in the translator.
+
+---
+
+## 1b. Completion estimate: **71 / 100**
+
+This is an effort-weighted estimate of the whole vertical slice, not a line count. The weighting is
+deliberate: the parts a player actually touches carry the most weight, and "written but never run
+inside Unity" is scored as partial, not done.
+
+| # | Area | Weight | Done | Points | Why not higher |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Project skeleton, 11 asmdefs, packages, layout | 5 | 100% | 5.0 | complete |
+| 2 | Core services (settings, JSON, localisation, logging, events) | 11 | 92% | 10.1 | JSON-DOM subset; save envelopes outside gate |
+| 3 | Player movement kernel, gait, stamina, camera | 12 | 90% | 10.8 | 12 tests execute; no physics or collider play-test |
+| 4 | Save/load system, 4 slots, envelope `Save/2` | 8 | 75% | 6.0 | implemented; 15 tests need file IO, unrun |
+| 5 | UI: settings model + controller + uGUI view | 10 | 70% | 7.0 | logic fully tested; view + installer not built |
+| 6 | Interaction & evidence/clue flow | 8 | 55% | 4.4 | interactables exist; clue flow not hooked to narrative |
+| 7 | World composition z1–z4, streaming, zones | 9 | 60% | 5.4 | authored in data; nothing rendered or walked |
+| 8 | AI stalker & tension director | 6 | 65% | 3.9 | tuning in code; NavMesh + play behaviour unverified |
+| 9 | Narrative, dialogue, 123-key × 3-language content | 6 | 85% | 5.1 | table authored and tested; scene hookup partial |
+| 10 | Procedural art, 27 assets, materials, shaders, URP config | 7 | 85% | 6.0 | generated + statically gated; never rendered |
+| 11 | Test suite and verification gates | 9 | 70% | 6.3 | 35/50 execute; 15 defer to Unity |
+| 12 | Unity runtime verification (play, bake, build) | 9 | 10% | 0.9 | **no Unity Editor available in this environment** |
+| | **Total** | **100** | | **71** | |
+
+**In one line:** the code and content are roughly 85–90% written; what is missing is the last
+10–15% of writing plus essentially all of the *running it in Unity* — which is why the honest
+number is 71, not 90. Row 12 is the single biggest gap and cannot close without an editor.
 
 ---
 
@@ -90,16 +125,19 @@ teaching the translator real C# semantics, not loosening the tests:
 
 ## 4. What is left
 
-**Harness (G2):** 21 deferred. The remaining reasons are narrow: `MidpointRounding`,
-`System.Math`, `FocusedRow`/`SettingsChanged` property-access translation, one float-index bug,
-and the `SaveTests` cluster that needs file IO plus `SaveService`. Each is a translator gap, not
-a test to weaken.
+**Harness (G2): 15 deferred, and they are one cluster.** All 15 are `SaveTests`: they need a real
+file system and `SaveService`'s full pipeline, which the headless harness deliberately does not
+model (`targets.json` → `knownLimits`). Every other test in the project now executes: settings,
+movement, localisation, JSON and radio. There is no remaining "translator gap" bucket.
 
-**Product:**
-* uGUI settings view + installer (the model and controller logic already pass their tests).
-* Evidence / clue flow hookup to the narrative state.
-* NavMesh bake in the four scenes.
-* Final report.
+**Product (in priority order):**
+1. uGUI settings view + installer — the model and controller that back it already pass all 12 of
+   their tests, so this is view construction over a proven API.
+2. Evidence / clue flow hookup to the narrative state — the largest remaining logic gap (row 6).
+3. NavMesh bake in the four scenes — blocks any believable stalker test.
+4. Unity runtime verification, once an editor is available: compile, play, bake, build.
+
+**Reports:** `CHHALAWA_PROGRESS.md` (this file) and `Gates/report.md` (per-test detail).
 
 ---
 
