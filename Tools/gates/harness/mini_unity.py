@@ -236,7 +236,9 @@ class Mathf:
         return a + (b - a) * t
 
     @staticmethod
-    def Abs(v): return abs(v)
+    def Abs(v):
+        # `abs` already preserves int/float; kept explicit so a loop counter stays an int.
+        return abs(v)
 
     @staticmethod
     def Max(*args): return max(args)
@@ -245,7 +247,11 @@ class Mathf:
     def Min(*args): return min(args)
 
     @staticmethod
-    def Sign(v): return 1.0 if v >= 0 else -1.0
+    def Sign(v):
+        # Unity's Mathf.Sign returns 1/-1 as a float, but `int + float` poisons any index arithmetic
+        # built on it; keep the integer type when the input is an integer.
+        sign = 1 if v >= 0 else -1
+        return sign if isinstance(v, int) else float(sign)
 
     @staticmethod
     def Sqrt(v): return math.sqrt(max(0.0, v))
@@ -493,6 +499,30 @@ def CS_fields(cls):
     return [CS_field_info(name) for name in names]
 
 
+def CS_format(culture, fmt, *args):
+    """`string.Format([culture,] format, args)` — `{0}`-style placeholders over positional args."""
+    if culture is not None and args:
+        # CS_format(fmt, first, rest...) — the culture slot only appears when a culture was passed.
+        args = (fmt,) + args
+        fmt = culture
+    if not isinstance(fmt, str):
+        return str(fmt)
+    positional = args[0] if len(args) == 1 and isinstance(args[0], (list, tuple)) else args
+    try:
+        return fmt.format(*positional)
+    except (IndexError, KeyError, ValueError):
+        return fmt
+
+
+def CS_compare_ordinal(a, ai, b, bi, n):
+    """`string.CompareOrdinal(a, ai, b, bi, n)` — ordinal comparison of two substrings."""
+    left = a[ai:ai + n] if a is not None else ""
+    right = b[bi:bi + n] if b is not None else ""
+    if left == right:
+        return 0
+    return -1 if left < right else 1
+
+
 def CS_count(value):
     """`.Count` / `.Length`: a Python container's length, or the C# property when the type defines one."""
     try:
@@ -594,6 +624,8 @@ RUNTIME = {
     "CS_index_of": CS_index_of,
     "CS_post": CS_post,
     "CS_count": CS_count,
+    "CS_compare_ordinal": CS_compare_ordinal,
+    "CS_format": CS_format,
     "CS_field_info": CS_field_info,
     "CS_fields": CS_fields,
     "CS_pair_type": CS_pair_type,

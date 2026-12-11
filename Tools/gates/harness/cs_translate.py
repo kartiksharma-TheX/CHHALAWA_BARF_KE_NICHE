@@ -455,12 +455,41 @@ class Translator:
         except Exception:
             return 0
 
+    # C# base types that have a direct Python meaning. Anything else (a project interface, a generic
+    # base) is dropped: the translated class has no equivalent inheritance and keeping the name would
+    # only produce a NameError.
+    _PYTHON_BASES = {
+        "Exception": "Exception",
+        "SystemException": "Exception",
+        "ArgumentException": "Exception",
+        "InvalidOperationException": "Exception",
+        "NotSupportedException": "Exception",
+    }
+
+    def _python_bases(self, header: str) -> str:
+        """`": Exception, IDisposable"` -> `"(Exception)"` for the emitted class statement.
+
+        Constructors that chain to `base(...)` rely on this: a translated
+        `class JsonParseException:` with `super().__init__(message)` calls `object.__init__`, which
+        takes no message.
+        """
+        match = re.search(r"^\s*:\s*([^{]+)", header or "")
+        if not match:
+            return ""
+        bases = []
+        for entry in match.group(1).split(","):
+            base = entry.strip().split("<")[0].strip()
+            py = self._PYTHON_BASES.get(base)
+            if py and py not in bases:
+                bases.append(py)
+        return f"({', '.join(bases)})" if bases else ""
+
     def _translate_type(self, kind: str, name: str, namespace: str, body: str, header: str) -> None:
         info = TranslatedType(kind, name, namespace)
         self.current_fields = set()
         self._class_name = name
         self._pending_fields: list[str] = []
-        lines = [f"class {name}:"]
+        lines = [f"class {name}{self._python_bases(header)}:"]
 
         # A field initialiser may call another member of the same type (`s_enabled = CreateDefaults()`),
         # which does not exist yet while the class body is executing. Defer those after the class.
@@ -1079,12 +1108,30 @@ class Translator:
         start = text.find("{")
         if start < 0:
             raise TranslateError("missing body")
+        # Braces inside a string literal are data, not structure: a test that parses `"{ not json"`
+        # would otherwise make this scan run off the end of the member and report "unbalanced body",
+        # silently dropping the whole method.
         depth = 0
+        in_str = False
         i = start
         while i < len(text):
-            if text[i] == "{":
+            ch = text[i]
+            if in_str:
+                if ch == "\\":
+                    i += 2
+                    continue
+                if ch == '"':
+                    in_str = False
+                i += 1
+                continue
+            if ch == '"':
+                in_str = True
+            elif ch == "\'":
+                i += 4 if text[i + 1:i + 2] == "\\" else 3
+                continue
+            elif ch == "{":
                 depth += 1
-            elif text[i] == "}":
+            elif ch == "}":
                 depth -= 1
                 if depth == 0:
                     return text[start + 1:i]
@@ -1725,6 +1772,12 @@ class Translator:
         (r"\bfalse\b", "False"),
         (r"\bthis\b", "self"),
         (r"!\s*(?!=)", "not "),
+        # Culture handling has no analogue in the harness, and the invariant culture is Python's
+        # default for number formatting, so the member access drops to `None` (an ignored argument).
+        (r"\bSystem\.Globalization\.CultureInfo\.InvariantCulture\b", "None"),
+        (r"\bCultureInfo\.InvariantCulture\b", "None"),
+        (r"\bSystem\.Globalization\.NumberStyles\.[A-Za-z_]+\b", "None"),
+        (r"\bNumberStyles\.[A-Za-z_]+\b", "None"),
     ]
 
     def _expr(self, expr: str) -> str:
@@ -1873,8 +1926,11 @@ class Translator:
         # ref/out arguments: the harness models structs as mutable objects, so the modifiers drop away.
         # `in` also appears in prose inside string literals, hence the string-aware application.
         expr = apply_outside_strings(expr, r"\b(?:ref|out|in)\s+(?=[A-Za-z_])", "")
+        # Applied outside string literals: a JSON parser compares against the literal text `"true"`,
+        # and a blanket rewrite turns that into `"True"`, so the parser stops recognising its own
+        # input. Same for prose containing `null`, `this` or a stray `!`.
         for pattern, replacement in self._SIMPLE_REPLACEMENTS:
-            expr = re.sub(pattern, replacement, expr)
+            expr = apply_outside_strings(expr, pattern, replacement)
 
         # `MemberwiseClone()` is a shallow copy of the receiver: the object's own fields on a new instance.
         expr = re.sub(r"\bMemberwiseClone\(\)", "CS_memberwise_clone(self)", expr)
@@ -2017,8 +2073,21 @@ class Translator:
                       lambda m: (f"{m.group(1)}.append({m.group(2)})") if m.group(1).endswith("_pages")
                       else f"{m.group(1)}.append({m.group(2)})", expr)
         expr = re.sub(r"\b([A-Za-z_][\w\.]*)\.Contains\(([^()]*)\)", r"(\2 in \1)", expr)
+        expr = self._rewrite_member_call(
+            expr, "Contains", lambda receiver, args: f"({args} in {receiver})")
         expr = re.sub(r"\b([A-Za-z_][\w\.]*)\.Remove\(([^()]*)\)", r"CS_remove(\1, \2)", expr)
         expr = re.sub(r"\bstring\.Empty\b", '""', expr)
+        # `string.Format(fmt, args)`; a culture argument arrives here already reduced to `None`.
+        expr = re.sub(r"\bstring\.Format\(\s*None\s*,\s*", "CS_format(None, ", expr)
+        expr = re.sub(r"\bstring\.Format\(", "CS_format(", expr)
+        # `string.CompareOrdinal(a, ai, b, bi, n)` compares a substring without allocating one. The
+        # argument regex allows one level of nested parens, because arguments are translated first
+        # (`CS_count(literal)`) by the time this pass runs.
+        expr = re.sub(r"\bstring\.CompareOrdinal\(([^,]*?(?:\([^()]*\))?[^,]*),\s*([^,]*?(?:\([^()]*\))?[^,]*),\s*"
+                      r"([^,]*?(?:\([^()]*\))?[^,]*),\s*([^,]*?(?:\([^()]*\))?[^,]*),\s*"
+                      r"([^,()]*?(?:\([^()]*\))?[^,()]*)\)",
+                      lambda m: f"CS_compare_ordinal({m.group(1)}, {m.group(2)}, {m.group(3)}, "
+                                f"{m.group(4)}, {m.group(5)})", expr)
         expr = re.sub(r"\bnameof\(([^)]*)\)", lambda m: f'"{m.group(1).split(".")[-1]}"', expr)
 
         # Extension-method calls: `value.Method(args)` -> `Method(value, args)`.
@@ -2085,14 +2154,23 @@ class Translator:
         return out
 
     def _to_string_calls(self, expr: str) -> str:
-        """`X.ToString()` / `X.ToString(fmt)` -> `CS_to_string(X)`, for any receiver shape.
+        """`X.ToString()` / `X.ToString(fmt)` -> `CS_to_string(X)`, for any receiver shape."""
+        return self._rewrite_member_call(
+            expr, "ToString", lambda receiver, _args: f"CS_to_string({receiver})")
 
-        A receiver may be a parenthesised call (`(Mathf.Round(n)).ToString(P)`), so the receiver is
-        found by walking back to the matching `(`/`.` rather than by a regex over a flat pattern.
+    def _rewrite_member_call(self, expr: str, method: str,
+                             build) -> str:
+        """Rewrites `RECEIVER.method(args)` for any receiver shape via `build(receiver, args)`.
+
+        A receiver is not always a dotted name: `(Mathf.Round(n)).ToString(P)` and
+        `controller.DescribeFocusedRow().Contains(":")` both end in a call, so the receiver has to be
+        found by walking back over a balanced `(...)` span. A flat regex over `[\w.]*` silently skips
+        those and leaves the .NET method name to raise at runtime.
         """
         search_from = 0
+        pattern = re.compile(rf"\.{re.escape(method)}\s*\(")
         while True:
-            match = re.search(r"\.ToString\s*\(", expr[search_from:])
+            match = pattern.search(expr, search_from)
             if not match:
                 return expr
             dot = search_from + match.start()
@@ -2100,6 +2178,7 @@ class Translator:
             close_paren = find_matching(expr, open_paren, "(", ")")
             if close_paren < 0:
                 return expr
+            args = expr[open_paren + 1:close_paren]
             # Walk back over the receiver: identifier chars, or a parenthesised subexpression.
             end = dot
             start = end
@@ -2119,7 +2198,7 @@ class Translator:
                 search_from = dot + 1
                 continue
             receiver = expr[start:end].lstrip(".")
-            replacement = f"CS_to_string({receiver})"
+            replacement = build(receiver, args)
             expr = expr[:start] + replacement + expr[close_paren + 1:]
             search_from = start + len(replacement)
 
@@ -2163,6 +2242,76 @@ class Translator:
             expr = expr[:start] + replacement + expr[close_paren + 1:]
             search_from = start + len(replacement)
 
+    @staticmethod
+    def _mask_literals(text: str) -> str:
+        """Same-length copy of `text` with the contents of every string/char literal blanked."""
+        out = list(text)
+        quote = None
+        i = 0
+        while i < len(out):
+            ch = out[i]
+            if quote:
+                if ch == "\\":
+                    out[i] = "_"
+                    if i + 1 < len(out):
+                        out[i + 1] = "_"
+                    i += 2
+                    continue
+                if ch == quote:
+                    quote = None
+                    out[i] = "_"
+                else:
+                    out[i] = "_"
+            elif ch in "\"'":
+                quote = ch
+                out[i] = "_"
+            i += 1
+        return "".join(out)
+
+    @staticmethod
+    def _span_in_string(text: str, index: int) -> bool:
+        """True when `index` sits inside a literal that also contains an unbalanced brace.
+
+        `Foo("{ not json", out var error)` puts the `out` token between two literals, so the start
+        index alone looks safe; but the argument list the walker reconstructs would span the `{`.
+        """
+        # Find the literal that *contains* `index` by scanning from the start of the text: a plain
+        # rfind would land on the closing quote of the previous literal and pick the wrong span.
+        quote_start = -1
+        escaped = False
+        i = 0
+        while i < index:
+            ch = text[i]
+            if escaped:
+                escaped = False
+            elif ch == "\\":
+                escaped = True
+            elif ch == '"':
+                quote_start = -1 if quote_start >= 0 else i
+            i += 1
+        if quote_start < 0:
+            return False
+        segment = text[quote_start:index]
+        return segment.count("{") != segment.count("}") or segment.count("(") != segment.count(")")
+
+    @staticmethod
+    def _index_in_string(text: str, index: int) -> bool:
+        """True when `text[index]` sits inside a quoted literal."""
+        quote = None
+        i = 0
+        while i < index:
+            ch = text[i]
+            if quote:
+                if ch == "\\":
+                    i += 2
+                    continue
+                if ch == quote:
+                    quote = None
+            elif ch in "\"'":
+                quote = ch
+            i += 1
+        return quote is not None
+
     def _out_arguments(self, expr: str) -> str:
         """`X.M(a, out var v)` -> one call that returns `(value, out)` and binds `v`.
 
@@ -2176,13 +2325,27 @@ class Translator:
             match = pattern.search(expr, search_from)
             if not match:
                 return expr
+            # Prose can contain the keyword: `"normalized value is out of range."` is a message, not
+            # an out argument, and rewriting it corrupts the call it sits in. The receiver of the
+            # enclosing call has to be checked too: `Parse("{ not json", out var error)` has the
+            # `out` outside the literal, but its argument list is inside the JSON being parsed, and a
+            # brace there makes the walking below pick the wrong span. Such a call stays a plain
+            # 2-tuple, which is what the translated `out`-returning method already returns.
+            if self._index_in_string(expr, match.start()) or self._span_in_string(expr, match.start()):
+                search_from = match.end()
+                continue
             name = match.group(1)
-            # Walk back to the '(' that opens the argument list containing this `out`.
+            # Walk back to the '(' that opens the argument list containing this `out`. Braces and
+            # parens inside a literal are data: `Parse("{ not json", out var error)` must walk past
+            # the `{` in the JSON, or the span it picks starts at the wrong place and the whole call
+            # is left untranslated (the callee then returns a raw 2-tuple). Masking the literals
+            # keeps the indices aligned while making their contents inert.
+            scan = self._mask_literals(expr)
             depth = 0
             k = match.start()
             open_paren = -1
             while k >= 0:
-                ch = expr[k]
+                ch = scan[k]
                 if ch in ")]}":
                     depth += 1
                 elif ch in "([{":

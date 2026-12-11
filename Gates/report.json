@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T17:53:42Z",
+  "generatedAt": "2026-12-11T18:18:56Z",
   "overall": "GREEN",
   "gates": [
     {
@@ -136,10 +136,10 @@
       "exitCode": 0,
       "summary": {
         "status": "GREEN",
-        "pass": 29,
+        "pass": 35,
         "fail": 0,
         "warn": 0,
-        "skip": 21,
+        "skip": 15,
         "total": 50
       },
       "failedChecks": [],
@@ -175,27 +175,27 @@
         "SKIP SaveTests.SaveFileNameForSlotIsStable \u2014 outside harness scope: SaveService",
         "SKIP SaveTests.SavingStampsVersionBuildAndReason \u2014 outside harness scope: SaveGameData",
         "PASS SettingsMenuTests.EveryPageHasRowsAndEveryRowBelongsToAPage",
-        "SKIP SettingsMenuTests.EveryRowRoundTripsThroughThePersistedSchema \u2014 unresolved symbol: name 'MidpointRounding' is not defined",
+        "PASS SettingsMenuTests.EveryRowRoundTripsThroughThePersistedSchema",
         "PASS SettingsMenuTests.RowValuesAreClampedToTheirDeclaredRange",
         "PASS SettingsMenuTests.QualityPresetWritesThroughToTheConcreteGraphicsSettings",
         "PASS SettingsMenuTests.CycleEnumWrapsInBothDirections",
         "PASS SettingsMenuTests.MicOptInAcknowledgesItsDisclosure",
         "PASS SettingsMenuTests.ControllerOpensOnAnEnabledRowOfTheFirstPage",
         "PASS SettingsMenuTests.PagingWrapsAndAlwaysLandsOnARow",
-        "SKIP SettingsMenuTests.EditsAreStagedUntilApplied \u2014 signature mismatch: list indices must be integers or slices, not float",
+        "PASS SettingsMenuTests.EditsAreStagedUntilApplied",
         "PASS SettingsMenuTests.RevertDiscardsStagedEdits",
-        "SKIP SettingsMenuTests.StepFocusedChangesTheValueAndCommitsOnApply \u2014 unresolved symbol: name 'FocusedRow' is not defined",
+        "PASS SettingsMenuTests.StepFocusedChangesTheValueAndCommitsOnApply",
         "PASS SettingsMenuTests.ResetPageRestoresShippedDefaults",
-        "SKIP SettingsMenuTests.ApplyLanguageAlsoSwitchesTheLocaleService \u2014 unresolved symbol: name 'SettingsChanged' is not defined",
-        "SKIP SettingsMenuTests.ViewsExposeLabelsValuesAndModifiedFlags \u2014 unresolved symbol: name 'System' is not defined",
+        "PASS SettingsMenuTests.ApplyLanguageAlsoSwitchesTheLocaleService",
+        "PASS SettingsMenuTests.ViewsExposeLabelsValuesAndModifiedFlags",
         "PASS SettingsMenuTests.TextTableParsesTheChapterOneTableInAllThreeLanguages",
         "PASS SettingsMenuTests.CorruptTextTableFallsBackToEmptyAndReportsAnError",
         "PASS RadioAndSubtitleTests.HookLineResolvesVerbatimInHinglish",
         "PASS RadioAndSubtitleTests.HookLineResolvesInAllThreeShippingLanguages",
         "PASS RadioAndSubtitleTests.MissingKeyFallsBackInsteadOfThrowing",
         "PASS RadioAndSubtitleTests.TableReportsItsEntryCount",
-        "SKIP RadioAndSubtitleTests.BrokenJsonFailsWithAnErrorMessageRatherThanThrowing \u2014 unresolved member: 'RadioAndSubtitleTests' object has no attribute 'BrokenJsonFailsWithAnErrorMessageRatherThanThrowing'",
-        "G2-harness: 29 passed, 0 failed, 0 errors, 21 deferred to Unity Test Runner (50 total)"
+        "PASS RadioAndSubtitleTests.BrokenJsonFailsWithAnErrorMessageRatherThanThrowing",
+        "G2-harness: 35 passed, 0 failed, 0 errors, 15 deferred to Unity Test Runner (50 total)"
       ]
     }
   ],

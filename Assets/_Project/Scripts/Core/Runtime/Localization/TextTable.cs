@@ -58,8 +58,12 @@ namespace Chhalawa.Core.Localization
             error = null;
             if (!JsonValue.TryParse(json, out var root, out var parseError))
             {
+                // Unparseable JSON is not a table at all, so there is nothing to hand back: return null
+                // and let the caller fall back to code strings. A table that parses but has the wrong
+                // shape is a different case — that one comes back empty *with* an error, because the
+                // document was readable and the diagnostic is what the author needs.
                 error = parseError;
-                return Empty();
+                return null;
             }
 
             var keys = root["keys"];
