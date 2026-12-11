@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T17:47:53Z",
+  "generatedAt": "2026-12-11T17:53:42Z",
   "overall": "GREEN",
   "gates": [
     {
@@ -136,10 +136,10 @@
       "exitCode": 0,
       "summary": {
         "status": "GREEN",
-        "pass": 23,
+        "pass": 29,
         "fail": 0,
         "warn": 0,
-        "skip": 27,
+        "skip": 21,
         "total": 50
       },
       "failedChecks": [],
@@ -175,27 +175,27 @@
         "SKIP SaveTests.SaveFileNameForSlotIsStable \u2014 outside harness scope: SaveService",
         "SKIP SaveTests.SavingStampsVersionBuildAndReason \u2014 outside harness scope: SaveGameData",
         "PASS SettingsMenuTests.EveryPageHasRowsAndEveryRowBelongsToAPage",
-        "SKIP SettingsMenuTests.EveryRowRoundTripsThroughThePersistedSchema \u2014 unresolved member: 'TouchLayoutSettings' object has no attribute 'version'",
-        "SKIP SettingsMenuTests.RowValuesAreClampedToTheirDeclaredRange \u2014 signature mismatch: 'NoneType' object is not callable",
-        "SKIP SettingsMenuTests.QualityPresetWritesThroughToTheConcreteGraphicsSettings \u2014 signature mismatch: 'NoneType' object is not callable",
-        "SKIP SettingsMenuTests.CycleEnumWrapsInBothDirections \u2014 signature mismatch: 'NoneType' object is not callable",
-        "SKIP SettingsMenuTests.MicOptInAcknowledgesItsDisclosure \u2014 signature mismatch: 'NoneType' object is not callable",
+        "SKIP SettingsMenuTests.EveryRowRoundTripsThroughThePersistedSchema \u2014 unresolved symbol: name 'MidpointRounding' is not defined",
+        "PASS SettingsMenuTests.RowValuesAreClampedToTheirDeclaredRange",
+        "PASS SettingsMenuTests.QualityPresetWritesThroughToTheConcreteGraphicsSettings",
+        "PASS SettingsMenuTests.CycleEnumWrapsInBothDirections",
+        "PASS SettingsMenuTests.MicOptInAcknowledgesItsDisclosure",
         "PASS SettingsMenuTests.ControllerOpensOnAnEnabledRowOfTheFirstPage",
         "PASS SettingsMenuTests.PagingWrapsAndAlwaysLandsOnARow",
         "SKIP SettingsMenuTests.EditsAreStagedUntilApplied \u2014 signature mismatch: list indices must be integers or slices, not float",
-        "SKIP SettingsMenuTests.RevertDiscardsStagedEdits \u2014 signature mismatch: 'NoneType' object is not callable",
-        "SKIP SettingsMenuTests.StepFocusedChangesTheValueAndCommitsOnApply \u2014 unresolved member: 'property' object has no attribute 'IsEnabled'",
+        "PASS SettingsMenuTests.RevertDiscardsStagedEdits",
+        "SKIP SettingsMenuTests.StepFocusedChangesTheValueAndCommitsOnApply \u2014 unresolved symbol: name 'FocusedRow' is not defined",
         "PASS SettingsMenuTests.ResetPageRestoresShippedDefaults",
-        "SKIP SettingsMenuTests.ApplyLanguageAlsoSwitchesTheLocaleService \u2014 signature mismatch: 'NoneType' object is not callable",
-        "SKIP SettingsMenuTests.ViewsExposeLabelsValuesAndModifiedFlags \u2014 unresolved member: 'int' object has no attribute 'Globalization'",
+        "SKIP SettingsMenuTests.ApplyLanguageAlsoSwitchesTheLocaleService \u2014 unresolved symbol: name 'SettingsChanged' is not defined",
+        "SKIP SettingsMenuTests.ViewsExposeLabelsValuesAndModifiedFlags \u2014 unresolved symbol: name 'System' is not defined",
         "PASS SettingsMenuTests.TextTableParsesTheChapterOneTableInAllThreeLanguages",
         "PASS SettingsMenuTests.CorruptTextTableFallsBackToEmptyAndReportsAnError",
         "PASS RadioAndSubtitleTests.HookLineResolvesVerbatimInHinglish",
-        "SKIP RadioAndSubtitleTests.HookLineResolvesInAllThreeShippingLanguages \u2014 unresolved member: 'AssertionLibrary' object has no attribute 'IsNotEmpty'",
+        "PASS RadioAndSubtitleTests.HookLineResolvesInAllThreeShippingLanguages",
         "PASS RadioAndSubtitleTests.MissingKeyFallsBackInsteadOfThrowing",
         "PASS RadioAndSubtitleTests.TableReportsItsEntryCount",
         "SKIP RadioAndSubtitleTests.BrokenJsonFailsWithAnErrorMessageRatherThanThrowing \u2014 unresolved member: 'RadioAndSubtitleTests' object has no attribute 'BrokenJsonFailsWithAnErrorMessageRatherThanThrowing'",
-        "G2-harness: 23 passed, 0 failed, 0 errors, 27 deferred to Unity Test Runner (50 total)"
+        "G2-harness: 29 passed, 0 failed, 0 errors, 21 deferred to Unity Test Runner (50 total)"
       ]
     }
   ],

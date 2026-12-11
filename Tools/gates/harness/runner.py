@@ -244,13 +244,18 @@ def build_namespace(production_files: list[Path], extensions: dict[str, str] | N
     for class_name in re.findall(r"^class ([A-Za-z_]\w*)", "\n".join(module_lines), flags=re.MULTILINE):
         module_lines.append(f"{class_name} = {class_name}")
 
-    # Expose static methods of static helper classes (Mathf-style, GaitExtensions-style) at module level
-    # so translated extension calls and C# static-class usage resolve.
+    # Expose the *static methods* of static helper classes (Mathf-style, GaitExtensions-style) at module
+    # level so translated extension calls and C# static-class usage resolve. Data attributes must not be
+    # exported: a translated `static SettingRow Row(...)` also emits a class-level `Row = None` default,
+    # and exporting that shadowed the sibling static method of the same name — every `Row(...)` call
+    # then raised `'NoneType' object is not callable`.
     for class_name in re.findall(r"^class ([A-Za-z_]\w*)", "\n".join(module_lines), flags=re.MULTILINE):
         module_lines.append(
             f"for __n in dir({class_name}):\n"
             f"    if not __n.startswith('_'):\n"
-            f"        globals().setdefault(__n, getattr({class_name}, __n))\n")
+            f"        __v = getattr({class_name}, __n)\n"
+            f"        if callable(__v) or isinstance(__v, (staticmethod, classmethod)):\n"
+            f"            globals().setdefault(__n, __v)\n")
     code = "\n\n".join(module_lines)
     try:
         exec(compile(code, "<production>", "exec"), namespace)
@@ -321,6 +326,22 @@ class AssertionLibrary:
         if not a <= b:
             self._fail(message or f"Expected {a} <= {b}")
 
+    def IsEmpty(self, value, message=None):
+        if len_or_none(value):
+            self._fail(message or f"Expected an empty value but was {value!r}")
+
+    def IsNotEmpty(self, value, message=None):
+        if not len_or_none(value):
+            self._fail(message or "Expected a non-empty value but was empty")
+
+    def Contains(self, collection, item, message=None):
+        if item not in collection:
+            self._fail(message or f"Expected {item!r} in {collection!r}")
+
+    def DoesNotContain(self, collection, item, message=None):
+        if item in collection:
+            self._fail(message or f"Expected {item!r} not in {collection!r}")
+
     def Catch(self, action):
         try:
             action()
@@ -330,6 +351,14 @@ class AssertionLibrary:
 
     def Fail(self, message=None):
         self._fail(message or "Assert.Fail")
+
+
+def len_or_none(value) -> int:
+    """`Assert.IsEmpty` on either a container or a value with a `.Count` property."""
+    try:
+        return len(value)
+    except TypeError:
+        return getattr(value, "Count", 0) or 0
 
 
 def unknown_project_types(body: str) -> set[str]:

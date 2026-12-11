@@ -476,7 +476,7 @@ class Translator:
                                            rf"([A-Za-z_]\w*)\s*\([^;{{}}]*\)\s*(?:\{{|=>)", body)
                                        if not re.search(
                                            rf"\bstatic\b[^;{{}}]*\b{re.escape(m.group(2))}\s*\(", body)}
-        self._static_fields = set(self.current_fields)
+        self._static_fields = self._scan_static_fields(body)
         self._in_static_body = False
         chunks = self._prepare_overloads(chunks, name, lines)
 
@@ -534,6 +534,42 @@ class Translator:
         if base == "object":
             return "True"
         return f"isinstance({var}, {base})"
+
+    @staticmethod
+    def _scan_static_fields(body: str) -> set[str]:
+        """Names of fields declared `static` in this type body.
+
+        A regex cannot do this reliably: the declared type may be generic with a space in its argument
+        list (`static readonly Dictionary<Preset, Profile> s_profiles = ...`), `static` also introduces
+        properties and methods, and an initialiser may itself be a brace block. So scan each
+        declaration: after the word `static`, walk the declared type (balanced angles), take the
+        identifier after it, and require that the next non-space character is one of `=`, `;` or `,`.
+        A property has `{` there and a method has `(` — both are excluded by construction.
+
+        A `const` is implicitly static in C#, so it belongs here too (`AnalogDeadZone` is written bare
+        from any static body, exactly as the compiler allows).
+        """
+        names: set[str] = set()
+        for match in re.finditer(r"\b(?:static|const)\s+(?:readonly\s+)?", body):
+            cursor = match.end()
+            depth = 0
+            # Skip the declared type: identifiers, dots and a balanced `<...>` argument list.
+            while cursor < len(body):
+                char = body[cursor]
+                if char == "<":
+                    depth += 1
+                elif char == ">":
+                    depth -= 1
+                elif depth == 0 and not (char.isalnum() or char in "_. \t\r\n[]?,"):
+                    break
+                cursor += 1
+            declaration = body[match.end():cursor]
+            # The name is the *last* identifier before the terminator: `<...> s_profiles` ends there.
+            name_match = re.search(r"([A-Za-z_]\w*)\s*$", declaration)
+            terminator = re.match(r"\s*([=;,])", body[cursor:])
+            if name_match and terminator:
+                names.add(name_match.group(1))
+        return names
 
     def _prepare_overloads(self, chunks: list[str], type_name: str, lines: list[str]) -> list[str]:
         """C# may declare one method name several times; Python keeps only the last.
