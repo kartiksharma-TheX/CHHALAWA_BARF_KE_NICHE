@@ -1,0 +1,777 @@
+{
+  "generatedBy": "Tools/art_pipeline/generate_meshes.py",
+  "assets": [
+    {
+      "name": "bus",
+      "lodLevels": [],
+      "files": [
+        {
+          "mesh": "Assets/_Project/Art/Environment/SM_Bus.obj",
+          "collider": "Assets/_Project/Art/Environment/SM_Bus_collider.json",
+          "groups": {
+            "bus_body": {
+              "material": "M_Dhaba_TinShed",
+              "materialGuid": "88b36d9e33f30eacf0f2b641eefe0a35",
+              "vertices": 984,
+              "triangles": 594
+            },
+            "bus_interior": {
+              "material": "M_Character_WinterJacket",
+              "materialGuid": "46c6e2dbfe6d21a60386d6ed80b72541",
+              "vertices": 1106,
+              "triangles": 568
+            },
+            "bus_trim": {
+              "material": "M_Props_IronBukhari",
+              "materialGuid": "787ab41ce58eadbc2f255d7f2642d110",
+              "vertices": 2052,
+              "triangles": 1320
+            }
+          },
+          "boundsMin": [
+            -1.71,
+            0.0,
+            -5.19
+          ],
+          "boundsMax": [
+            1.71,
+            3.63,
+            5.19
+          ],
+          "sizeMeters": [
+            3.42,
+            3.63,
+            10.38
+          ],
+          "vertices": 4142,
+          "triangles": 2482
+        }
+      ],
+      "groups": {
+        "bus_body": {
+          "material": "M_Dhaba_TinShed",
+          "materialGuid": "88b36d9e33f30eacf0f2b641eefe0a35",
+          "vertices": 984,
+          "triangles": 594
+        },
+        "bus_interior": {
+          "material": "M_Character_WinterJacket",
+          "materialGuid": "46c6e2dbfe6d21a60386d6ed80b72541",
+          "vertices": 1106,
+          "triangles": 568
+        },
+        "bus_trim": {
+          "material": "M_Props_IronBukhari",
+          "materialGuid": "787ab41ce58eadbc2f255d7f2642d110",
+          "vertices": 2052,
+          "triangles": 1320
+        }
+      },
+      "boundsMin": [
+        -1.71,
+        0.0,
+        -5.19
+      ],
+      "boundsMax": [
+        1.71,
+        3.63,
+        5.19
+      ],
+      "sizeMeters": [
+        3.42,
+        3.63,
+        10.38
+      ],
+      "vertices": 4142,
+      "triangles": 2482
+    },
+    {
+      "name": "roadblock",
+      "lodLevels": [],
+      "files": [
+        {
+          "mesh": "Assets/_Project/Art/Environment/SM_Roadblock.obj",
+          "collider": "Assets/_Project/Art/Environment/SM_Roadblock_collider.json",
+          "groups": {
+            "roadblock_rocks": {
+              "material": "M_KathKuni_SlateStone",
+              "materialGuid": "807da5efd6a2c4ab03e2f3da5e7991fb",
+              "vertices": 1482,
+              "triangles": 858
+            },
+            "roadblock_ground": {
+              "material": "M_Terrain_FrozenSoil",
+              "materialGuid": "5d7f3e90828c41934782550b41b6fb32",
+              "vertices": 21,
+              "triangles": 12
+            },
+            "roadblock_tape": {
+              "material": "M_Props_WovenRug",
+              "materialGuid": "bf0ce314d1585523b9c92653931e4dc9",
+              "vertices": 130,
+              "triangles": 104
+            }
+          },
+          "boundsMin": [
+            -7.4503,
+            0.0,
+            -11.1758
+          ],
+          "boundsMax": [
+            2.3662,
+            2.9386,
+            9.0
+          ],
+          "sizeMeters": [
+            9.8165,
+            2.9386,
+            20.1758
+          ],
+          "vertices": 1633,
+          "triangles": 974
+        }
+      ],
+      "groups": {
+        "roadblock_rocks": {
+          "material": "M_KathKuni_SlateStone",
+          "materialGuid": "807da5efd6a2c4ab03e2f3da5e7991fb",
+          "vertices": 1482,
+          "triangles": 858
+        },
+        "roadblock_ground": {
+          "material": "M_Terrain_FrozenSoil",
+          "materialGuid": "5d7f3e90828c41934782550b41b6fb32",
+          "vertices": 21,
+          "triangles": 12
+        },
+        "roadblock_tape": {
+          "material": "M_Props_WovenRug",
+          "materialGuid": "bf0ce314d1585523b9c92653931e4dc9",
+          "vertices": 130,
+          "triangles": 104
+        }
+      },
+      "boundsMin": [
+        -7.4503,
+        0.0,
+        -11.1758
+      ],
+      "boundsMax": [
+        2.3662,
+        2.9386,
+        9.0
+      ],
+      "sizeMeters": [
+        9.8165,
+        2.9386,
+        20.1758
+      ],
+      "vertices": 1633,
+      "triangles": 974
+    },
+    {
+      "name": "dhaba",
+      "lodLevels": [],
+      "files": [
+        {
+          "mesh": "Assets/_Project/Art/Environment/SM_Dhaba.obj",
+          "collider": "Assets/_Project/Art/Environment/SM_Dhaba_collider.json",
+          "groups": {
+            "dhaba_timber": {
+              "material": "M_KathKuni_DeodarTimber",
+              "materialGuid": "becc6db23d3e0a2dfde443dd760192a8",
+              "vertices": 648,
+              "triangles": 324
+            },
+            "dhaba_tin": {
+              "material": "M_Dhaba_TinShed",
+              "materialGuid": "88b36d9e33f30eacf0f2b641eefe0a35",
+              "vertices": 229,
+              "triangles": 116
+            },
+            "dhaba_props": {
+              "material": "M_Props_CopperUtensil",
+              "materialGuid": "a38fb3c6160c73b3c57ac6cfdc52cd74",
+              "vertices": 2820,
+              "triangles": 1460
+            },
+            "dhaba_iron": {
+              "material": "M_Props_IronBukhari",
+              "materialGuid": "787ab41ce58eadbc2f255d7f2642d110",
+              "vertices": 886,
+              "triangles": 520
+            },
+            "dhaba_cloth": {
+              "material": "M_Props_WovenRug",
+              "materialGuid": "bf0ce314d1585523b9c92653931e4dc9",
+              "vertices": 96,
+              "triangles": 48
+            }
+          },
+          "boundsMin": [
+            -3.8,
+            0.0,
+            -2.95
+          ],
+          "boundsMax": [
+            3.8,
+            3.015,
+            3.5
+          ],
+          "sizeMeters": [
+            7.6,
+            3.015,
+            6.45
+          ],
+          "vertices": 4679,
+          "triangles": 2468
+        }
+      ],
+      "groups": {
+        "dhaba_timber": {
+          "material": "M_KathKuni_DeodarTimber",
+          "materialGuid": "becc6db23d3e0a2dfde443dd760192a8",
+          "vertices": 648,
+          "triangles": 324
+        },
+        "dhaba_tin": {
+          "material": "M_Dhaba_TinShed",
+          "materialGuid": "88b36d9e33f30eacf0f2b641eefe0a35",
+          "vertices": 229,
+          "triangles": 116
+        },
+        "dhaba_props": {
+          "material": "M_Props_CopperUtensil",
+          "materialGuid": "a38fb3c6160c73b3c57ac6cfdc52cd74",
+          "vertices": 2820,
+          "triangles": 1460
+        },
+        "dhaba_iron": {
+          "material": "M_Props_IronBukhari",
+          "materialGuid": "787ab41ce58eadbc2f255d7f2642d110",
+          "vertices": 886,
+          "triangles": 520
+        },
+        "dhaba_cloth": {
+          "material": "M_Props_WovenRug",
+          "materialGuid": "bf0ce314d1585523b9c92653931e4dc9",
+          "vertices": 96,
+          "triangles": 48
+        }
+      },
+      "boundsMin": [
+        -3.8,
+        0.0,
+        -2.95
+      ],
+      "boundsMax": [
+        3.8,
+        3.015,
+        3.5
+      ],
+      "sizeMeters": [
+        7.6,
+        3.015,
+        6.45
+      ],
+      "vertices": 4679,
+      "triangles": 2468
+    },
+    {
+      "name": "mansion",
+      "lodLevels": [],
+      "files": [
+        {
+          "mesh": "Assets/_Project/Art/Environment/SM_Mansion.obj",
+          "collider": "Assets/_Project/Art/Environment/SM_Mansion_collider.json",
+          "groups": {
+            "mansion_stone": {
+              "material": "M_KathKuni_SlateStone",
+              "materialGuid": "807da5efd6a2c4ab03e2f3da5e7991fb",
+              "vertices": 1125,
+              "triangles": 564
+            },
+            "mansion_timber": {
+              "material": "M_KathKuni_DeodarTimber",
+              "materialGuid": "becc6db23d3e0a2dfde443dd760192a8",
+              "vertices": 1968,
+              "triangles": 984
+            },
+            "mansion_roof": {
+              "material": "M_KathKuni_SlateRoof",
+              "materialGuid": "f589a126566038a482357ec41e147140",
+              "vertices": 376,
+              "triangles": 188
+            },
+            "mansion_shutters": {
+              "material": "M_Mansion_WeatheredShutter",
+              "materialGuid": "5d7870b3277ba361f84cf2e92a4a5e8c",
+              "vertices": 384,
+              "triangles": 192
+            }
+          },
+          "boundsMin": [
+            -6.4925,
+            0.0,
+            -5.4374
+          ],
+          "boundsMax": [
+            6.4925,
+            9.3935,
+            6.17
+          ],
+          "sizeMeters": [
+            12.985,
+            9.3935,
+            11.6074
+          ],
+          "vertices": 3853,
+          "triangles": 1928
+        }
+      ],
+      "groups": {
+        "mansion_stone": {
+          "material": "M_KathKuni_SlateStone",
+          "materialGuid": "807da5efd6a2c4ab03e2f3da5e7991fb",
+          "vertices": 1125,
+          "triangles": 564
+        },
+        "mansion_timber": {
+          "material": "M_KathKuni_DeodarTimber",
+          "materialGuid": "becc6db23d3e0a2dfde443dd760192a8",
+          "vertices": 1968,
+          "triangles": 984
+        },
+        "mansion_roof": {
+          "material": "M_KathKuni_SlateRoof",
+          "materialGuid": "f589a126566038a482357ec41e147140",
+          "vertices": 376,
+          "triangles": 188
+        },
+        "mansion_shutters": {
+          "material": "M_Mansion_WeatheredShutter",
+          "materialGuid": "5d7870b3277ba361f84cf2e92a4a5e8c",
+          "vertices": 384,
+          "triangles": 192
+        }
+      },
+      "boundsMin": [
+        -6.4925,
+        0.0,
+        -5.4374
+      ],
+      "boundsMax": [
+        6.4925,
+        9.3935,
+        6.17
+      ],
+      "sizeMeters": [
+        12.985,
+        9.3935,
+        11.6074
+      ],
+      "vertices": 3853,
+      "triangles": 1928
+    },
+    {
+      "name": "deodar",
+      "lodLevels": [
+        {
+          "lod": 0,
+          "mesh": "Assets/_Project/Art/Environment/SM_Deodar_Himalayan_LOD0.obj",
+          "collider": "Assets/_Project/Art/Environment/SM_Deodar_Himalayan_LOD0_collider.json",
+          "groups": {
+            "deodar_trunk": {
+              "material": "M_Vegetation_DeodarBark",
+              "materialGuid": "786e685e9cc2710b30d2802c3ab579ce",
+              "vertices": 772,
+              "triangles": 496
+            },
+            "deodar_canopy": {
+              "material": "M_Vegetation_DeodarNeedles",
+              "materialGuid": "3854d6bf9f7b3ff45f74b4cebc125388",
+              "vertices": 16917,
+              "triangles": 10272
+            }
+          },
+          "boundsMin": [
+            -5.9094,
+            0.0,
+            -6.1878
+          ],
+          "boundsMax": [
+            5.8564,
+            18.679,
+            6.2493
+          ],
+          "sizeMeters": [
+            11.7659,
+            18.679,
+            12.4372
+          ],
+          "vertices": 17689,
+          "triangles": 10768
+        },
+        {
+          "lod": 1,
+          "mesh": "Assets/_Project/Art/Environment/SM_Deodar_Himalayan_LOD1.obj",
+          "collider": "Assets/_Project/Art/Environment/SM_Deodar_Himalayan_LOD1_collider.json",
+          "groups": {
+            "deodar_trunk": {
+              "material": "M_Vegetation_DeodarBark",
+              "materialGuid": "786e685e9cc2710b30d2802c3ab579ce",
+              "vertices": 580,
+              "triangles": 368
+            },
+            "deodar_canopy": {
+              "material": "M_Vegetation_DeodarNeedles",
+              "materialGuid": "3854d6bf9f7b3ff45f74b4cebc125388",
+              "vertices": 3255,
+              "triangles": 2036
+            }
+          },
+          "boundsMin": [
+            -5.3998,
+            0.0,
+            -5.5389
+          ],
+          "boundsMax": [
+            4.7798,
+            18.5,
+            5.9045
+          ],
+          "sizeMeters": [
+            10.1797,
+            18.5,
+            11.4434
+          ],
+          "vertices": 3835,
+          "triangles": 2404
+        },
+        {
+          "lod": 2,
+          "mesh": "Assets/_Project/Art/Environment/SM_Deodar_Himalayan_LOD2.obj",
+          "collider": "Assets/_Project/Art/Environment/SM_Deodar_Himalayan_LOD2_collider.json",
+          "groups": {
+            "deodar_trunk": {
+              "material": "M_Vegetation_DeodarBark",
+              "materialGuid": "786e685e9cc2710b30d2802c3ab579ce",
+              "vertices": 388,
+              "triangles": 240
+            },
+            "deodar_canopy": {
+              "material": "M_Vegetation_DeodarNeedles",
+              "materialGuid": "3854d6bf9f7b3ff45f74b4cebc125388",
+              "vertices": 642,
+              "triangles": 460
+            }
+          },
+          "boundsMin": [
+            -4.7757,
+            0.0,
+            -5.1241
+          ],
+          "boundsMax": [
+            5.0737,
+            18.5,
+            5.5155
+          ],
+          "sizeMeters": [
+            9.8494,
+            18.5,
+            10.6396
+          ],
+          "vertices": 1030,
+          "triangles": 700
+        }
+      ],
+      "files": []
+    },
+    {
+      "name": "props",
+      "lodLevels": [],
+      "files": [
+        {
+          "mesh": "Assets/_Project/Art/Props/SM_PropBukhari.obj",
+          "groups": {
+            "prop_bukhari": {
+              "material": "M_Props_IronBukhari",
+              "materialGuid": "787ab41ce58eadbc2f255d7f2642d110",
+              "vertices": 164,
+              "triangles": 108
+            }
+          },
+          "boundsMin": [
+            -0.43,
+            0.14,
+            -0.5339
+          ],
+          "boundsMax": [
+            0.43,
+            2.11,
+            0.35
+          ],
+          "sizeMeters": [
+            0.86,
+            1.97,
+            0.8839
+          ],
+          "vertices": 164,
+          "triangles": 108
+        },
+        {
+          "mesh": "Assets/_Project/Art/Props/SM_PropLantern.obj",
+          "groups": {
+            "prop_lantern": {
+              "material": "M_KathKuni_BrassLatch",
+              "materialGuid": "473ff94c2aaac73973aa120e351e2755",
+              "vertices": 397,
+              "triangles": 220
+            }
+          },
+          "boundsMin": [
+            -0.105,
+            0.0,
+            -0.105
+          ],
+          "boundsMax": [
+            0.105,
+            0.337,
+            0.1183
+          ],
+          "sizeMeters": [
+            0.21,
+            0.337,
+            0.2233
+          ],
+          "vertices": 397,
+          "triangles": 220
+        },
+        {
+          "mesh": "Assets/_Project/Art/Props/SM_PropDiya.obj",
+          "groups": {
+            "prop_diya": {
+              "material": "M_Props_CopperUtensil",
+              "materialGuid": "a38fb3c6160c73b3c57ac6cfdc52cd74",
+              "vertices": 262,
+              "triangles": 136
+            }
+          },
+          "boundsMin": [
+            -0.055,
+            0.0,
+            -0.0536
+          ],
+          "boundsMax": [
+            0.055,
+            0.072,
+            0.0536
+          ],
+          "sizeMeters": [
+            0.11,
+            0.072,
+            0.1072
+          ],
+          "vertices": 262,
+          "triangles": 136
+        },
+        {
+          "mesh": "Assets/_Project/Art/Props/SM_PropShrine.obj",
+          "groups": {
+            "prop_shrine": {
+              "material": "M_KathKuni_SlateStone",
+              "materialGuid": "807da5efd6a2c4ab03e2f3da5e7991fb",
+              "vertices": 182,
+              "triangles": 106
+            }
+          },
+          "boundsMin": [
+            -0.575,
+            0.0,
+            -0.575
+          ],
+          "boundsMax": [
+            0.752,
+            2.07,
+            0.575
+          ],
+          "sizeMeters": [
+            1.327,
+            2.07,
+            1.15
+          ],
+          "vertices": 182,
+          "triangles": 106
+        },
+        {
+          "mesh": "Assets/_Project/Art/Props/SM_PropIcicles.obj",
+          "groups": {
+            "prop_icicles": {
+              "material": "M_Terrain_SnowPack",
+              "materialGuid": "72d206066f96b335b025757a5fb31082",
+              "vertices": 266,
+              "triangles": 168
+            }
+          },
+          "boundsMin": [
+            -0.146,
+            0.0,
+            -0.0381
+          ],
+          "boundsMax": [
+            0.134,
+            0.48,
+            0.1285
+          ],
+          "sizeMeters": [
+            0.28,
+            0.48,
+            0.1666
+          ],
+          "vertices": 266,
+          "triangles": 168
+        },
+        {
+          "mesh": "Assets/_Project/Art/Props/SM_PropSnowbank.obj",
+          "groups": {
+            "prop_snowbank": {
+              "material": "M_Terrain_SnowPack",
+              "materialGuid": "72d206066f96b335b025757a5fb31082",
+              "vertices": 46,
+              "triangles": 27
+            }
+          },
+          "boundsMin": [
+            -1.5,
+            0.0,
+            -1.0
+          ],
+          "boundsMax": [
+            1.55,
+            0.55,
+            0.62
+          ],
+          "sizeMeters": [
+            3.05,
+            0.55,
+            1.62
+          ],
+          "vertices": 46,
+          "triangles": 27
+        },
+        {
+          "mesh": "Assets/_Project/Art/Props/SM_PropFootprint.obj",
+          "groups": {
+            "prop_footprint": {
+              "material": "M_Terrain_SnowPack",
+              "materialGuid": "72d206066f96b335b025757a5fb31082",
+              "vertices": 137,
+              "triangles": 72
+            }
+          },
+          "boundsMin": [
+            -0.052,
+            0.0,
+            -0.145
+          ],
+          "boundsMax": [
+            0.052,
+            0.017,
+            0.14
+          ],
+          "sizeMeters": [
+            0.104,
+            0.017,
+            0.285
+          ],
+          "vertices": 137,
+          "triangles": 72
+        },
+        {
+          "mesh": "Assets/_Project/Art/Props/SM_PropCrate.obj",
+          "groups": {
+            "prop_crate": {
+              "material": "M_KathKuni_DeodarTimber",
+              "materialGuid": "becc6db23d3e0a2dfde443dd760192a8",
+              "vertices": 96,
+              "triangles": 48
+            }
+          },
+          "boundsMin": [
+            -0.31,
+            0.0,
+            -0.22
+          ],
+          "boundsMax": [
+            0.31,
+            0.44,
+            0.235
+          ],
+          "sizeMeters": [
+            0.62,
+            0.44,
+            0.455
+          ],
+          "vertices": 96,
+          "triangles": 48
+        },
+        {
+          "mesh": "Assets/_Project/Art/Props/SM_PropTrunk.obj",
+          "groups": {
+            "prop_trunk": {
+              "material": "M_KathKuni_DeodarTimber",
+              "materialGuid": "becc6db23d3e0a2dfde443dd760192a8",
+              "vertices": 96,
+              "triangles": 48
+            }
+          },
+          "boundsMin": [
+            -0.46,
+            0.0,
+            -0.24
+          ],
+          "boundsMax": [
+            0.46,
+            0.46,
+            0.255
+          ],
+          "sizeMeters": [
+            0.92,
+            0.46,
+            0.495
+          ],
+          "vertices": 96,
+          "triangles": 48
+        },
+        {
+          "mesh": "Assets/_Project/Art/Props/SM_PropPocketRadio.obj",
+          "groups": {
+            "prop_pocket_radio": {
+              "material": "M_Props_IronBukhari",
+              "materialGuid": "787ab41ce58eadbc2f255d7f2642d110",
+              "vertices": 156,
+              "triangles": 100
+            }
+          },
+          "boundsMin": [
+            -0.055,
+            -0.0375,
+            -0.0175
+          ],
+          "boundsMax": [
+            0.1139,
+            0.301,
+            0.0371
+          ],
+          "sizeMeters": [
+            0.1689,
+            0.3385,
+            0.0546
+          ],
+          "vertices": 156,
+          "triangles": 100
+        }
+      ]
+    }
+  ]
+}
