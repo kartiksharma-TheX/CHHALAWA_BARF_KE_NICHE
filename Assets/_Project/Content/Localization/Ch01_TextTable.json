@@ -1,0 +1,396 @@
+{
+  "version": 1,
+  "chapterId": "ch01",
+  "keys": {
+    "prompt.interact": {
+      "en": "Interact",
+      "hgh": "Chalao",
+      "hi": "इस्तेमाल करें",
+      "voice": ""
+    },
+    "prompt.focus_lost": {
+      "en": "Let go",
+      "hgh": "Chhod do",
+      "hi": "छोड़ दें",
+      "voice": ""
+    },
+    "prompt.locked": {
+      "en": "Locked",
+      "hgh": "Band hai",
+      "hi": "बंद है",
+      "voice": ""
+    },
+    "prompt.needs_key": {
+      "en": "Needs a key",
+      "hgh": "Chaabi chahiye",
+      "hi": "चाबी चाहिए",
+      "voice": ""
+    },
+    "prompt.nothing_to_use": {
+      "en": "Nothing to use here",
+      "hgh": "Yahan kuch nahi",
+      "hi": "यहाँ कुछ नहीं है",
+      "voice": ""
+    },
+    "prompt.door.open": {
+      "en": "Open the door",
+      "hgh": "Darwaza kholo",
+      "hi": "दरवाज़ा खोलें",
+      "voice": ""
+    },
+    "prompt.door.close": {
+      "en": "Close the door",
+      "hgh": "Darwaza band karo",
+      "hi": "दरवाज़ा बंद करें",
+      "voice": ""
+    },
+    "prompt.door.locked": {
+      "en": "Bolted from the other side",
+      "hgh": "Doosri taraf se kunda laga hai",
+      "hi": "दूसरी तरफ़ से कुंडी लगी है",
+      "voice": ""
+    },
+    "prompt.door.latch": {
+      "en": "Lift the latch",
+      "hgh": "Kunda uthao",
+      "hi": "कुंडी उठाएँ",
+      "voice": ""
+    },
+    "prompt.door.frozen": {
+      "en": "Frozen shut",
+      "hgh": "Jam gaya hai",
+      "hi": "जम गया है",
+      "voice": ""
+    },
+    "prompt.door.peek": {
+      "en": "Peek through",
+      "hgh": "Jhaanko",
+      "hi": "झाँकें",
+      "voice": ""
+    },
+    "prompt.drawer.open": {
+      "en": "Open it",
+      "hgh": "Kholo",
+      "hi": "खोलें",
+      "voice": ""
+    },
+    "prompt.drawer.close": {
+      "en": "Shut it",
+      "hgh": "Band karo",
+      "hi": "बंद करें",
+      "voice": ""
+    },
+    "prompt.drawer.locked": {
+      "en": "Padlocked",
+      "hgh": "Taala laga hai",
+      "hi": "ताला लगा है",
+      "voice": ""
+    },
+    "prompt.checkpoint.use": {
+      "en": "Light the diya",
+      "hgh": "Diya jalao",
+      "hi": "दीया जलाएँ",
+      "voice": ""
+    },
+    "prompt.checkpoint.warm": {
+      "en": "Warm your hands",
+      "hgh": "Haath sek lo",
+      "hi": "हाथ सेक लें",
+      "voice": ""
+    },
+    "prompt.checkpoint.save_failed": {
+      "en": "The fire will not catch",
+      "hgh": "Aag nahi pakad rahi",
+      "hi": "आग नहीं पकड़ रही",
+      "voice": ""
+    },
+    "prompt.radio.pickup": {
+      "en": "Take the radio",
+      "hgh": "Radio uthao",
+      "hi": "रेडियो उठाएँ",
+      "voice": ""
+    },
+    "prompt.radio.tune": {
+      "en": "Turn the dial",
+      "hgh": "Dial ghumaao",
+      "hi": "डायल घुमाएँ",
+      "voice": ""
+    },
+    "prompt.radio.carried": {
+      "en": "Radio in pocket",
+      "hgh": "Radio jeb mein hai",
+      "hi": "रेडियो जेब में है",
+      "voice": ""
+    },
+    "prompt.radio.no_signal": {
+      "en": "Only static",
+      "hgh": "Sirf sannata",
+      "hi": "सिर्फ़ सन्नाटा",
+      "voice": ""
+    },
+    "prompt.chai.pour": {
+      "en": "Pour a cup of chai",
+      "hgh": "Ek cup chai daalo",
+      "hi": "एक कप चाय डालें",
+      "voice": ""
+    },
+    "prompt.chai.poured": {
+      "en": "Here — drink it while it's hot",
+      "hgh": "Ye lo — garam hai",
+      "hi": "ये लो — गरम है",
+      "voice": ""
+    },
+    "prompt.chai.spilled": {
+      "en": "You spilled it",
+      "hgh": "Chai gir gayi",
+      "hi": "चाय गिर गई",
+      "voice": ""
+    },
+    "prompt.chai.kettle_empty": {
+      "en": "The kettle is dry",
+      "hgh": "Kettle khaali hai",
+      "hi": "केतली खाली है",
+      "voice": ""
+    },
+    "prompt.hide.enter": {
+      "en": "Hide",
+      "hgh": "Chhup jao",
+      "hi": "छिप जाएँ",
+      "voice": ""
+    },
+    "prompt.hide.exit": {
+      "en": "Come out",
+      "hgh": "Bahir aao",
+      "hi": "बाहर आएँ",
+      "voice": ""
+    },
+    "prompt.hide.occupied": {
+      "en": "Something is already in there",
+      "hgh": "Andar kuch hai",
+      "hi": "अंदर कुछ है",
+      "voice": ""
+    },
+    "prompt.hide.no_actor": {
+      "en": "You cannot fit",
+      "hgh": "Tum anadar nahi aaoge",
+      "hi": "तुम अंदर नहीं आओगे",
+      "voice": ""
+    },
+    "chapter.ch01.title": {
+      "en": "Chapter One — Pehli Barf",
+      "hgh": "Adhyaay Ek — Pehli Barf",
+      "hi": "अध्याय एक — पहली बर्फ़",
+      "voice": ""
+    },
+    "zone.highway": {
+      "en": "Devpani Road, NH-5",
+      "hgh": "Devpani Road, NH-5",
+      "hi": "देवपानी रोड, एन-एच-5",
+      "voice": ""
+    },
+    "zone.dhaba": {
+      "en": "Bhim Chacha's Dhaba",
+      "hgh": "Bhim Chacha ka Dhaba",
+      "hi": "भीम चाचा का ढाबा",
+      "voice": ""
+    },
+    "zone.forest": {
+      "en": "Devpani Deodar Forest",
+      "hgh": "Devpani ka Deodar Jungle",
+      "hi": "देवपानी का देवदार जंगल",
+      "voice": ""
+    },
+    "zone.mansion": {
+      "en": "The Mansion Approach",
+      "hgh": "Haveli ka Raasta",
+      "hi": "हवेली का रास्ता",
+      "voice": ""
+    },
+    "checkpoint.highway.roadblock": {
+      "en": "Roadblock Diya",
+      "hgh": "Naaka Diya",
+      "hi": "नाका दीया",
+      "voice": ""
+    },
+    "checkpoint.dhaba.bukhari": {
+      "en": "The Bukhari",
+      "hgh": "Bukhari",
+      "hi": "बुख़ारी",
+      "voice": ""
+    },
+    "checkpoint.forest.shrine": {
+      "en": "Shrine Diya",
+      "hgh": "Mandir ka Diya",
+      "hi": "मंदिर का दीया",
+      "voice": ""
+    },
+    "checkpoint.mansion.shrine": {
+      "en": "Haveli Diya",
+      "hgh": "Haveli ka Diya",
+      "hi": "हवेली का दीया",
+      "voice": ""
+    },
+    "item.flashlight": {
+      "en": "Flashlight",
+      "hgh": "Torch",
+      "hi": "टॉर्च",
+      "voice": ""
+    },
+    "item.matchbox": {
+      "en": "Matchbox",
+      "hgh": "Maachis",
+      "hi": "माचिस",
+      "voice": ""
+    },
+    "item.tara_photograph": {
+      "en": "Tara's Photograph",
+      "hgh": "Tara ki Photo",
+      "hi": "तारा की तस्वीर",
+      "voice": ""
+    },
+    "clue.luggage_tag_2021": {
+      "en": "A luggage tag dated 2021",
+      "hgh": "2021 ki tareekh wala tag",
+      "hi": "2021 तारीख़ वाला टैग",
+      "voice": ""
+    },
+    "clue.tara_photo_forest": {
+      "en": "Tara, standing where you are standing now",
+      "hgh": "Tara, wahin khadi hai jahan tum ab ho",
+      "hi": "तारा, वहीं खड़ी है जहाँ तुम अब हो",
+      "voice": ""
+    },
+    "speaker.bhim_chacha": {
+      "en": "Bhim Chacha",
+      "hgh": "Bhim Chacha",
+      "hi": "भीम चाचा",
+      "voice": ""
+    },
+    "speaker.narrator": {
+      "en": "—",
+      "hgh": "—",
+      "hi": "—",
+      "voice": ""
+    },
+    "dialogue.dhaba.radio_warning": {
+      "en": "Don't look back in the Devpani jungle after five in the evening…",
+      "hgh": "Devpani ke jungle mein shaam 5 ke baad peeche mat mudna…",
+      "hi": "देवपानी के जंगल में शाम पाँच बजे के बाद पीछे मत मुड़ना…",
+      "voice": "vo.dhaba_radio_warning"
+    },
+    "dialogue.dhaba.greet.01": {
+      "en": "Arre, the bus left you here? In this weather? Sit, sit — your hands are like ice.",
+      "hgh": "Arre, bus tumhe yahin chhod gayi? Is mausam mein? Baitho, baitho — haath barf jaise hain.",
+      "hi": "अरे, बस तुम्हें यहीं छोड़ गई? इस मौसम में? बैठो, बैठो — हाथ बर्फ़ जैसे हैं।",
+      "voice": "vo.dhaba_greet_01"
+    },
+    "dialogue.dhaba.greet.02": {
+      "en": "Twelve years I have run this dhaba. Nobody stops here after dark any more.",
+      "hgh": "Baarah saal se ye dhaba chal raha hoon. Andhere ke baad koi rukta hi nahi.",
+      "hi": "बारह साल से यह ढाबा चला रहा हूँ। अंधेरे के बाद कोई रुकता ही नहीं।",
+      "voice": "vo.dhaba_greet_02"
+    },
+    "dialogue.dhaba.greet.03": {
+      "en": "You are going up to the haveli, aren't you. I can see it on your face.",
+      "hgh": "Tum haveli hi jaa rahe ho, hai na. Chehre se dikh raha hai.",
+      "hi": "तुम हवेली ही जा रहे हो, है ना। चेहरे से दिख रहा है।",
+      "voice": "vo.dhaba_greet_03"
+    },
+    "dialogue.dhaba.warning_01": {
+      "en": "There is a thing in that forest. It walks when the snow is loud.",
+      "hgh": "Us jungle mein ek cheez hai. Jab barf zor se girti hai, tab woh chalti hai.",
+      "hi": "उस जंगल में एक चीज़ है। जब बर्फ़ ज़ोर से गिरती है, तब वह चलती है।",
+      "voice": "vo.dhaba_warning_01"
+    },
+    "dialogue.dhaba.warning_02": {
+      "en": "If you hear someone calling your name from behind you — that is not me.",
+      "hgh": "Agar peeche se koi tumhara naam le — woh main nahi hoon.",
+      "hi": "अगर पीछे से कोई तुम्हारा नाम ले — वह मैं नहीं हूँ।",
+      "voice": "vo.dhaba_warning_02"
+    },
+    "dialogue.dhaba.radio_handoff": {
+      "en": "Take the radio. It still catches one voice, and that voice is not from here.",
+      "hgh": "Radio le lo. Abhi bhi ek awaaz pakadta hai, aur woh awaaz yahan ki nahi hai.",
+      "hi": "रेडियो ले लो। अभी भी एक आवाज़ पकड़ता है, और वह आवाज़ यहाँ की नहीं है।",
+      "voice": "vo.dhaba_radio_handoff"
+    },
+    "dialogue.dhaba.chai_offer": {
+      "en": "Drink. The cold up there gets into the bones, and it does not come out.",
+      "hgh": "Pee lo. Upar ki thand haddi mein utar jaati hai, phir nikalati nahi.",
+      "hi": "पी लो। ऊपर की ठंड हड्डी में उतर जाती है, फिर निकलती नहीं।",
+      "voice": "vo.dhaba_chai_offer"
+    },
+    "dialogue.dhaba.ask_tara": {
+      "en": "Tara? My Tara? Who told you that name?",
+      "hgh": "Tara? Meri Tara? Ye naam tumhe kisne bataya?",
+      "hi": "तारा? मेरी तारा? ये नाम तुम्हें किसने बताया?",
+      "voice": "vo.dhaba_ask_tara"
+    },
+    "dialogue.choice.ask_about_tara": {
+      "en": "Ask about the photograph",
+      "hgh": "Photo ke baare mein poochho",
+      "hi": "तस्वीर के बारे में पूछें",
+      "voice": ""
+    },
+    "dialogue.choice.ask_about_bus": {
+      "en": "Ask why the bus left",
+      "hgh": "Poochho bus kyun chali gayi",
+      "hi": "पूछें बस क्यों चली गई",
+      "voice": ""
+    },
+    "dialogue.dhaba.bus_answer": {
+      "en": "The driver saw the light in the trees. He has not driven this road in twelve years either.",
+      "hgh": "Driver ne pedon mein roshni dekhi. Woh bhi baarah saal se is raaste par nahi aaya.",
+      "hi": "ड्राइवर ने पेड़ों में रोशनी देखी। वह भी बारह साल से इस रास्ते पर नहीं आया।",
+      "voice": "vo.dhaba_bus_answer"
+    },
+    "dialogue.forest.anomaly_01": {
+      "en": "The trees are holding their breath.",
+      "hgh": "Ped saans rok ke khade hain.",
+      "hi": "पेड़ साँस रोक कर खड़े हैं।",
+      "voice": "vo.forest_anomaly_01"
+    },
+    "dialogue.forest.anomaly_02": {
+      "en": "Something is walking behind you, at exactly your speed.",
+      "hgh": "Koi tumhare peeche chal raha hai, bilkul tumhari raftaar se.",
+      "hi": "कोई तुम्हारे पीछे चल रहा है, बिल्कुल तुम्हारी रफ़्तार से।",
+      "voice": "vo.forest_anomaly_02"
+    },
+    "dialogue.forest.anomaly_03": {
+      "en": "Do not turn around. Keep walking.",
+      "hgh": "Palatna mat. Chalte raho.",
+      "hi": "पलटना मत। चलते रहो।",
+      "voice": "vo.forest_anomaly_03"
+    },
+    "dialogue.forest.hollow_tree": {
+      "en": "The tree is hollow, and it is warm. Wood should not be warm.",
+      "hgh": "Ped khaali hai, aur garam hai. Lakdi garam nahi hoti.",
+      "hi": "पेड़ खाली है, और गरम है। लकड़ी गरम नहीं होती।",
+      "voice": "vo.forest_hollow_tree"
+    },
+    "dialogue.mansion.gate_01": {
+      "en": "The gate is already open. Someone expected the snow to bring you.",
+      "hgh": "Gate khula hai. Kisi ko pata tha ki barf tumhe layegi.",
+      "hi": "गेट खुला है। किसी को पता था कि बर्फ़ तुम्हें लाएगी।",
+      "voice": "vo.mansion_gate_01"
+    },
+    "dialogue.mansion.gate_02": {
+      "en": "Inside, a lamp is burning. It has been burning since the last snow, they say.",
+      "hgh": "Andar ek diya jal raha hai. Kehte hain pichhli barf se jal raha hai.",
+      "hi": "अंदर एक दीया जल रहा है। कहते हैं पिछली बर्फ़ से जल रहा है।",
+      "voice": "vo.mansion_gate_02"
+    },
+    "dialogue.item.pickup_generic": {
+      "en": "Picked up.",
+      "hgh": "Utha liya.",
+      "hi": "उठा लिया।",
+      "voice": "vo.item_pickup_generic"
+    },
+    "dialogue.hiding.breath": {
+      "en": "Hold still. Your breathing is louder than the snow.",
+      "hgh": "Hilna mat. Tumhari saans barf se zyada tez hai.",
+      "hi": "हिलना मत। तुम्हारी साँस बर्फ़ से ज़्यादा तेज़ है।",
+      "voice": "vo.hiding_breath"
+    }
+  }
+}

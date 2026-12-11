@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T16:42:12Z",
+  "generatedAt": "2026-12-11T16:44:19Z",
   "overall": "GREEN",
   "gates": [
     {
@@ -22,7 +22,7 @@
         "PASS G1-architecture/cycles: Assembly graph acyclic (11 assemblies).",
         "PASS G1-architecture/references: 11 assemblies resolve against 31 manifest packages.",
         "PASS G1-architecture/namespaces: Every C# file lives in its assembly's root namespace.",
-        "PASS G1-architecture/editor-guards: Zero editor namespace leaks across 61 runtime source files (0 files legitimately use guarded editor blocks).",
+        "PASS G1-architecture/editor-guards: Zero editor namespace leaks across 64 runtime source files (0 files legitimately use guarded editor blocks).",
         "  metric assemblies = 11",
         "  metric packages = 31",
         "G1-architecture: GREEN \u2014 7 pass, 0 fail, 0 warn, 0 skip"
@@ -42,13 +42,13 @@
       "failedChecks": [],
       "warnings": [],
       "log": [
-        "PASS G1-static/syntax: Tree-sitter parse clean across 61 C# files.",
+        "PASS G1-static/syntax: Tree-sitter parse clean across 64 C# files.",
         "PASS G1-static/preprocessor: All preprocessor conditionals balanced.",
-        "PASS G1-static/duplicates: No duplicate type declarations across 170 declared types.",
-        "PASS G1-static/unity-api: All UnityEngine member accesses resolve against the Unity reference surface (45 Unity-dependent files, 13061 known types, source: UnityCsReference (9095 C# files)).",
+        "PASS G1-static/duplicates: No duplicate type declarations across 174 declared types.",
+        "PASS G1-static/unity-api: All UnityEngine member accesses resolve against the Unity reference surface (48 Unity-dependent files, 13061 known types, source: UnityCsReference (9095 C# files)).",
         "PASS G1-static/editor-leak: No unguarded UnityEditor references in runtime assemblies.",
         "PASS G1-static/markers: No placeholder implementations in gameplay code.",
-        "  metric sourceFiles = 61",
+        "  metric sourceFiles = 64",
         "G1-static: GREEN \u2014 6 pass, 0 fail, 0 warn, 0 skip"
       ]
     },
@@ -74,7 +74,7 @@
         "WARN G1-symbols/interfaces: Interfaces consumed via services only: ISaveGateway, ISaveParticipant",
         "  metric assemblies = 11",
         "  metric namespaces = 27",
-        "  metric projectTypes = 170",
+        "  metric projectTypes = 174",
         "G1-symbols: GREEN \u2014 3 pass, 0 fail, 1 warn, 0 skip"
       ]
     },
@@ -84,7 +84,7 @@
       "exitCode": 0,
       "summary": {
         "status": "GREEN",
-        "pass": 6,
+        "pass": 8,
         "fail": 0,
         "warn": 1,
         "skip": 0
@@ -98,13 +98,17 @@
         "PASS G1-assets/guids: 193 GUIDs are unique and every reference resolves.",
         "WARN G1-assets/coverage: Prefabs not referenced by any Ch01 layout: SM_Deodar_Himalayan_LOD2",
         "PASS G1-assets/coverage: 16 layout asset ids all resolve to prefabs.",
+        "PASS G1-assets/interactions: All 6 interaction components used by the Ch01 layouts spawn a real, stateful component.",
+        "PASS G1-assets/content: 65 localisation keys complete in 3 languages (65 with Hindi), 36 code references resolved, 6 dialogues linked, hook line matches the GDD.",
         "PASS G1-assets/materials: Every prefab material reference resolves (15 materials).",
         "PASS G1-assets/urp-budgets: Android 0.85x/2x MSAA and Windows 1.0x/4x MSAA with SRP batcher on.",
         "PASS G1-assets/placeholders: No graybox/primitive/placeholder objects in the Phase-2 scenes.",
+        "  metric dialogues = 6",
         "  metric metaFiles = 193",
         "  metric prefabs = 20",
         "  metric scenes = 4",
-        "G1-assets: GREEN \u2014 6 pass, 0 fail, 1 warn, 0 skip"
+        "  metric textKeys = 65",
+        "G1-assets: GREEN \u2014 8 pass, 0 fail, 1 warn, 0 skip"
       ]
     },
     {
@@ -121,8 +125,8 @@
       "failedChecks": [],
       "warnings": [],
       "log": [
-        "PASS G1-members/members: All 704 static and 228 instance member accesses resolve across 168 types.",
-        "  metric projectTypes = 168",
+        "PASS G1-members/members: All 722 static and 231 instance member accesses resolve across 172 types.",
+        "  metric projectTypes = 172",
         "G1-members: GREEN \u2014 1 pass, 0 fail, 0 warn, 0 skip"
       ]
     },

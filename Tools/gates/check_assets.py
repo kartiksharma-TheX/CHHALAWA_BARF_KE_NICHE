@@ -149,6 +149,161 @@ def check_layout_coverage(report: Report) -> None:
         report.passed("coverage", f"{len(referenced)} layout asset ids all resolve to prefabs.")
 
 
+def check_interaction_coverage(report: Report) -> None:
+    """Every layout interaction component must be handled by LevelBuilder's spawn switch."""
+    builder = ASSETS / "_Project/Scripts/World/Runtime/Streaming/LevelBuilder.cs"
+    if not builder.exists():
+        report.failed("interactions", "LevelBuilder.cs is missing.")
+        return
+
+    source = builder.read_text(encoding="utf-8")
+    handled = set(re.findall(r'case "([A-Za-z]+)":', source))
+
+    required = {
+        "RadioPickup": ("Interaction/Runtime/Interactables/RadioPickupInteractable.cs",
+                        "RadioPickupInteractable"),
+        "ChaiStation": ("Interaction/Runtime/Interactables/ChaiStationInteractable.cs",
+                        "ChaiStationInteractable"),
+        "HidingSpot": ("Interaction/Runtime/Interactables/HidingSpotInteractable.cs",
+                       "HidingSpotInteractable"),
+        "Checkpoint": ("Interaction/Runtime/Interactables/CheckpointInteractable.cs",
+                       "CheckpointInteractable"),
+        "Door": ("Interaction/Runtime/Interactables/DoorInteractable.cs", "DoorInteractable"),
+        "Container": ("Interaction/Runtime/Interactables/ContainerInteractable.cs",
+                      "ContainerInteractable"),
+    }
+
+    used = set()
+    for layout_path in sorted(LAYOUTS.glob("Ch01_*.layout.json")):
+        layout = json.loads(layout_path.read_text(encoding="utf-8"))
+        for entry in layout.get("interactions", []):
+            used.add(entry["component"])
+
+    problems = []
+    for component in sorted(used):
+        if component not in handled:
+            problems.append(f"LevelBuilder has no spawn case for '{component}'")
+        if component not in required:
+            problems.append(f"'{component}' has no documented component class")
+            continue
+        relative, type_name = required[component]
+        path = ASSETS / "_Project/Scripts" / relative
+        if not path.exists():
+            problems.append(f"{relative} is missing")
+            continue
+        text = path.read_text(encoding="utf-8")
+        if f"class {type_name}" not in text:
+            problems.append(f"{relative} does not declare {type_name}")
+        if "ISaveableInteractable" not in text and component in {"Container", "Door", "RadioPickup",
+                                                                 "ChaiStation", "HidingSpot"}:
+            problems.append(f"{type_name} must persist its state (ISaveableInteractable)")
+
+    for problem in problems:
+        report.failed("interactions", problem)
+
+    if not problems:
+        report.passed("interactions",
+                      f"All {len(used)} interaction components used by the Ch01 layouts spawn a real, "
+                      f"stateful component.")
+
+    for component in sorted(handled - used):
+        report.warn("interactions", f"LevelBuilder handles '{component}' but no Ch01 layout uses it.")
+
+
+def check_content(report: Report) -> None:
+    """Trilingual text table + dialogue graph: every shipping language, key and link resolves."""
+    text_path = ASSETS / "_Project/Content/Localization/Ch01_TextTable.json"
+    graph_path = ASSETS / "_Project/Content/Narrative/Ch01_DialogueGraph.json"
+    for path in (text_path, graph_path):
+        if not path.exists():
+            report.failed("content", f"{rel(path)} is missing. Run python3 Tools/content/author_ch01.py.")
+    if not text_path.exists() or not graph_path.exists():
+        return
+
+    table = json.loads(text_path.read_text(encoding="utf-8"))
+    graph = json.loads(graph_path.read_text(encoding="utf-8"))
+    keys = table.get("keys", {})
+    problems: list[str] = []
+
+    # 1. Three first-class languages on every key; Hindi must actually be Devanagari.
+    for key, entry in keys.items():
+        for language in ("en", "hgh", "hi"):
+            if not entry.get(language, "").strip():
+                problems.append(f"'{key}' has no '{language}' text")
+        hindi = entry.get("hi", "")
+        # A speaker key is a nameplate: the em dash means "no label", so it is legitimately
+        # script-neutral. Every other key must be authored Devanagari.
+        if hindi and not key.startswith("speaker.") \
+                and not any("\u0900" <= ch <= "\u097f" for ch in hindi):
+            problems.append(f"'{key}' Hindi is not Devanagari")
+        if key.startswith("dialogue.") and not key.startswith("dialogue.choice."):
+            if not entry.get("voice"):
+                problems.append(f"'{key}' is a spoken line without a voice-over key")
+
+    # 2. Every key referenced by C# exists.
+    pattern = re.compile(r'"((?:prompt|checkpoint|dialogue|zone|item|clue|speaker|chapter)\.[a-zA-Z0-9_.]+)"')
+    referenced: dict[str, str] = {}
+    for source in (ASSETS / "_Project/Scripts").rglob("*.cs"):
+        for match in pattern.finditer(source.read_text(encoding="utf-8")):
+            referenced.setdefault(match.group(1), rel(source))
+    for key, source in sorted(referenced.items()):
+        if key not in keys:
+            problems.append(f"'{key}' used in {source} has no text entry")
+
+    # 3. The GDD hook line is fixed: pinned verbatim by the vertical slice document.
+    slice_path = ASSETS / "_Project/Content/Chapters/ch01_vertical_slice.json"
+    if slice_path.exists():
+        sl = json.loads(slice_path.read_text(encoding="utf-8"))
+        hook_key, hook = sl.get("hookLine"), sl.get("hookLineText", {})
+        entry = keys.get(hook_key, {})
+        for language, expected in hook.items():
+            actual = entry.get(language, "")
+            if actual != expected:
+                problems.append(f"hook line '{hook_key}' drifted in '{language}'")
+
+    # 4. Dialogue graph: text keys, speakers, kinds, radio ids and start nodes all resolve.
+    speakers = {"bhim", "narr"}
+    kinds = {"Speech", "RadioBroadcast", "MemoryEcho", "ThoughtNarration"}
+
+    def walk(node):
+        if not node:
+            return
+        key = node.get("textKey")
+        if key not in keys:
+            problems.append(f"dialogue line '{key}' has no text entry")
+        if node.get("speaker") not in speakers:
+            problems.append(f"'{key}' has unknown speaker '{node.get('speaker')}'")
+        if node.get("kind") not in kinds:
+            problems.append(f"'{key}' has unknown kind '{node.get('kind')}'")
+        if node.get("kind") == "RadioBroadcast" and not node.get("radioBroadcastId"):
+            problems.append(f"'{key}' is a radio line with no broadcast id")
+        for choice in node.get("choices", []) or []:
+            if choice.get("textKey") not in keys:
+                problems.append(f"choice '{choice.get('textKey')}' has no text entry")
+            walk(choice.get("next"))
+        walk(node.get("next"))
+
+    ids = set()
+    for dialogue in graph.get("dialogues", []):
+        ids.add(dialogue.get("dialogueId"))
+        walk(dialogue.get("root"))
+    for start in graph.get("startNodes", []):
+        if start not in ids:
+            problems.append(f"startNodes references unknown dialogue '{start}'")
+
+    for problem in problems:
+        report.failed("content", problem)
+
+    if not problems:
+        languages = sum(1 for entry in keys.values() if entry.get("hi"))
+        report.passed("content",
+                      f"{len(keys)} localisation keys complete in 3 languages ({languages} with Hindi), "
+                      f"{len(referenced)} code references resolved, {len(ids)} dialogues linked, "
+                      f"hook line matches the GDD.")
+    report.metrics["textKeys"] = len(keys)
+    report.metrics["dialogues"] = len(ids)
+
+
 def check_material_references(report: Report) -> None:
     materials = {p.stem for p in (ASSETS / "_Project/Art/Materials").glob("*.mat")}
     prefab_dir = ASSETS / "_Project/Prefabs/World"
@@ -217,6 +372,8 @@ def main() -> Report:
     check_yaml(report)
     check_guid_integrity(report)
     check_layout_coverage(report)
+    check_interaction_coverage(report)
+    check_content(report)
     check_material_references(report)
     check_urp_budgets(report)
     check_no_placeholders(report)

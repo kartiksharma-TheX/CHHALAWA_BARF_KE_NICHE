@@ -228,10 +228,34 @@ namespace Chhalawa.World.Streaming
                     host.AddComponent<ContainerInteractable>();
                     break;
                 }
+                case "RadioPickup":
+                {
+                    var radio = host.AddComponent<RadioPickupInteractable>();
+                    radio.SetInteractionId(id);
+                    host.AddComponent<AudioSource>();
+                    _ = radio;
+                    break;
+                }
+                case "ChaiStation":
+                {
+                    var chai = host.AddComponent<ChaiStationInteractable>();
+                    chai.SetInteractionId(id);
+                    host.AddComponent<AudioSource>();
+                    _ = chai;
+                    break;
+                }
+                case "HidingSpot":
+                {
+                    var hiding = host.AddComponent<HidingSpotInteractable>();
+                    hiding.SetInteractionId(id);
+                    _ = hiding;
+                    break;
+                }
                 default:
-                    // RadioPickup / ChaiStation / HidingSpot components are authored prefabs in
-                    // Content/Items; the layout only reserves their transform and id.
-                    GameLog.Info(GameLog.Channel.World, $"Interaction '{id}' ({component}) reserved for prefab binding.");
+                    // An unknown component is a content bug, not something to silently skip: the layout
+                    // would spawn an object the player cannot use.
+                    GameLog.Error(GameLog.Channel.World,
+                        $"Interaction '{id}' names unknown component '{component}'.");
                     break;
             }
 
