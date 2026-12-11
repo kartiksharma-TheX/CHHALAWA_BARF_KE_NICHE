@@ -240,12 +240,152 @@ def check_todo_markers(report: Report) -> None:
         report.passed("markers", "No placeholder implementations in gameplay code.")
 
 
+UGUI_API_PATH = Path(__file__).resolve().parent / "unity_ugui_api.json"
+
+# `Type name;`, `Type name = ...;`, `Type[] name;` - a field declaration gives us the declared type.
+_FIELD_RE = re.compile(
+    # Optional attributes first: `[SerializeField] Button applyButton;` is the normal Unity form, and a
+    # pattern anchored on the modifiers alone silently misses every field declared that way.
+    r"^\s*(?:\[[^\]\n]*\]\s*)*"
+    r"(?:(?:public|private|protected|internal|static|readonly|volatile|const)\s+)*"
+    r"([A-Za-z_][\w.]*(?:<[\w.,\s<>\[\]]+>)?)(?:\[\])?\s+([A-Za-z_]\w*)\s*(?:=|;|\))",
+    re.MULTILINE)
+
+
+def _strip_code(text: str) -> str:
+    """Comment- and literal-free source, with line structure preserved for line numbers."""
+    def blank(match):
+        return re.sub(r"[^\n]", " ", match.group(0))
+    text = re.sub(r'"(?:[^"\\\n]|\\.)*"', blank, text)
+    text = re.sub(r"//[^\n]*", blank, text)
+    text = re.sub(r"/\*.*?\*/", blank, text, flags=re.DOTALL)
+    return text
+
+
+def _has_member(allowed: dict[str, set[str]], bases: dict[str, str],
+                type_name: str, member: str) -> bool:
+    """True when `member` is declared on `type_name` or any modelled base of it."""
+    seen = set()
+    current = type_name
+    while current and current not in seen:
+        seen.add(current)
+        if member in allowed.get(current, ()):
+            return True
+        current = bases.get(current)
+    return False
+
+
+def check_ugui_members(report: Report) -> None:
+    """Verifies `field.Member` on uGUI/TMP types against a curated surface.
+
+    UnityCsReference covers the engine assemblies only, so every UnityEngine.UI member is invisible to
+    the generated API check: a typo like `button.onClick.AddListenerBogus(...)` would sail through and
+    only surface as a compile error in the editor. This check resolves each view field's declared type
+    (including inherited fields) and then verifies the member against the curated table.
+    """
+    if not UGUI_API_PATH.exists():
+        report.warn("ugui-members", "No uGUI member surface; UnityEngine.UI members are unchecked.")
+        return
+
+    surface = json.loads(UGUI_API_PATH.read_text(encoding="utf-8"))
+    ugui = surface["types"]
+    returns = surface.get("memberReturns", {})
+    short_to_qualified: dict[str, str] = {}
+    for qualified in ugui:
+        short_to_qualified[qualified.rsplit(".", 1)[-1]] = qualified
+    allowed = {qualified: set(members) for qualified, members in ugui.items()}
+    bases = surface.get("bases", {})
+
+    problems = 0
+    checked = 0
+    typed_fields = 0
+    for path in iter_files(SCRIPTS, [".cs"]):
+        raw = read_text(path)
+        if "UnityEngine.UI" not in raw and "TMPro" not in raw and "Canvas" not in raw:
+            continue
+        code = _strip_code(raw)
+
+        # Symbol -> declared type, for uGUI types. Fields and locals are both tracked: view code
+        # almost always works through a local (`var button = rect.AddComponent<Button>()`), and
+        # checking only fields would miss the commonest place a typo lands.
+        # A name may be declared more than once in different scopes (`layout` is a VerticalLayoutGroup
+        # in one method and a LayoutElement in another), so keep every declaration with its position
+        # and resolve a use against the nearest declaration before it.
+        declarations: list[tuple[int, str, str]] = []
+        for match in _FIELD_RE.finditer(code):
+            type_name = match.group(1).split(".")[-1]
+            resolved = short_to_qualified.get(type_name)
+            if resolved:
+                declarations.append((match.start(2), match.group(2), resolved))
+
+        # `var x = ...AddComponent<Button>()` / `var x = GetComponent<Text>()` / `Button x = ...`
+        for match in re.finditer(
+                r"\b(?:var|[A-Za-z_][\w.]*)\s+([A-Za-z_]\w*)\s*=\s*"
+                r"(?:[^;\n]*?)(?:AddComponent|GetComponent|GetComponentInChildren)<([A-Za-z_][\w.]*)>",
+                code):
+            resolved = short_to_qualified.get(match.group(2).split(".")[-1])
+            if resolved:
+                declarations.append((match.start(1), match.group(1), resolved))
+
+        # `Button applyButton = ...` (explicitly typed local)
+        for match in re.finditer(r"\b([A-Z][\w.]*)\s+([a-z][A-Za-z_]\w*)\s*=\s*new\b", code):
+            resolved = short_to_qualified.get(match.group(1).split(".")[-1])
+            if resolved:
+                declarations.append((match.start(2), match.group(2), resolved))
+
+        fields = {name: qualified for _, name, qualified in declarations}
+        if not fields:
+            continue
+        typed_fields += len(fields)
+
+        def visible_type(name: str, position: int) -> str | None:
+            best = None
+            for start, declared_name, declared_type in declarations:
+                if declared_name == name and start < position:
+                    if best is None or start > best[0]:
+                        best = (start, declared_type)
+            return best[1] if best else None
+
+        for field_name, qualified in fields.items():
+            # Walk the whole chain: `button.onClick.AddListener(...)` is judged on both links, because
+            # the classic mistake (a misspelt event method) sits one link past the field, not on it.
+            pattern = re.compile(rf"\b{re.escape(field_name)}((?:\.[A-Za-z_]\w*)+)")
+            for chain in pattern.finditer(code):
+                prefix = code[: chain.start()].rstrip()
+                if prefix.endswith("."):
+                    continue  # a property chain off something else, not this field
+                current = visible_type(field_name, chain.start()) or qualified
+                cursor = chain.start()
+                for member in chain.group(1).strip(".").split("."):
+                    if not _has_member(allowed, bases, current, member):
+                        checked += 1
+                        problems += 1
+                        line = code.count("\n", 0, cursor) + 1
+                        report.failed(
+                            "ugui-members",
+                            f"'{member}' does not belong to {current.split('.')[-1]} "
+                            f"(via {field_name}).",
+                            file=rel(path), line=line)
+                        break
+                    checked += 1
+                    cursor += 1 + len(member)
+                    current = returns.get(f"{current}.{member}")
+                    if current is None:
+                        break  # the rest of the chain is unmodelled; stop rather than guess
+
+    if problems == 0:
+        report.passed("ugui-members",
+                      f"uGUI/TMP member chains resolve ({typed_fields} typed view field(s), "
+                      f"{checked} member link(s) checked).")
+
+
 def main() -> Report:
     report = Report("G1-static")
     check_syntax(report)
     check_preprocessor(report)
     check_duplicates(report)
     check_unity_api(report)
+    check_ugui_members(report)
     check_editor_leaks(report)
     check_todo_markers(report)
     report.metrics["sourceFiles"] = len(list(iter_files(SCRIPTS, [".cs"])))

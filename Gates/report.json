@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T18:18:56Z",
+  "generatedAt": "2026-12-11T18:23:00Z",
   "overall": "GREEN",
   "gates": [
     {
@@ -22,7 +22,7 @@
         "PASS G1-architecture/cycles: Assembly graph acyclic (11 assemblies).",
         "PASS G1-architecture/references: 11 assemblies resolve against 31 manifest packages.",
         "PASS G1-architecture/namespaces: Every C# file lives in its assembly's root namespace.",
-        "PASS G1-architecture/editor-guards: Zero editor namespace leaks across 65 runtime source files (0 files legitimately use guarded editor blocks).",
+        "PASS G1-architecture/editor-guards: Zero editor namespace leaks across 67 runtime source files (0 files legitimately use guarded editor blocks).",
         "  metric assemblies = 11",
         "  metric packages = 31",
         "G1-architecture: GREEN \u2014 7 pass, 0 fail, 0 warn, 0 skip"
@@ -34,7 +34,7 @@
       "exitCode": 0,
       "summary": {
         "status": "GREEN",
-        "pass": 6,
+        "pass": 7,
         "fail": 0,
         "warn": 0,
         "skip": 0
@@ -42,14 +42,15 @@
       "failedChecks": [],
       "warnings": [],
       "log": [
-        "PASS G1-static/syntax: Tree-sitter parse clean across 65 C# files.",
+        "PASS G1-static/syntax: Tree-sitter parse clean across 67 C# files.",
         "PASS G1-static/preprocessor: All preprocessor conditionals balanced.",
-        "PASS G1-static/duplicates: No duplicate type declarations across 176 declared types.",
-        "PASS G1-static/unity-api: All UnityEngine member accesses resolve against the Unity reference surface (48 Unity-dependent files, 13061 known types, source: UnityCsReference (9095 C# files)).",
+        "PASS G1-static/duplicates: No duplicate type declarations across 180 declared types.",
+        "PASS G1-static/unity-api: All UnityEngine member accesses resolve against the Unity reference surface (50 Unity-dependent files, 13061 known types, source: UnityCsReference (9095 C# files)).",
+        "PASS G1-static/ugui-members: uGUI/TMP member chains resolve (27 typed view field(s), 67 member link(s) checked).",
         "PASS G1-static/editor-leak: No unguarded UnityEditor references in runtime assemblies.",
         "PASS G1-static/markers: No placeholder implementations in gameplay code.",
-        "  metric sourceFiles = 65",
-        "G1-static: GREEN \u2014 6 pass, 0 fail, 0 warn, 0 skip"
+        "  metric sourceFiles = 67",
+        "G1-static: GREEN \u2014 7 pass, 0 fail, 0 warn, 0 skip"
       ]
     },
     {
@@ -74,7 +75,7 @@
         "WARN G1-symbols/interfaces: Interfaces consumed via services only: ISaveGateway, ISaveParticipant",
         "  metric assemblies = 11",
         "  metric namespaces = 27",
-        "  metric projectTypes = 176",
+        "  metric projectTypes = 180",
         "G1-symbols: GREEN \u2014 3 pass, 0 fail, 1 warn, 0 skip"
       ]
     },
@@ -125,8 +126,8 @@
       "failedChecks": [],
       "warnings": [],
       "log": [
-        "PASS G1-members/members: All 737 static and 232 instance member accesses resolve across 174 types.",
-        "  metric projectTypes = 174",
+        "PASS G1-members/members: All 742 static and 233 instance member accesses resolve across 176 types.",
+        "  metric projectTypes = 176",
         "G1-members: GREEN \u2014 1 pass, 0 fail, 0 warn, 0 skip"
       ]
     },
