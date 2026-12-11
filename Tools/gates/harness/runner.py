@@ -105,14 +105,16 @@ def _needed_sources(test_sources: list[str]) -> list[Path]:
         for match in re.finditer(r"\b(?:class|struct|enum)\s+([A-Za-z_]\w*)", text):
             declared.setdefault(match.group(1), path)
 
-    used = set()
+    # A list, not a set: set iteration order depends on PYTHONHASHSEED, and that leaked into the
+    # translation order (and so into whether a test passed). `sorted` keeps runs reproducible.
+    used: list[str] = []
     for source in test_sources:
         for token in re.findall(r"\b([A-Z][A-Za-z0-9_]*)\b", source):
-            if token in declared and token in ALLOWED_TYPES:
-                used.add(token)
+            if token in declared and token in ALLOWED_TYPES and token not in used:
+                used.append(token)
 
     files: dict[Path, None] = {}
-    queue = [declared[name] for name in used]
+    queue = sorted({declared[name] for name in used})
     while queue:
         path = queue.pop()
         if path in files:
@@ -156,7 +158,9 @@ def _translation_order(production_files: list[Path]) -> list[Path]:
     `NameError` during exec names the missing type exactly, so this orders by trial: translate, exec,
     and on failure move the file that declares the missing name to the front.
     """
-    files = list(production_files)
+    # Stable order first: `_needed_sources` walks a set of type names, so the raw list changes with
+    # PYTHONHASHSEED. Sorting makes a harness run reproducible, which a gate must be.
+    files = sorted(set(production_files))
     for _ in range(len(files) + 2):
         attempt = _exec_until_name_error(files)
         if attempt is None:

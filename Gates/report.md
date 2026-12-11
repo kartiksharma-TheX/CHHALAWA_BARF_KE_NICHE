@@ -1,6 +1,6 @@
 # Chhalawa gate report
 
-Generated: 2026-12-11T16:45:12Z
+Generated: 2026-12-11T17:47:53Z
 Overall: **GREEN**
 
 | Gate | Status | Pass | Fail | Warn | Skip |
@@ -10,7 +10,7 @@ Overall: **GREEN**
 | G1-symbols | GREEN | 3 | 0 | 1 | 0 |
 | G1-assets | GREEN | 8 | 0 | 1 | 0 |
 | G1-members | GREEN | 1 | 0 | 0 | 0 |
-| G2-harness | GREEN | 14 | 0 | 0 | 20 |
+| G2-harness | GREEN | 23 | 0 | 0 | 27 |
 
 ## What these gates do and do not prove
 - **G1-architecture** proves the 11 assemblies form an acyclic dependency graph that matches the GDD layering, and that every assembly reference resolves to a declared asmdef or package.

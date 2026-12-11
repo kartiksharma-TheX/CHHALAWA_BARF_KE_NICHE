@@ -835,8 +835,8 @@ class Translator:
         if chained_ctor:
             body = self._brace_body(text[text.find("{", chained_ctor.end() - 1):])
             # group(1) is the parameter list, group(2) the base-constructor arguments.
-            args = self._translate_params(chained_ctor.group(1))
-            lines.append(f"    def __init__(self{args}):")
+            args = self._sig("self", chained_ctor.group(1))
+            lines.append(f"    def __init__({args}):")
             call = self._expr(chained_ctor.group(2))
             lines.append(f"        super().__init__({call})")
             inner = self._statements(body, 8, set())
@@ -1158,9 +1158,8 @@ class Translator:
 
     def _sig(self, self_arg: str, params: str) -> str:
         translated = self._translate_params(params).lstrip(", ")
-        if self_arg and translated:
-            return f"{self_arg}, {translated}"
-        return self_arg or translated
+        parts = [part for part in (self_arg, translated) if part]
+        return ", ".join(parts)
 
     @staticmethod
     def extension_receiver(params: str) -> str | None:
@@ -1826,6 +1825,16 @@ class Translator:
             for field in getattr(self, "_static_fields", ()):
                 expr = re.sub(rf"(?<![\w.'\"]){re.escape(field)}\b(?!\s*[+\-*/]?=(?!=))",
                               f"{own}.{field}", expr)
+            # In a static body there is no `self`, so a sibling static call must go through the type.
+            # A method call `TryParse(json)` is also a `def TryParse(...)` *definition* in the emitted
+            # source, which the `(?=\s*\()` guard below cannot tell apart — hence the paren test.
+            skip_static = {n for n in (getattr(self, "_locals", set())
+                                       | getattr(self, "_current_params", set()))}
+            for method in getattr(self, "_static_method_names", ()):
+                if method in skip_static:
+                    continue
+                expr = re.sub(rf"(?<![\w.'\"]){re.escape(method)}\s*\(",
+                              lambda m, cls=own: f"{cls}.{m.group(0)}", expr)
         elif not getattr(self, "_in_static_body", False) and not getattr(self, "_in_class_body", False):
             skip = (getattr(self, "_locals", set()) | getattr(self, "_current_params", set())
                     | getattr(self, "_class_props", {}).keys())

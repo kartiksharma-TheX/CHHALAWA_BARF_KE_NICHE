@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T16:45:12Z",
+  "generatedAt": "2026-12-11T17:47:53Z",
   "overall": "GREEN",
   "gates": [
     {
@@ -125,7 +125,7 @@
       "failedChecks": [],
       "warnings": [],
       "log": [
-        "PASS G1-members/members: All 739 static and 231 instance member accesses resolve across 174 types.",
+        "PASS G1-members/members: All 737 static and 232 instance member accesses resolve across 174 types.",
         "  metric projectTypes = 174",
         "G1-members: GREEN \u2014 1 pass, 0 fail, 0 warn, 0 skip"
       ]
@@ -136,11 +136,11 @@
       "exitCode": 0,
       "summary": {
         "status": "GREEN",
-        "pass": 14,
+        "pass": 23,
         "fail": 0,
         "warn": 0,
-        "skip": 20,
-        "total": 34
+        "skip": 27,
+        "total": 50
       },
       "failedChecks": [],
       "warnings": [],
@@ -159,14 +159,14 @@
         "PASS MovementTests.ZeroDeltaTimeIsANoOp",
         "PASS MovementTests.ReleasingInputDeceleratesToRest",
         "PASS MovementTests.GaitNoiseRadiusOrdersSprintLoudestAndProneQuietest",
-        "SKIP SaveTests.ManualSlotsRoundTripExactPlayerState \u2014 harness limit: SyntaxError: expression cannot contain assignment, perhaps you meant \"==\"? (<tests:SaveTests.cs>, line 20)",
-        "SKIP SaveTests.NarrativeFlagsAndCluesSurviveRoundTrip \u2014 harness limit: SyntaxError: expression cannot contain assignment, perhaps you meant \"==\"? (<tests:SaveTests.cs>, line 20)",
+        "SKIP SaveTests.ManualSlotsRoundTripExactPlayerState \u2014 unresolved symbol: name 'InMemorySaveBackend' is not defined",
+        "SKIP SaveTests.NarrativeFlagsAndCluesSurviveRoundTrip \u2014 unresolved symbol: name '_' is not defined",
         "SKIP SaveTests.AllFourSlotsAreWritableAndIndependent \u2014 outside harness scope: SaveService",
         "SKIP SaveTests.OutOfRangeSlotsAreRejectedWithoutWriting \u2014 outside harness scope: SaveOutcome, SaveService",
         "SKIP SaveTests.NullStateIsRefusedRatherThanWritten \u2014 outside harness scope: SaveOutcome",
-        "SKIP SaveTests.AutoSaveUsesSlotZeroAndSaysSo \u2014 harness limit: SyntaxError: expression cannot contain assignment, perhaps you meant \"==\"? (<tests:SaveTests.cs>, line 20)",
+        "SKIP SaveTests.AutoSaveUsesSlotZeroAndSaysSo \u2014 unresolved symbol: name 'InMemorySaveBackend' is not defined",
         "SKIP SaveTests.BukhariCheckpointStampsIdPositionAndZone \u2014 outside harness scope: SaveSlotKind",
-        "SKIP SaveTests.CheckpointRequiresAnId \u2014 harness limit: SyntaxError: expression cannot contain assignment, perhaps you meant \"==\"? (<tests:SaveTests.cs>, line 20)",
+        "SKIP SaveTests.CheckpointRequiresAnId \u2014 unresolved symbol: name '_' is not defined",
         "SKIP SaveTests.LoadingAnEmptySlotReportsNotFound \u2014 outside harness scope: LoadOutcome",
         "SKIP SaveTests.CorruptPrimaryRecoversFromBackupAndQuarantinesTheBadFile \u2014 outside harness scope: LoadOutcome, SaveGameData, SaveOutcome, SaveService",
         "SKIP SaveTests.TrulyCorruptSlotReportsCorruptAndKeepsTheFile \u2014 outside harness scope: LoadOutcome",
@@ -174,12 +174,28 @@
         "SKIP SaveTests.FailNextWriteSurfacesAsAnErrorInsteadOfThrowing \u2014 outside harness scope: SaveOutcome",
         "SKIP SaveTests.SaveFileNameForSlotIsStable \u2014 outside harness scope: SaveService",
         "SKIP SaveTests.SavingStampsVersionBuildAndReason \u2014 outside harness scope: SaveGameData",
-        "SKIP RadioAndSubtitleTests.HookLineResolvesVerbatimInHinglish \u2014 outside harness scope: SubtitleLanguage",
-        "SKIP RadioAndSubtitleTests.HookLineResolvesInAllThreeShippingLanguages \u2014 outside harness scope: SubtitleLanguage",
-        "SKIP RadioAndSubtitleTests.MissingKeyFallsBackInsteadOfThrowing \u2014 outside harness scope: SubtitleLanguage",
-        "SKIP RadioAndSubtitleTests.TableReportsItsEntryCount \u2014 harness limit: SyntaxError: invalid syntax. Perhaps you forgot a comma? (<tests:RadioAndSubtitleTests.cs>, line 7)",
-        "SKIP RadioAndSubtitleTests.BrokenJsonFailsWithAnErrorMessageRatherThanThrowing \u2014 outside harness scope: TextTable",
-        "G2-harness: 14 passed, 0 failed, 0 errors, 20 deferred to Unity Test Runner (34 total)"
+        "PASS SettingsMenuTests.EveryPageHasRowsAndEveryRowBelongsToAPage",
+        "SKIP SettingsMenuTests.EveryRowRoundTripsThroughThePersistedSchema \u2014 unresolved member: 'TouchLayoutSettings' object has no attribute 'version'",
+        "SKIP SettingsMenuTests.RowValuesAreClampedToTheirDeclaredRange \u2014 signature mismatch: 'NoneType' object is not callable",
+        "SKIP SettingsMenuTests.QualityPresetWritesThroughToTheConcreteGraphicsSettings \u2014 signature mismatch: 'NoneType' object is not callable",
+        "SKIP SettingsMenuTests.CycleEnumWrapsInBothDirections \u2014 signature mismatch: 'NoneType' object is not callable",
+        "SKIP SettingsMenuTests.MicOptInAcknowledgesItsDisclosure \u2014 signature mismatch: 'NoneType' object is not callable",
+        "PASS SettingsMenuTests.ControllerOpensOnAnEnabledRowOfTheFirstPage",
+        "PASS SettingsMenuTests.PagingWrapsAndAlwaysLandsOnARow",
+        "SKIP SettingsMenuTests.EditsAreStagedUntilApplied \u2014 signature mismatch: list indices must be integers or slices, not float",
+        "SKIP SettingsMenuTests.RevertDiscardsStagedEdits \u2014 signature mismatch: 'NoneType' object is not callable",
+        "SKIP SettingsMenuTests.StepFocusedChangesTheValueAndCommitsOnApply \u2014 unresolved member: 'property' object has no attribute 'IsEnabled'",
+        "PASS SettingsMenuTests.ResetPageRestoresShippedDefaults",
+        "SKIP SettingsMenuTests.ApplyLanguageAlsoSwitchesTheLocaleService \u2014 signature mismatch: 'NoneType' object is not callable",
+        "SKIP SettingsMenuTests.ViewsExposeLabelsValuesAndModifiedFlags \u2014 unresolved member: 'int' object has no attribute 'Globalization'",
+        "PASS SettingsMenuTests.TextTableParsesTheChapterOneTableInAllThreeLanguages",
+        "PASS SettingsMenuTests.CorruptTextTableFallsBackToEmptyAndReportsAnError",
+        "PASS RadioAndSubtitleTests.HookLineResolvesVerbatimInHinglish",
+        "SKIP RadioAndSubtitleTests.HookLineResolvesInAllThreeShippingLanguages \u2014 unresolved member: 'AssertionLibrary' object has no attribute 'IsNotEmpty'",
+        "PASS RadioAndSubtitleTests.MissingKeyFallsBackInsteadOfThrowing",
+        "PASS RadioAndSubtitleTests.TableReportsItsEntryCount",
+        "SKIP RadioAndSubtitleTests.BrokenJsonFailsWithAnErrorMessageRatherThanThrowing \u2014 unresolved member: 'RadioAndSubtitleTests' object has no attribute 'BrokenJsonFailsWithAnErrorMessageRatherThanThrowing'",
+        "G2-harness: 23 passed, 0 failed, 0 errors, 27 deferred to Unity Test Runner (50 total)"
       ]
     }
   ],
