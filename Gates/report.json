@@ -1,0 +1,170 @@
+{
+  "generatedAt": "2026-12-11T16:38:25Z",
+  "overall": "GREEN",
+  "gates": [
+    {
+      "name": "G1-architecture",
+      "command": "/usr/bin/python3 check_architecture.py",
+      "exitCode": 0,
+      "summary": {
+        "status": "GREEN",
+        "pass": 7,
+        "fail": 0,
+        "warn": 0,
+        "skip": 0
+      },
+      "failedChecks": [],
+      "warnings": [],
+      "log": [
+        "PASS G1-architecture/asmdef: All 11 documented assemblies are declared.",
+        "PASS G1-architecture/folders: Folder structure matches the modular assembly contract.",
+        "PASS G1-architecture/layering: Assembly references respect the declared layer order.",
+        "PASS G1-architecture/cycles: Assembly graph acyclic (11 assemblies).",
+        "PASS G1-architecture/references: 11 assemblies resolve against 31 manifest packages.",
+        "PASS G1-architecture/namespaces: Every C# file lives in its assembly's root namespace.",
+        "PASS G1-architecture/editor-guards: Zero editor namespace leaks across 61 runtime source files (0 files legitimately use guarded editor blocks).",
+        "  metric assemblies = 11",
+        "  metric packages = 31",
+        "G1-architecture: GREEN \u2014 7 pass, 0 fail, 0 warn, 0 skip"
+      ]
+    },
+    {
+      "name": "G1-static",
+      "command": "/usr/bin/python3 check_static.py",
+      "exitCode": 0,
+      "summary": {
+        "status": "GREEN",
+        "pass": 6,
+        "fail": 0,
+        "warn": 0,
+        "skip": 0
+      },
+      "failedChecks": [],
+      "warnings": [],
+      "log": [
+        "PASS G1-static/syntax: Tree-sitter parse clean across 61 C# files.",
+        "PASS G1-static/preprocessor: All preprocessor conditionals balanced.",
+        "PASS G1-static/duplicates: No duplicate type declarations across 170 declared types.",
+        "PASS G1-static/unity-api: All UnityEngine member accesses resolve against the curated API (45 Unity-dependent files, 136 known types).",
+        "PASS G1-static/editor-leak: No unguarded UnityEditor references in runtime assemblies.",
+        "PASS G1-static/markers: No placeholder implementations in gameplay code.",
+        "  metric sourceFiles = 61",
+        "G1-static: GREEN \u2014 6 pass, 0 fail, 0 warn, 0 skip"
+      ]
+    },
+    {
+      "name": "G1-symbols",
+      "command": "/usr/bin/python3 check_symbols.py",
+      "exitCode": 0,
+      "summary": {
+        "status": "GREEN",
+        "pass": 3,
+        "fail": 0,
+        "warn": 1,
+        "skip": 0
+      },
+      "failedChecks": [],
+      "warnings": [
+        "G1-symbols/interfaces: Interfaces consumed via services only: ISaveGateway, ISaveParticipant"
+      ],
+      "log": [
+        "PASS G1-symbols/usings: Every using directive resolves to a project or platform namespace.",
+        "PASS G1-symbols/cross-assembly: Every project type is reachable from the assembly using it.",
+        "PASS G1-symbols/base-types: All declared base types and interfaces resolve.",
+        "WARN G1-symbols/interfaces: Interfaces consumed via services only: ISaveGateway, ISaveParticipant",
+        "  metric assemblies = 11",
+        "  metric namespaces = 27",
+        "  metric projectTypes = 170",
+        "G1-symbols: GREEN \u2014 3 pass, 0 fail, 1 warn, 0 skip"
+      ]
+    },
+    {
+      "name": "G1-assets",
+      "command": "/usr/bin/python3 check_assets.py",
+      "exitCode": 0,
+      "summary": {
+        "status": "GREEN",
+        "pass": 6,
+        "fail": 0,
+        "warn": 1,
+        "skip": 0
+      },
+      "failedChecks": [],
+      "warnings": [
+        "G1-assets/coverage: Prefabs not referenced by any Ch01 layout: SM_Deodar_Himalayan_LOD2"
+      ],
+      "log": [
+        "PASS G1-assets/yaml: All 66 generated Unity assets parse as YAML.",
+        "PASS G1-assets/guids: 193 GUIDs are unique and every reference resolves.",
+        "WARN G1-assets/coverage: Prefabs not referenced by any Ch01 layout: SM_Deodar_Himalayan_LOD2",
+        "PASS G1-assets/coverage: 16 layout asset ids all resolve to prefabs.",
+        "PASS G1-assets/materials: Every prefab material reference resolves (15 materials).",
+        "PASS G1-assets/urp-budgets: Android 0.85x/2x MSAA and Windows 1.0x/4x MSAA with SRP batcher on.",
+        "PASS G1-assets/placeholders: No graybox/primitive/placeholder objects in the Phase-2 scenes.",
+        "  metric metaFiles = 193",
+        "  metric prefabs = 20",
+        "  metric scenes = 4",
+        "G1-assets: GREEN \u2014 6 pass, 0 fail, 1 warn, 0 skip"
+      ]
+    },
+    {
+      "name": "G2-harness",
+      "command": "/usr/bin/python3 harness/runner.py",
+      "exitCode": 0,
+      "summary": {
+        "status": "GREEN",
+        "pass": 14,
+        "fail": 0,
+        "warn": 0,
+        "skip": 20,
+        "total": 34
+      },
+      "failedChecks": [],
+      "warnings": [],
+      "log": [
+        "PASS MovementTests.ForwardInputAtRestYawMovesTowardPositiveZ",
+        "PASS MovementTests.StrafingRightAtYawZeroMovesTowardPositiveX",
+        "PASS MovementTests.DiagonalInputIsNormalisedSoSprintCannotBeFasterDiagonally",
+        "PASS MovementTests.YawNinetyTurnsForwardIntoPositiveX",
+        "PASS MovementTests.DeadZoneInputProducesNoDirection",
+        "PASS MovementTests.WalkSpeedReachesAuthoredValueWithinHalfASecond",
+        "PASS MovementTests.SprintIsFasterThanWalk",
+        "PASS MovementTests.SprintDrainsStaminaAndExhaustionFallsBackToWalk",
+        "PASS MovementTests.CrouchLowersCapsuleHeightAndSlowsMovement",
+        "PASS MovementTests.ProneIsLowerAndSlowerThanCrouch",
+        "PASS MovementTests.ColdWarmthPenalisesMovementSpeed",
+        "PASS MovementTests.ZeroDeltaTimeIsANoOp",
+        "PASS MovementTests.ReleasingInputDeceleratesToRest",
+        "PASS MovementTests.GaitNoiseRadiusOrdersSprintLoudestAndProneQuietest",
+        "SKIP SaveTests.ManualSlotsRoundTripExactPlayerState \u2014 harness limit: SyntaxError: expression cannot contain assignment, perhaps you meant \"==\"? (<tests:SaveTests.cs>, line 20)",
+        "SKIP SaveTests.NarrativeFlagsAndCluesSurviveRoundTrip \u2014 harness limit: SyntaxError: expression cannot contain assignment, perhaps you meant \"==\"? (<tests:SaveTests.cs>, line 20)",
+        "SKIP SaveTests.AllFourSlotsAreWritableAndIndependent \u2014 outside harness scope: SaveService",
+        "SKIP SaveTests.OutOfRangeSlotsAreRejectedWithoutWriting \u2014 outside harness scope: SaveOutcome, SaveService",
+        "SKIP SaveTests.NullStateIsRefusedRatherThanWritten \u2014 outside harness scope: SaveOutcome",
+        "SKIP SaveTests.AutoSaveUsesSlotZeroAndSaysSo \u2014 harness limit: SyntaxError: expression cannot contain assignment, perhaps you meant \"==\"? (<tests:SaveTests.cs>, line 20)",
+        "SKIP SaveTests.BukhariCheckpointStampsIdPositionAndZone \u2014 outside harness scope: SaveSlotKind",
+        "SKIP SaveTests.CheckpointRequiresAnId \u2014 harness limit: SyntaxError: expression cannot contain assignment, perhaps you meant \"==\"? (<tests:SaveTests.cs>, line 20)",
+        "SKIP SaveTests.LoadingAnEmptySlotReportsNotFound \u2014 outside harness scope: LoadOutcome",
+        "SKIP SaveTests.CorruptPrimaryRecoversFromBackupAndQuarantinesTheBadFile \u2014 outside harness scope: LoadOutcome, SaveGameData, SaveOutcome, SaveService",
+        "SKIP SaveTests.TrulyCorruptSlotReportsCorruptAndKeepsTheFile \u2014 outside harness scope: LoadOutcome",
+        "SKIP SaveTests.SaveFromANewerBuildIsRejectedRatherThanMisread \u2014 outside harness scope: LoadOutcome",
+        "SKIP SaveTests.FailNextWriteSurfacesAsAnErrorInsteadOfThrowing \u2014 outside harness scope: SaveOutcome",
+        "SKIP SaveTests.SaveFileNameForSlotIsStable \u2014 outside harness scope: SaveService",
+        "SKIP SaveTests.SavingStampsVersionBuildAndReason \u2014 outside harness scope: SaveGameData",
+        "SKIP RadioAndSubtitleTests.HookLineResolvesVerbatimInHinglish \u2014 outside harness scope: SubtitleLanguage",
+        "SKIP RadioAndSubtitleTests.HookLineResolvesInAllThreeShippingLanguages \u2014 outside harness scope: SubtitleLanguage",
+        "SKIP RadioAndSubtitleTests.MissingKeyFallsBackInsteadOfThrowing \u2014 outside harness scope: SubtitleLanguage",
+        "SKIP RadioAndSubtitleTests.TableReportsItsEntryCount \u2014 harness limit: SyntaxError: invalid syntax. Perhaps you forgot a comma? (<tests:RadioAndSubtitleTests.cs>, line 7)",
+        "SKIP RadioAndSubtitleTests.BrokenJsonFailsWithAnErrorMessageRatherThanThrowing \u2014 outside harness scope: TextTable",
+        "G2-harness: 14 passed, 0 failed, 0 errors, 20 deferred to Unity Test Runner (34 total)"
+      ]
+    }
+  ],
+  "scope": [
+    "**G1-architecture** proves the 11 assemblies form an acyclic dependency graph that matches the GDD layering, and that every assembly reference resolves to a declared asmdef or package.",
+    "**G1-static** proves every C# file parses, preprocessor conditionals balance, no type is declared twice, no UnityEngine member outside the curated surface is used, and no runtime assembly leaks UnityEditor.",
+    "**G1-symbols** proves every `using` resolves, every project type used is reachable through an assembly reference, and every declared base type/interface exists.",
+    "**G2-harness** executes the pure-logic NUnit tests (movement kernel, gait, dead zone, stamina) headlessly against the real production sources. Tests that need Unity are reported as deferred, never as passing.",
+    "**Not proven here:** actual Unity compilation, rendering, physics, NavMesh, addressables, shader compilation and on-device performance. Those require the Unity Editor and are listed as remaining work."
+  ]
+}

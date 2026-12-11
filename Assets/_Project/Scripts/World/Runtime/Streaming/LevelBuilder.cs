@@ -46,6 +46,9 @@ namespace Chhalawa.World.Streaming
             return _lookup.TryGetValue(assetId, out entry);
         }
 
+        /// <summary>Index access used by the editor validator to audit layout coverage.</summary>
+        public Entry GetAt(int index) => entries[index];
+
         public void SetEntriesForTests(params Entry[] newEntries)
         {
             entries = newEntries;

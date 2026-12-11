@@ -1,0 +1,98 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: VP_Chhalawa_ExteriorSnow
+  m_EditorClassIdentifier: 
+  components: []
+  m_Comment:
+    m_OverrideState: 1
+    m_Value: "Chhalawa Phase-2 look: 12K cold white balance, lifted toe, soft vignette."
+  m_Tonemapping:
+    active: 1
+    m_OverrideState: 1
+    m_Mode:
+      m_OverrideState: 1
+      m_Value: 2
+  m_WhiteBalance:
+    active: 1
+    m_OverrideState: 1
+    m_Temperature:
+      m_OverrideState: 1
+      m_Value: -12.0
+    m_Tint:
+      m_OverrideState: 1
+      m_Value: 4
+  m_Bloom:
+    active: 1
+    m_OverrideState: 1
+    m_Threshold:
+      m_OverrideState: 1
+      m_Value: 1.05
+    m_Intensity:
+      m_OverrideState: 1
+      m_Value: 0.55
+    m_Scatter:
+      m_OverrideState: 1
+      m_Value: 0.72
+    m_Tint:
+      m_OverrideState: 1
+      m_Value: {r: 0.85, g: 0.9, b: 1, a: 1}
+  m_Vignette:
+    active: 1
+    m_OverrideState: 1
+    m_Color:
+      m_OverrideState: 1
+      m_Value: {r: 0.02, g: 0.03, b: 0.05, a: 1}
+    m_Center:
+      m_OverrideState: 1
+      m_Value: {x: 0.5, y: 0.5}
+    m_Intensity:
+      m_OverrideState: 1
+      m_Value: 0.34
+    m_Smoothness:
+      m_OverrideState: 1
+      m_Value: 0.45
+  m_FilmGrain:
+    active: 1
+    m_OverrideState: 1
+    m_Type:
+      m_OverrideState: 1
+      m_Value: 1
+    m_Intensity:
+      m_OverrideState: 1
+      m_Value: 0.22
+    m_Response:
+      m_OverrideState: 1
+      m_Value: 0.8
+  m_ColorAdjustments:
+    active: 1
+    m_OverrideState: 1
+    m_PostExposure:
+      m_OverrideState: 1
+      m_Value: 0.15
+    m_Contrast:
+      m_OverrideState: 1
+      m_Value: 12
+    m_Saturation:
+      m_OverrideState: 1
+      m_Value: -14
+  m_Fog:
+    active: 1
+    m_OverrideState: 1
+    m_Color:
+      m_OverrideState: 1
+      m_Value: {r: 0.68, g: 0.74, b: 0.82, a: 1}
+    m_Mode:
+      m_OverrideState: 1
+      m_Value: 1
+    m_Density:
+      m_OverrideState: 1
+      m_Value: 0.045
+    m_MaxDensity:
+      m_OverrideState: 1
+      m_Value: 0.25
