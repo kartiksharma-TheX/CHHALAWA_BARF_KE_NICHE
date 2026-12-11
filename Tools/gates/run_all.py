@@ -27,6 +27,7 @@ GATES = [
     ("G1-static", [sys.executable, "check_static.py"]),
     ("G1-symbols", [sys.executable, "check_symbols.py"]),
     ("G1-assets", [sys.executable, "check_assets.py"]),
+    ("G1-members", [sys.executable, "check_members.py"]),
     ("G2-harness", [sys.executable, "harness/runner.py"]),
 ]
 

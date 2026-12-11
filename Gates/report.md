@@ -1,6 +1,6 @@
 # Chhalawa gate report
 
-Generated: 2026-12-11T16:38:25Z
+Generated: 2026-12-11T16:42:12Z
 Overall: **GREEN**
 
 | Gate | Status | Pass | Fail | Warn | Skip |
@@ -9,6 +9,7 @@ Overall: **GREEN**
 | G1-static | GREEN | 6 | 0 | 0 | 0 |
 | G1-symbols | GREEN | 3 | 0 | 1 | 0 |
 | G1-assets | GREEN | 6 | 0 | 1 | 0 |
+| G1-members | GREEN | 1 | 0 | 0 | 0 |
 | G2-harness | GREEN | 14 | 0 | 0 | 20 |
 
 ## What these gates do and do not prove

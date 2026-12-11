@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T16:38:25Z",
+  "generatedAt": "2026-12-11T16:42:12Z",
   "overall": "GREEN",
   "gates": [
     {
@@ -45,7 +45,7 @@
         "PASS G1-static/syntax: Tree-sitter parse clean across 61 C# files.",
         "PASS G1-static/preprocessor: All preprocessor conditionals balanced.",
         "PASS G1-static/duplicates: No duplicate type declarations across 170 declared types.",
-        "PASS G1-static/unity-api: All UnityEngine member accesses resolve against the curated API (45 Unity-dependent files, 136 known types).",
+        "PASS G1-static/unity-api: All UnityEngine member accesses resolve against the Unity reference surface (45 Unity-dependent files, 13061 known types, source: UnityCsReference (9095 C# files)).",
         "PASS G1-static/editor-leak: No unguarded UnityEditor references in runtime assemblies.",
         "PASS G1-static/markers: No placeholder implementations in gameplay code.",
         "  metric sourceFiles = 61",
@@ -105,6 +105,25 @@
         "  metric prefabs = 20",
         "  metric scenes = 4",
         "G1-assets: GREEN \u2014 6 pass, 0 fail, 1 warn, 0 skip"
+      ]
+    },
+    {
+      "name": "G1-members",
+      "command": "/usr/bin/python3 check_members.py",
+      "exitCode": 0,
+      "summary": {
+        "status": "GREEN",
+        "pass": 1,
+        "fail": 0,
+        "warn": 0,
+        "skip": 0
+      },
+      "failedChecks": [],
+      "warnings": [],
+      "log": [
+        "PASS G1-members/members: All 704 static and 228 instance member accesses resolve across 168 types.",
+        "  metric projectTypes = 168",
+        "G1-members: GREEN \u2014 1 pass, 0 fail, 0 warn, 0 skip"
       ]
     },
     {

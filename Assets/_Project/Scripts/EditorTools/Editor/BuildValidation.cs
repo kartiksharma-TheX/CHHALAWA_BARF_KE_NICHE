@@ -212,8 +212,13 @@ namespace Chhalawa.EditorTools
                 if (volumes.Count == 0)
                     problems.Add($"{Path.GetFileName(scenePath)}: no NavMeshSurface");
                 foreach (var volume in volumes)
-                    if (volume.navMeshData == null && volume.collectObjects == 0)
-                        problems.Add($"{Path.GetFileName(scenePath)}: surface '{volume.name}' has no bakes");
+                {
+                    // A surface with no NavMeshData has never been baked; AI agents would then have
+                    // nothing to path on. `collectObjects` is a serialized field of the AI Navigation
+                    // package, not a public Unity API, so it is deliberately not read here.
+                    if (volume.navMeshData == null)
+                        problems.Add($"{Path.GetFileName(scenePath)}: surface '{volume.name}' is not baked");
+                }
 
                 EditorSceneManager.CloseScene(scene, true);
             }
@@ -271,8 +276,9 @@ namespace Chhalawa.EditorTools
 
         static CheckResult CheckLayoutCoverage()
         {
-            var registry = AssetDatabase.LoadAssetAtPath<Chhalawa.World.Streaming.ZoneAssetRegistry>(
-                ZoneAssetRegistryBuilder.RegistryPath);
+            var registry =
+                AssetDatabase.LoadAssetAtPath<Chhalawa.World.Streaming.ZoneAssetRegistry>(
+                    ZoneAssetRegistryBuilder.RegistryPath);
             if (registry == null)
                 return Fail("layout-coverage", "ZoneAssetRegistry.asset is missing. Run Chhalawa/World/Rebuild Zone Asset Registry.");
 

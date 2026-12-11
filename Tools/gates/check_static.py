@@ -31,6 +31,7 @@ from gatelib import (
 from gatelib import csharp
 
 API_PATH = Path(__file__).resolve().parent / "unity_api.json"
+GENERATED_API_PATH = Path(__file__).resolve().parent / "unity_api_generated.json"
 
 _TYPE_RE = re.compile(r"\b(?:public|internal|private|protected|sealed|static|abstract|partial|\s)*"
                       r"(class|struct|interface|enum|record)\s+([A-Za-z_]\w*)")
@@ -39,7 +40,31 @@ _USING_UNITY_RE = re.compile(r"^using\s+UnityEngine(?:\.\w+)*\s*;", re.MULTILINE
 
 
 def load_api() -> dict:
-    return json.loads(API_PATH.read_text(encoding="utf-8"))
+    """Curated surface, widened by the real Unity reference extraction when it is available."""
+    api = json.loads(API_PATH.read_text(encoding="utf-8"))
+    if not GENERATED_API_PATH.exists():
+        api["_source"] = "curated list only"
+        api["_generatedTypeNames"] = []
+        return api
+
+    generated = json.loads(GENERATED_API_PATH.read_text(encoding="utf-8"))
+    # Index generated types by short name so `Light.shadows` resolves regardless of namespace.
+    by_short: dict[str, set[str]] = {}
+    for qualified, members in generated["types"].items():
+        short = qualified.rsplit(".", 1)[-1]
+        by_short.setdefault(short, set()).update(members)
+    for qualified, members in generated.get("enums", {}).items():
+        short = qualified.rsplit(".", 1)[-1]
+        by_short.setdefault(short, set()).update(members)
+
+    for name, members in by_short.items():
+        api["types"].setdefault(name, [])
+        api["types"][name] = sorted(set(api["types"][name]) | members)
+
+    api["_source"] = generated["source"]
+    api["_generatedTypeNames"] = [qualified.rsplit(".", 1)[-1]
+                                  for qualified in list(generated["types"]) + list(generated.get("enums", {}))]
+    return api
 
 
 def asmdef_root(path: Path) -> Path:
@@ -124,6 +149,9 @@ def check_unity_api(report: Report) -> None:
     api = load_api()
     types: dict[str, set[str]] = {name: set(members) for name, members in api["types"].items()}
     known_type_names = {name.split(".")[-1] for name in types}
+    # Only names that genuinely came from UnityEngine/UnityEditor may fail this check; a project
+    # class called `Settings` must never be judged against Unity's `Settings` members.
+    generated_types = {name.rsplit(".", 1)[-1] for name in api.get("_generatedTypeNames", [])} or known_type_names
 
     # Only analyse files that import UnityEngine, so pure C# (Core serialisation etc.) stays unchecked.
     unknown: list[tuple[str, int, str]] = []
@@ -153,6 +181,13 @@ def check_unity_api(report: Report) -> None:
                 continue
             if member.startswith("k") and member[1:2].isupper():
                 continue  # private convention, not a Unity member
+            # `args.Settings.Value` is a property chain, not a type reference: when the "type" name is
+            # itself being accessed off something else, the member belongs to that object's type.
+            prefix = stripped[: match.start()].rstrip()
+            if prefix.endswith(".") or prefix.endswith("->"):
+                continue
+            if type_name not in generated_types:
+                continue  # project type that happens to share a Unity short name
             line = stripped.count("\n", 0, match.start()) + 1
             unknown.append((rel(path), line, f"{type_name}.{member}"))
 
@@ -161,8 +196,9 @@ def check_unity_api(report: Report) -> None:
 
     if not unknown:
         report.passed("unity-api",
-                      f"All UnityEngine member accesses resolve against the curated API "
-                      f"({checked} Unity-dependent files, {len(types)} known types).")
+                      f"All UnityEngine member accesses resolve against the Unity reference surface "
+                      f"({checked} Unity-dependent files, {len(types)} known types, source: "
+                      f"{api.get('_source', 'curated')}).")
 
 
 def check_editor_leaks(report: Report) -> None:
