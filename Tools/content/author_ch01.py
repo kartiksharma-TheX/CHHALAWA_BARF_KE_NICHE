@@ -98,6 +98,92 @@ PLACES = {
     "speaker.narrator": ("\u2014", "\u2014", "\u2014"),
 }
 
+# ── Settings and menus (referenced from SettingsMenuModel) ────────────────────────────────────────
+SETTINGS = {
+    "settings.title": ("Settings", "Settings", "सेटिंग्स"),
+    "settings.apply": ("Apply", "Lagao", "लागू करें"),
+    "settings.revert": ("Revert", "Wapas", "वापस"),
+    "settings.back": ("Back", "Peeche", "पीछे"),
+    "settings.on": ("On", "Chalu", "चालू"),
+    "settings.off": ("Off", "Band", "बंद"),
+
+    "settings.tab.graphics": ("Graphics", "Graphics", "ग्राफ़िक्स"),
+    "settings.tab.audio": ("Audio", "Awaaz", "आवाज़"),
+    "settings.tab.a11y": ("Accessibility", "Suvidha", "सुगमता"),
+    "settings.tab.controls": ("Controls", "Control", "नियंत्रण"),
+    "settings.tab.system": ("System", "System", "सिस्टम"),
+
+    "settings.graphics.preset": ("Quality preset", "Quality preset", "क्वालिटी प्रीसेट"),
+    "settings.graphics.fps_cap": ("Frame rate cap", "Frame rate cap", "फ़्रेम रेट सीमा"),
+    "settings.graphics.fps_cap.help": ("Lower it to save battery on the phone.",
+                                       "Battery bachane ke liye kam karo.",
+                                       "फ़ोन की बैटरी बचाने के लिए कम करें।"),
+    "settings.graphics.fov": ("Field of view", "Nazar ka daayra", "दृष्टि क्षेत्र"),
+    "settings.graphics.fov.help": ("Wider shows more of the road, and more of what is on it.",
+                                   "Zyaada chaudai se raasta dikhta hai — aur us par jo hai woh bhi.",
+                                   "चौड़ा रखने से रास्ता दिखता है — और उस पर जो है वह भी।"),
+    "settings.graphics.render_scale": ("Render scale", "Render scale", "रेंडर स्केल"),
+    "settings.graphics.vhs_filter": ("VHS grain", "VHS grain", "वीएचएस ग्रेन"),
+    "settings.graphics.vhs_intensity": ("Grain strength", "Grain ki taaqat", "ग्रेन की तीव्रता"),
+    "settings.graphics.motion_blur": ("Motion blur", "Motion blur", "मोशन ब्लर"),
+    "settings.graphics.shadows": ("Shadow quality", "Parchhai ki quality", "छाया गुणवत्ता"),
+    "settings.graphics.shadow_distance": ("Shadow distance", "Parchhai ki doori", "छाया दूरी"),
+    "settings.graphics.fog_quality": ("Fog quality", "Kohre ki quality", "कोहरा गुणवत्ता"),
+    "settings.graphics.reflections": ("Snow reflections", "Barf par chamak", "बर्फ़ पर चमक"),
+    "settings.graphics.snow_density": ("Snow density", "Barf ki matra", "बर्फ़ की मात्रा"),
+
+    "settings.audio.master": ("Master", "Master", "मुख्य"),
+    "settings.audio.voice": ("Voice", "Awaaz", "आवाज़"),
+    "settings.audio.sfx": ("Effects", "Effects", "प्रभाव"),
+    "settings.audio.music": ("Music", "Sangeet", "संगीत"),
+    "settings.audio.radio": ("Radio", "Radio", "रेडियो"),
+    "settings.audio.quiet_mode": ("Quiet mode", "Shaant mode", "शांत मोड"),
+    "settings.audio.quiet_mode.help": ("Flattens loud stingers. Nothing story-critical gets quieter.",
+                                       "Tez awaazein dheemi. Kahani ki awaaz kam nahi hoti.",
+                                       "तेज़ आवाज़ें धीमी। कहानी की आवाज़ कम नहीं होती।"),
+    "settings.audio.spatial": ("3D audio", "3D awaaz", "3डी ऑडियो"),
+
+    "settings.a11y.subtitles": ("Subtitles", "Subtitles", "उपशीर्षक"),
+    "settings.a11y.subtitle_language": ("Subtitle language", "Subtitle ki bhasha", "उपशीर्षक भाषा"),
+    "settings.a11y.subtitle_language.help": ("The story is written in all three; nothing is a translation of last resort.",
+                                            "Kahani teeno mein likhi gayi hai; koi anuvaad peeche se nahi hai.",
+                                            "कहानी तीनों में लिखी गई है; कोई अनुवाद पीछे से नहीं है।"),
+    "settings.a11y.subtitle_size": ("Subtitle size", "Subtitle ka size", "उपशीर्षक आकार"),
+    "settings.a11y.speaker_labels": ("Speaker names", "Kirdaar ke naam", "वक्ता के नाम"),
+    "settings.a11y.camera_shake": ("Camera shake", "Camera ka kampan", "कैमरा कंपन"),
+
+    "settings.input.sensitivity": ("Mouse sensitivity", "Mouse sensitivity", "माउस संवेदनशीलता"),
+    "settings.input.gamepad_sensitivity": ("Gamepad sensitivity", "Gamepad sensitivity", "गेमपैड संवेदनशीलता"),
+    "settings.input.invert_y": ("Invert look Y", "Look ulta karo", "दृष्टि उलटें"),
+    "settings.input.vibration": ("Vibration", "Kampan", "कंपन"),
+    "settings.input.touch_controls": ("Touch controls", "Touch controls", "टच नियंत्रण"),
+    "settings.input.left_handed": ("Left-handed layout", "Baayein haath ka layout", "बाएँ हाथ का लेआउट"),
+    "settings.input.left_handed.help": ("Mirrors the on-screen sticks and buttons.",
+                                       "Screen ke stick aur button ulti taraf.",
+                                       "स्क्रीन के स्टिक और बटन उलटी तरफ़।"),
+    "settings.input.touch_scale": ("Touch control size", "Touch button ka size", "टच बटन आकार"),
+    "settings.input.touch_opacity": ("Touch control opacity", "Touch button ki dhundhlahat", "टच बटन पारदर्शिता"),
+
+    "settings.system.mic_opt_in": ("Microphone scare detection", "Mic se darr pehchano", "माइक से डर पहचानें"),
+    "settings.system.mic_opt_in.help": ("Off by default. When on, the game listens only for a loud",
+                                        "Default band hai. Chalu karne par sirf tez awaaz sunti hai",
+                                        "डिफ़ॉल्ट बंद है। चालू करने पर सिर्फ़ तेज़ आवाज़ सुनती है"),
+    "settings.system.mic_sensitivity": ("Microphone sensitivity", "Mic ki sensitivity", "माइक संवेदनशीलता"),
+
+    "quality.low": ("Low", "Kam", "कम"),
+    "quality.medium": ("Medium", "Madhyam", "मध्यम"),
+    "quality.high": ("High", "Zyada", "उच्च"),
+    "quality.ultra": ("Ultra", "Sabse zyada", "अति उच्च"),
+
+    "language.english": ("English", "English", "अंग्रेज़ी"),
+    "language.hinglish": ("Hinglish", "Hinglish", "हिंग्लिश"),
+    "language.hindi": ("Hindi", "Hindi", "हिंदी"),
+}
+
+# Localisation keys whose value is an explanation, not a label. These deliberately run long.
+HELP_SUFFIXES = (".help",)
+HELP_IDS = {"settings.system.mic_opt_in"}
+
 # ── Dialogue keys ────────────────────────────────────────────────────────────────────────────────
 # The hook line is fixed by the GDD (Appendix A) and pinned by ch01_vertical_slice.json; it is
 # reproduced verbatim here because it is the one line the whole chapter is built to earn.
@@ -419,7 +505,7 @@ def build_text_table() -> dict:
             "voice": voice_key(key) if voiced else "",
         }
 
-    for table in (PROMPTS, PLACES):
+    for table in (PROMPTS, PLACES, SETTINGS):
         for key, triple in table.items():
             add(key, triple)
     for key, triple in DIALOGUE.items():
@@ -463,7 +549,7 @@ def validate(graph: dict, table: dict) -> list[str]:
 
     for key in sorted(node_keys):
         entry = table["keys"].get(key)
-        if entry and len(entry["en"]) > 118:
+        if entry and len(entry["en"]) > 118 and key.startswith("dialogue."):
             # Subtitle lines must fit two lines on a phone at 0.85 render scale.
             problems.append(f"'{key}' is {len(entry['en'])} characters; subtitles cap at 118")
 

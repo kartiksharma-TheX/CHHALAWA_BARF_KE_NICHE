@@ -160,6 +160,29 @@ namespace Chhalawa.Core.Settings
             return copy;
         }
 
+        /// <summary>
+        /// Copies every persisted field from <paramref name="other"/> into this instance.
+        /// Implemented through the serialiser so a newly added field is copied automatically — a
+        /// hand-written copy would silently drop it, and nothing would fail until a player noticed
+        /// their setting reverting.
+        /// </summary>
+        public void CopyFrom(GameSettingsData other)
+        {
+            if (other == null || ReferenceEquals(other, this)) return;
+
+            var copy = Migrate(other.ToJson());
+            var fields = typeof(GameSettingsData).GetFields(
+                System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance);
+            for (var i = 0; i < fields.Length; i++)
+            {
+                var field = fields[i];
+                // `touch` is a nested object; copying the reference would alias the two settings.
+                if (field.Name == nameof(touch)) continue;
+                field.SetValue(this, field.GetValue(copy));
+            }
+            touch = TouchLayoutSettings.FromJson(copy.touch.ToJson());
+        }
+
         /// <summary>Constrains every field to its documented legal range. Safe on untrusted save data.</summary>
         public void Clamp()
         {

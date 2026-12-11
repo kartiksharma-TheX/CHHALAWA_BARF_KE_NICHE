@@ -241,7 +241,8 @@ def check_content(report: Report) -> None:
                 problems.append(f"'{key}' is a spoken line without a voice-over key")
 
     # 2. Every key referenced by C# exists.
-    pattern = re.compile(r'"((?:prompt|checkpoint|dialogue|zone|item|clue|speaker|chapter)\.[a-zA-Z0-9_.]+)"')
+    pattern = re.compile(r'"((?:prompt|checkpoint|dialogue|zone|item|clue|speaker|chapter|settings'
+                         r'|quality|language)\.[a-zA-Z0-9_.]+)"')
     referenced: dict[str, str] = {}
     for source in (ASSETS / "_Project/Scripts").rglob("*.cs"):
         for match in pattern.finditer(source.read_text(encoding="utf-8")):
@@ -249,6 +250,17 @@ def check_content(report: Report) -> None:
     for key, source in sorted(referenced.items()):
         if key not in keys:
             problems.append(f"'{key}' used in {source} has no text entry")
+
+    # 2b. Every settings row must have a label, and every enum row its option keys.
+    model = ASSETS / "_Project/Scripts/UI/Runtime/SettingsMenuModel.cs"
+    if model.exists():
+        source = model.read_text(encoding="utf-8")
+        for key in re.findall(r'"(settings\.[a-zA-Z0-9_.]+)"', source):
+            if key not in keys:
+                problems.append(f"settings row label '{key}' has no text entry")
+        for key in re.findall(r'"(quality\.[a-z]+|language\.[a-z]+)"', source):
+            if key not in keys:
+                problems.append(f"settings option '{key}' has no text entry")
 
     # 3. The GDD hook line is fixed: pinned verbatim by the vertical slice document.
     slice_path = ASSETS / "_Project/Content/Chapters/ch01_vertical_slice.json"

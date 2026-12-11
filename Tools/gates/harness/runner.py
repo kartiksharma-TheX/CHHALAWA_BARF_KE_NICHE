@@ -149,8 +149,55 @@ def collect_extensions(production_files: list[Path]) -> dict[str, str]:
     return found
 
 
+def _translation_order(production_files: list[Path]) -> list[Path]:
+    """Orders files so a type is defined before the file that uses it in a default argument.
+
+    C# has no ordering rules; Python evaluates `def f(x=SomeEnum.First)` at class-definition time. A
+    `NameError` during exec names the missing type exactly, so this orders by trial: translate, exec,
+    and on failure move the file that declares the missing name to the front.
+    """
+    files = list(production_files)
+    for _ in range(len(files) + 2):
+        attempt = _exec_until_name_error(files)
+        if attempt is None:
+            return files
+        missing = attempt
+        declaring = None
+        for path in files:
+            text = cs_translate.strip_comments(path.read_text(encoding="utf-8"))
+            if re.search(rf"\b(?:class|struct|enum)\s+{re.escape(missing)}\b", text):
+                declaring = path
+                break
+        if declaring is None or files.index(declaring) == 0:
+            return files
+        files.remove(declaring)
+        files.insert(0, declaring)
+    return files
+
+
+def _exec_until_name_error(production_files: list[Path]) -> str | None:
+    """Returns the undefined name that breaks a trial exec, or None when the translation runs."""
+    translator = cs_translate.Translator(runtime_names=set(RUNTIME), extensions={})
+    for path in production_files:
+        try:
+            translator.translate_file(path.read_text(encoding="utf-8"),
+                                      namespace_hint=str(path.parent.relative_to(SCRIPTS)))
+        except cs_translate.TranslateError:
+            continue
+    code = "\n\n".join(translator.out_lines)
+    try:
+        exec(compile(code, "<production-order>", "exec"), {**RUNTIME})
+    except NameError as error:
+        match = re.search(r"name '([A-Za-z_]\w*)' is not defined", str(error))
+        return match.group(1) if match else None
+    except Exception:
+        return None
+    return None
+
+
 def build_namespace(production_files: list[Path], extensions: dict[str, str] | None = None) -> dict:
     """Translates production files into one namespace dict (kept for isinstance checks)."""
+    production_files = _translation_order(production_files)
     translator = cs_translate.Translator(runtime_names=set(RUNTIME), extensions=extensions or {})
     module_lines: list[str] = []
     for path in production_files:
@@ -396,6 +443,7 @@ def main() -> int:
         module_ns.update({
             "Assert": None,          # replaced per-case below
             "Mathf": Mathf,
+            "Math": Mathf,
             "Vector3": Vector3,
             "Vector2": Vector2,
             "Time": Time,

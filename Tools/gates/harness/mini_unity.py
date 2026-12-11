@@ -389,7 +389,187 @@ def CS_new_object(cls, *args, **kwargs):
     return instance
 
 
+
+class CS_string_builder:
+    """`StringBuilder`: an appendable buffer; `ToString()` (translated as `str(...)`) yields the text."""
+
+    def __init__(self, capacity=16):
+        self._chunks: list[str] = []
+
+    def Append(self, value):
+        self._chunks.append(str(value))
+        return self
+
+    def AppendLine(self, value=""):
+        self._chunks.append(str(value) + "\n")
+        return self
+
+    def Clear(self):
+        self._chunks.clear()
+        return self
+
+    @property
+    def Length(self):
+        return len(str(self))
+
+    def __str__(self):
+        return "".join(self._chunks)
+
+    def __repr__(self):
+        return f"StringBuilder({str(self)!r})"
+
+
+class CS_pair_type:
+    """`KeyValuePair<K, V>`: read-only `Key`/`Value`, equal by value like the struct."""
+
+    __slots__ = ("Key", "Value")
+
+    def __init__(self, key=None, value=None):
+        self.Key = key
+        self.Value = value
+
+    def __eq__(self, other):
+        return isinstance(other, CS_pair_type) and (self.Key, self.Value) == (other.Key, other.Value)
+
+    def __repr__(self):
+        return f"KeyValuePair({self.Key!r}, {self.Value!r})"
+
+
+def CS_pair(key, value):
+    return CS_pair_type(key, value)
+
+
+def CS_memberwise_clone(instance):
+    """`MemberwiseClone()`: a new instance carrying the same field values (shallow, like .NET)."""
+    clone = instance.__class__.__new__(instance.__class__)
+    if hasattr(instance, "__dict__"):
+        clone.__dict__.update(instance.__dict__)
+    return clone
+
+
+def CS_message(error):
+    return str(error)
+
+
+def CS_array(size):
+    """`new T[n]` — a zero-initialised array, which for the modelled primitives is a list of defaults."""
+    try:
+        count = int(size)
+    except (TypeError, ValueError):
+        return []
+    return [0] * max(count, 0)
+
+
+CS_DOUBLE_EPSILON = 5e-324
+
+
+def CS_count(value):
+    """`.Count` / `.Length`: a Python container's length, or the C# property when the type defines one."""
+    try:
+        return len(value)
+    except TypeError:
+        return value.Count
+
+
+def CS_post(obj, name, delta=1):
+    """C# postfix increment on a field: yields the old value, then stores the new one."""
+    old = getattr(obj, name)
+    setattr(obj, name, old + delta)
+    return old
+
+
+def CS_index_of(collection, item):
+    """`List.IndexOf`: -1 when absent, like .NET."""
+    try:
+        return collection.index(item)
+    except ValueError:
+        return -1
+
+
+def CS_is_null_or_empty(value):
+    return value is None or value == ""
+
+
+def CS_is_null_or_whitespace(value):
+    return value is None or str(value).strip() == ""
+
+
+def CS_is_nan(value):
+    if value is None:
+        return False
+    return value != value
+
+
+def CS_is_inf(value):
+    if value is None:
+        return False
+    return value in (float("inf"), float("-inf"))
+
+
+def CS_hash_add(collection, item):
+    """`HashSet<T>.Add` adds and returns whether the item was new."""
+    if item in collection:
+        return False
+    collection.add(item)
+    return True
+
+
+def CS_remove(collection, item):
+    """`list.Remove`/`HashSet.Remove` return whether the item was there."""
+    try:
+        collection.remove(item)
+        return True
+    except ValueError:
+        return False
+
+
+def CS_set(target, attribute, value):
+    """The value of an assignment expression: set the attribute, then evaluate to the value."""
+    setattr(target, attribute, value)
+    return value
+
+
+def CS_to_string(value):
+    """C# `value.ToString()`: invariant, and `None` for a null reference is not reachable."""
+    if value is None:
+        return ""
+    if isinstance(value, bool):
+        return "True" if value else "False"
+    if isinstance(value, float) and value == int(value):
+        return str(int(value))
+    return str(value)
+
+
+def CS_throw(error):
+    """The value of a C# `throw` expression: never returns, always raises.
+
+    Argon guards such as `x ?? throw new ArgumentNullException("x")` need a value-shaped hole in an
+    expression, which Python does not have. Calling a function that always raises preserves both the
+    control flow and the argument evaluation order.
+    """
+    raise error
+
+
 RUNTIME = {
+    "CS_throw": CS_throw,
+    "CS_to_string": CS_to_string,
+    "CS_set": CS_set,
+    "CS_remove": CS_remove,
+    "CS_hash_add": CS_hash_add,
+    "CS_is_nan": CS_is_nan,
+    "CS_array": CS_array,
+    "CS_DOUBLE_EPSILON": CS_DOUBLE_EPSILON,
+    "CS_pair": CS_pair,
+    "StringBuilder": CS_string_builder,
+    "CS_index_of": CS_index_of,
+    "CS_post": CS_post,
+    "CS_count": CS_count,
+    "CS_pair_type": CS_pair_type,
+    "CS_memberwise_clone": CS_memberwise_clone,
+    "CS_message": CS_message,
+    "CS_is_null_or_empty": CS_is_null_or_empty,
+    "CS_is_null_or_whitespace": CS_is_null_or_whitespace,
+    "CS_is_inf": CS_is_inf,
     "Vector3": Vector3, "Vector2": Vector2, "Color": Color, "Quaternion": Quaternion,
     "Mathf": Mathf, "Time": Time, "Debug": Debug,
     "CS_new_object": CS_new_object,

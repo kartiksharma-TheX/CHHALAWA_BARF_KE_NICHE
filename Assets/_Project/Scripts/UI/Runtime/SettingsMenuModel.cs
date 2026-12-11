@@ -79,6 +79,18 @@ namespace Chhalawa.UI
         static float Bool(bool value) => value ? 1f : 0f;
         static bool FromBool(float value) => value >= 0.5f;
 
+        /// <summary>
+        /// Opting into microphone detection also records that the disclosure was shown. Kept as a named
+        /// method (not an inline lambda) because it is the one setting with a consent side effect, and
+        /// that deserves a name a reviewer can search for.
+        /// </summary>
+        public static void WriteMicOptIn(GameSettingsData settings, float value)
+        {
+            if (settings == null) return;
+            settings.micDetectionOptIn = FromBool(value);
+            if (settings.micDetectionOptIn) settings.micDisclosureAcknowledged = true;
+        }
+
         public static List<SettingRow> BuildAll()
         {
             var rows = new List<SettingRow>(48);
@@ -193,11 +205,7 @@ namespace Chhalawa.UI
 
             // ── System (mic consent lives here, explicitly disclosed) ─────────────────────
             rows.Add(new SettingRow("system.micOptIn", "settings.system.mic_opt_in", SettingControlKind.Toggle,
-                SettingsPage.System, d => Bool(d.micDetectionOptIn), (d, v) =>
-                {
-                    d.micDetectionOptIn = FromBool(v);
-                    if (d.micDetectionOptIn) d.micDisclosureAcknowledged = true;
-                },
+                SettingsPage.System, d => Bool(d.micDetectionOptIn), WriteMicOptIn,
                 helpKey: "settings.system.mic_opt_in.help"));
 
             rows.Add(new SettingRow("system.micSensitivity", "settings.system.mic_sensitivity", SettingControlKind.Slider,

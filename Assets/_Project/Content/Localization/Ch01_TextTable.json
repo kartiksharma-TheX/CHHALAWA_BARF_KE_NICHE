@@ -272,6 +272,354 @@
       "hi": "—",
       "voice": ""
     },
+    "settings.title": {
+      "en": "Settings",
+      "hgh": "Settings",
+      "hi": "सेटिंग्स",
+      "voice": ""
+    },
+    "settings.apply": {
+      "en": "Apply",
+      "hgh": "Lagao",
+      "hi": "लागू करें",
+      "voice": ""
+    },
+    "settings.revert": {
+      "en": "Revert",
+      "hgh": "Wapas",
+      "hi": "वापस",
+      "voice": ""
+    },
+    "settings.back": {
+      "en": "Back",
+      "hgh": "Peeche",
+      "hi": "पीछे",
+      "voice": ""
+    },
+    "settings.on": {
+      "en": "On",
+      "hgh": "Chalu",
+      "hi": "चालू",
+      "voice": ""
+    },
+    "settings.off": {
+      "en": "Off",
+      "hgh": "Band",
+      "hi": "बंद",
+      "voice": ""
+    },
+    "settings.tab.graphics": {
+      "en": "Graphics",
+      "hgh": "Graphics",
+      "hi": "ग्राफ़िक्स",
+      "voice": ""
+    },
+    "settings.tab.audio": {
+      "en": "Audio",
+      "hgh": "Awaaz",
+      "hi": "आवाज़",
+      "voice": ""
+    },
+    "settings.tab.a11y": {
+      "en": "Accessibility",
+      "hgh": "Suvidha",
+      "hi": "सुगमता",
+      "voice": ""
+    },
+    "settings.tab.controls": {
+      "en": "Controls",
+      "hgh": "Control",
+      "hi": "नियंत्रण",
+      "voice": ""
+    },
+    "settings.tab.system": {
+      "en": "System",
+      "hgh": "System",
+      "hi": "सिस्टम",
+      "voice": ""
+    },
+    "settings.graphics.preset": {
+      "en": "Quality preset",
+      "hgh": "Quality preset",
+      "hi": "क्वालिटी प्रीसेट",
+      "voice": ""
+    },
+    "settings.graphics.fps_cap": {
+      "en": "Frame rate cap",
+      "hgh": "Frame rate cap",
+      "hi": "फ़्रेम रेट सीमा",
+      "voice": ""
+    },
+    "settings.graphics.fps_cap.help": {
+      "en": "Lower it to save battery on the phone.",
+      "hgh": "Battery bachane ke liye kam karo.",
+      "hi": "फ़ोन की बैटरी बचाने के लिए कम करें।",
+      "voice": ""
+    },
+    "settings.graphics.fov": {
+      "en": "Field of view",
+      "hgh": "Nazar ka daayra",
+      "hi": "दृष्टि क्षेत्र",
+      "voice": ""
+    },
+    "settings.graphics.fov.help": {
+      "en": "Wider shows more of the road, and more of what is on it.",
+      "hgh": "Zyaada chaudai se raasta dikhta hai — aur us par jo hai woh bhi.",
+      "hi": "चौड़ा रखने से रास्ता दिखता है — और उस पर जो है वह भी।",
+      "voice": ""
+    },
+    "settings.graphics.render_scale": {
+      "en": "Render scale",
+      "hgh": "Render scale",
+      "hi": "रेंडर स्केल",
+      "voice": ""
+    },
+    "settings.graphics.vhs_filter": {
+      "en": "VHS grain",
+      "hgh": "VHS grain",
+      "hi": "वीएचएस ग्रेन",
+      "voice": ""
+    },
+    "settings.graphics.vhs_intensity": {
+      "en": "Grain strength",
+      "hgh": "Grain ki taaqat",
+      "hi": "ग्रेन की तीव्रता",
+      "voice": ""
+    },
+    "settings.graphics.motion_blur": {
+      "en": "Motion blur",
+      "hgh": "Motion blur",
+      "hi": "मोशन ब्लर",
+      "voice": ""
+    },
+    "settings.graphics.shadows": {
+      "en": "Shadow quality",
+      "hgh": "Parchhai ki quality",
+      "hi": "छाया गुणवत्ता",
+      "voice": ""
+    },
+    "settings.graphics.shadow_distance": {
+      "en": "Shadow distance",
+      "hgh": "Parchhai ki doori",
+      "hi": "छाया दूरी",
+      "voice": ""
+    },
+    "settings.graphics.fog_quality": {
+      "en": "Fog quality",
+      "hgh": "Kohre ki quality",
+      "hi": "कोहरा गुणवत्ता",
+      "voice": ""
+    },
+    "settings.graphics.reflections": {
+      "en": "Snow reflections",
+      "hgh": "Barf par chamak",
+      "hi": "बर्फ़ पर चमक",
+      "voice": ""
+    },
+    "settings.graphics.snow_density": {
+      "en": "Snow density",
+      "hgh": "Barf ki matra",
+      "hi": "बर्फ़ की मात्रा",
+      "voice": ""
+    },
+    "settings.audio.master": {
+      "en": "Master",
+      "hgh": "Master",
+      "hi": "मुख्य",
+      "voice": ""
+    },
+    "settings.audio.voice": {
+      "en": "Voice",
+      "hgh": "Awaaz",
+      "hi": "आवाज़",
+      "voice": ""
+    },
+    "settings.audio.sfx": {
+      "en": "Effects",
+      "hgh": "Effects",
+      "hi": "प्रभाव",
+      "voice": ""
+    },
+    "settings.audio.music": {
+      "en": "Music",
+      "hgh": "Sangeet",
+      "hi": "संगीत",
+      "voice": ""
+    },
+    "settings.audio.radio": {
+      "en": "Radio",
+      "hgh": "Radio",
+      "hi": "रेडियो",
+      "voice": ""
+    },
+    "settings.audio.quiet_mode": {
+      "en": "Quiet mode",
+      "hgh": "Shaant mode",
+      "hi": "शांत मोड",
+      "voice": ""
+    },
+    "settings.audio.quiet_mode.help": {
+      "en": "Flattens loud stingers. Nothing story-critical gets quieter.",
+      "hgh": "Tez awaazein dheemi. Kahani ki awaaz kam nahi hoti.",
+      "hi": "तेज़ आवाज़ें धीमी। कहानी की आवाज़ कम नहीं होती।",
+      "voice": ""
+    },
+    "settings.audio.spatial": {
+      "en": "3D audio",
+      "hgh": "3D awaaz",
+      "hi": "3डी ऑडियो",
+      "voice": ""
+    },
+    "settings.a11y.subtitles": {
+      "en": "Subtitles",
+      "hgh": "Subtitles",
+      "hi": "उपशीर्षक",
+      "voice": ""
+    },
+    "settings.a11y.subtitle_language": {
+      "en": "Subtitle language",
+      "hgh": "Subtitle ki bhasha",
+      "hi": "उपशीर्षक भाषा",
+      "voice": ""
+    },
+    "settings.a11y.subtitle_language.help": {
+      "en": "The story is written in all three; nothing is a translation of last resort.",
+      "hgh": "Kahani teeno mein likhi gayi hai; koi anuvaad peeche se nahi hai.",
+      "hi": "कहानी तीनों में लिखी गई है; कोई अनुवाद पीछे से नहीं है।",
+      "voice": ""
+    },
+    "settings.a11y.subtitle_size": {
+      "en": "Subtitle size",
+      "hgh": "Subtitle ka size",
+      "hi": "उपशीर्षक आकार",
+      "voice": ""
+    },
+    "settings.a11y.speaker_labels": {
+      "en": "Speaker names",
+      "hgh": "Kirdaar ke naam",
+      "hi": "वक्ता के नाम",
+      "voice": ""
+    },
+    "settings.a11y.camera_shake": {
+      "en": "Camera shake",
+      "hgh": "Camera ka kampan",
+      "hi": "कैमरा कंपन",
+      "voice": ""
+    },
+    "settings.input.sensitivity": {
+      "en": "Mouse sensitivity",
+      "hgh": "Mouse sensitivity",
+      "hi": "माउस संवेदनशीलता",
+      "voice": ""
+    },
+    "settings.input.gamepad_sensitivity": {
+      "en": "Gamepad sensitivity",
+      "hgh": "Gamepad sensitivity",
+      "hi": "गेमपैड संवेदनशीलता",
+      "voice": ""
+    },
+    "settings.input.invert_y": {
+      "en": "Invert look Y",
+      "hgh": "Look ulta karo",
+      "hi": "दृष्टि उलटें",
+      "voice": ""
+    },
+    "settings.input.vibration": {
+      "en": "Vibration",
+      "hgh": "Kampan",
+      "hi": "कंपन",
+      "voice": ""
+    },
+    "settings.input.touch_controls": {
+      "en": "Touch controls",
+      "hgh": "Touch controls",
+      "hi": "टच नियंत्रण",
+      "voice": ""
+    },
+    "settings.input.left_handed": {
+      "en": "Left-handed layout",
+      "hgh": "Baayein haath ka layout",
+      "hi": "बाएँ हाथ का लेआउट",
+      "voice": ""
+    },
+    "settings.input.left_handed.help": {
+      "en": "Mirrors the on-screen sticks and buttons.",
+      "hgh": "Screen ke stick aur button ulti taraf.",
+      "hi": "स्क्रीन के स्टिक और बटन उलटी तरफ़।",
+      "voice": ""
+    },
+    "settings.input.touch_scale": {
+      "en": "Touch control size",
+      "hgh": "Touch button ka size",
+      "hi": "टच बटन आकार",
+      "voice": ""
+    },
+    "settings.input.touch_opacity": {
+      "en": "Touch control opacity",
+      "hgh": "Touch button ki dhundhlahat",
+      "hi": "टच बटन पारदर्शिता",
+      "voice": ""
+    },
+    "settings.system.mic_opt_in": {
+      "en": "Microphone scare detection",
+      "hgh": "Mic se darr pehchano",
+      "hi": "माइक से डर पहचानें",
+      "voice": ""
+    },
+    "settings.system.mic_opt_in.help": {
+      "en": "Off by default. When on, the game listens only for a loud",
+      "hgh": "Default band hai. Chalu karne par sirf tez awaaz sunti hai",
+      "hi": "डिफ़ॉल्ट बंद है। चालू करने पर सिर्फ़ तेज़ आवाज़ सुनती है",
+      "voice": ""
+    },
+    "settings.system.mic_sensitivity": {
+      "en": "Microphone sensitivity",
+      "hgh": "Mic ki sensitivity",
+      "hi": "माइक संवेदनशीलता",
+      "voice": ""
+    },
+    "quality.low": {
+      "en": "Low",
+      "hgh": "Kam",
+      "hi": "कम",
+      "voice": ""
+    },
+    "quality.medium": {
+      "en": "Medium",
+      "hgh": "Madhyam",
+      "hi": "मध्यम",
+      "voice": ""
+    },
+    "quality.high": {
+      "en": "High",
+      "hgh": "Zyada",
+      "hi": "उच्च",
+      "voice": ""
+    },
+    "quality.ultra": {
+      "en": "Ultra",
+      "hgh": "Sabse zyada",
+      "hi": "अति उच्च",
+      "voice": ""
+    },
+    "language.english": {
+      "en": "English",
+      "hgh": "English",
+      "hi": "अंग्रेज़ी",
+      "voice": ""
+    },
+    "language.hinglish": {
+      "en": "Hinglish",
+      "hgh": "Hinglish",
+      "hi": "हिंग्लिश",
+      "voice": ""
+    },
+    "language.hindi": {
+      "en": "Hindi",
+      "hgh": "Hindi",
+      "hi": "हिंदी",
+      "voice": ""
+    },
     "dialogue.dhaba.radio_warning": {
       "en": "Don't look back in the Devpani jungle after five in the evening…",
       "hgh": "Devpani ke jungle mein shaam 5 ke baad peeche mat mudna…",
