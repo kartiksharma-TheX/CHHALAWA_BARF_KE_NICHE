@@ -1,0 +1,675 @@
+{
+  "zoneId": "z1_highway",
+  "displayNameKey": "zone.highway",
+  "scene": "Ch01_Highway",
+  "chapter": "ch01",
+  "spawn": {
+    "position": [
+      1.6,
+      0.1,
+      262.0
+    ],
+    "yaw": 186.0
+  },
+  "weather": {
+    "preset": "Blizzard",
+    "windIntensity": 0.86,
+    "visibilityMeters": 25.0
+  },
+  "navMeshBounds": {
+    "center": [
+      0,
+      0,
+      250
+    ],
+    "size": [
+      30,
+      8,
+      40
+    ]
+  },
+  "audioIdentity": {
+    "ambience": "amb_highway_wind",
+    "reverb": "OpenAirForest"
+  },
+  "objects": [
+    {
+      "asset": "SM_Roadblock",
+      "name": "Roadbed_And_Rockfall",
+      "position": [
+        0.0,
+        0.0,
+        244.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "asset": "SM_PropSnowbank",
+      "name": "Snowbank_West",
+      "position": [
+        -4.6,
+        0.02,
+        252.0
+      ],
+      "rotation": [
+        0.0,
+        12.0,
+        0.0
+      ],
+      "scale": [
+        1.5,
+        0.9,
+        1.1
+      ]
+    },
+    {
+      "asset": "SM_PropSnowbank",
+      "name": "Snowbank_East",
+      "position": [
+        4.9,
+        0.02,
+        236.0
+      ],
+      "rotation": [
+        0.0,
+        -140.0,
+        0.0
+      ],
+      "scale": [
+        1.2,
+        0.7,
+        1.4
+      ]
+    },
+    {
+      "asset": "SM_Bus",
+      "name": "Bus_Stranded",
+      "position": [
+        -1.35,
+        0.06,
+        258.4
+      ],
+      "rotation": [
+        0.0,
+        187.5,
+        7.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "asset": "SM_PropCrate",
+      "name": "Milestone",
+      "position": [
+        3.1,
+        0.02,
+        253.6
+      ],
+      "rotation": [
+        0.0,
+        24.0,
+        0.0
+      ],
+      "scale": [
+        0.9,
+        0.9,
+        0.9
+      ]
+    },
+    {
+      "asset": "SM_PropIcicles",
+      "name": "Streetlight_Icicles",
+      "position": [
+        3.4,
+        0.0,
+        250.2
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.6,
+        1.0
+      ]
+    },
+    {
+      "asset": "SM_PropTrunk",
+      "name": "Luggage_A",
+      "position": [
+        2.55,
+        0.02,
+        256.2
+      ],
+      "rotation": [
+        0.0,
+        98.0,
+        0.0
+      ],
+      "scale": [
+        0.8,
+        0.9,
+        1.0
+      ]
+    },
+    {
+      "asset": "SM_PropTrunk",
+      "name": "Luggage_B",
+      "position": [
+        2.05,
+        0.02,
+        257.1
+      ],
+      "rotation": [
+        0.0,
+        62.0,
+        0.0
+      ],
+      "scale": [
+        0.6,
+        0.7,
+        0.8
+      ]
+    },
+    {
+      "asset": "SM_PropSnowbank",
+      "name": "Plough_Pile",
+      "position": [
+        3.9,
+        0.02,
+        246.0
+      ],
+      "rotation": [
+        0.0,
+        40.0,
+        0.0
+      ],
+      "scale": [
+        0.6,
+        0.5,
+        0.7
+      ]
+    },
+    {
+      "asset": "SM_PropFootprint",
+      "name": "Footprint_Trail_00",
+      "position": [
+        -1.6,
+        0.03,
+        250.0
+      ],
+      "rotation": [
+        0.0,
+        8.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "asset": "SM_PropFootprint",
+      "name": "Footprint_Trail_01",
+      "position": [
+        -1.433,
+        0.03,
+        249.22
+      ],
+      "rotation": [
+        0.0,
+        10.5,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "asset": "SM_PropFootprint",
+      "name": "Footprint_Trail_02",
+      "position": [
+        -1.315,
+        0.03,
+        248.44
+      ],
+      "rotation": [
+        0.0,
+        13.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "asset": "SM_PropFootprint",
+      "name": "Footprint_Trail_03",
+      "position": [
+        -1.281,
+        0.03,
+        247.66
+      ],
+      "rotation": [
+        0.0,
+        15.5,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "asset": "SM_PropFootprint",
+      "name": "Footprint_Trail_04",
+      "position": [
+        -1.341,
+        0.03,
+        246.88
+      ],
+      "rotation": [
+        0.0,
+        18.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "asset": "SM_PropFootprint",
+      "name": "Footprint_Trail_05",
+      "position": [
+        -1.478,
+        0.03,
+        246.1
+      ],
+      "rotation": [
+        0.0,
+        20.5,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "asset": "SM_PropFootprint",
+      "name": "Footprint_Trail_06",
+      "position": [
+        -1.65,
+        0.03,
+        245.32
+      ],
+      "rotation": [
+        0.0,
+        23.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "asset": "SM_PropFootprint",
+      "name": "Footprint_Trail_07",
+      "position": [
+        -1.808,
+        0.03,
+        244.54
+      ],
+      "rotation": [
+        0.0,
+        25.5,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "asset": "SM_PropFootprint",
+      "name": "Footprint_Trail_08",
+      "position": [
+        -1.905,
+        0.03,
+        243.76
+      ],
+      "rotation": [
+        0.0,
+        28.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "asset": "SM_PropFootprint",
+      "name": "Footprint_Trail_09",
+      "position": [
+        -1.911,
+        0.03,
+        242.98
+      ],
+      "rotation": [
+        0.0,
+        30.5,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "asset": "SM_PropFootprint",
+      "name": "Footprint_Trail_10",
+      "position": [
+        -1.826,
+        0.03,
+        242.2
+      ],
+      "rotation": [
+        0.0,
+        33.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "asset": "SM_PropFootprint",
+      "name": "Footprint_Trail_11",
+      "position": [
+        -1.674,
+        0.03,
+        241.42
+      ],
+      "rotation": [
+        0.0,
+        35.5,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "asset": "SM_PropFootprint",
+      "name": "Footprint_Trail_12",
+      "position": [
+        -1.5,
+        0.03,
+        240.64
+      ],
+      "rotation": [
+        0.0,
+        38.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "asset": "SM_PropFootprint",
+      "name": "Footprint_Trail_13",
+      "position": [
+        -1.356,
+        0.03,
+        239.86
+      ],
+      "rotation": [
+        0.0,
+        40.5,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  ],
+  "lights": [
+    {
+      "kind": "light",
+      "name": "Light_BusInterior",
+      "type": "Point",
+      "position": [
+        -1.35,
+        2.15,
+        258.4
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "color": [
+        0.62,
+        0.7,
+        0.85
+      ],
+      "intensity": 1.1,
+      "range": 5.2,
+      "shadows": "Soft"
+    },
+    {
+      "kind": "light",
+      "name": "Light_HazardLamp",
+      "type": "Point",
+      "position": [
+        0.4,
+        1.15,
+        243.2
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "color": [
+        1.0,
+        0.36,
+        0.12
+      ],
+      "intensity": 2.6,
+      "range": 9.0,
+      "shadows": "Soft"
+    },
+    {
+      "kind": "light",
+      "name": "Light_Streetlight",
+      "type": "Point",
+      "position": [
+        3.4,
+        4.4,
+        250.2
+      ],
+      "rotation": [
+        72.0,
+        0.0,
+        0.0
+      ],
+      "color": [
+        0.78,
+        0.84,
+        1.0
+      ],
+      "intensity": 1.8,
+      "range": 14.0,
+      "shadows": "Soft"
+    }
+  ],
+  "interactions": [
+    {
+      "kind": "interactable",
+      "name": "door.bus.boarding",
+      "id": "door.bus.boarding",
+      "component": "Door",
+      "position": [
+        -1.05,
+        1.1,
+        255.9
+      ],
+      "rotation": [
+        0.0,
+        187.0,
+        0.0
+      ],
+      "lockKind": "LatchOnly",
+      "openAngle": 88.0
+    },
+    {
+      "kind": "interactable",
+      "name": "cp.highway.roadblock",
+      "id": "cp.highway.roadblock",
+      "component": "Checkpoint",
+      "position": [
+        0.4,
+        1.05,
+        243.2
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "checkpointKind": "MandirDiya",
+      "displayNameKey": "checkpoint.highway.roadblock"
+    },
+    {
+      "kind": "interactable",
+      "name": "container.luggage.a",
+      "id": "container.luggage.a",
+      "component": "Container",
+      "position": [
+        2.55,
+        0.72,
+        256.2
+      ],
+      "rotation": [
+        0.0,
+        98.0,
+        0.0
+      ],
+      "containerKind": "Trunk",
+      "contentsItem": "item.flashlight",
+      "evidenceClue": "clue.luggage_tag_2021"
+    },
+    {
+      "kind": "interactable",
+      "name": "container.milestone.cache",
+      "id": "container.milestone.cache",
+      "component": "Container",
+      "position": [
+        3.1,
+        0.72,
+        253.6
+      ],
+      "rotation": [
+        0.0,
+        24.0,
+        0.0
+      ],
+      "containerKind": "Chest",
+      "locked": true
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "trigger",
+      "name": "trg.z1.bus_reveal",
+      "id": "trg.z1.bus_reveal",
+      "triggerKind": "NarrativeBeat",
+      "position": [
+        0.0,
+        1.2,
+        250.0
+      ],
+      "size": [
+        12.0,
+        3.0,
+        6.0
+      ],
+      "beat": "beat.z1.bus_reveal",
+      "oneShot": true
+    },
+    {
+      "kind": "trigger",
+      "name": "trg.z1.bus_interior",
+      "id": "trg.z1.bus_interior",
+      "triggerKind": "ReverbZone",
+      "position": [
+        -1.2,
+        1.2,
+        258.4
+      ],
+      "size": [
+        3.2,
+        2.6,
+        10.4
+      ],
+      "reverbZone": "BusInterior"
+    },
+    {
+      "kind": "trigger",
+      "name": "trg.z1.to_dhaba",
+      "id": "trg.z1.to_dhaba",
+      "triggerKind": "ZoneTransition",
+      "position": [
+        0.0,
+        1.2,
+        238.0
+      ],
+      "size": [
+        16.0,
+        4.0,
+        6.0
+      ],
+      "targetZone": "z2_dhaba",
+      "checkpointOnEnter": "cp.highway.roadblock"
+    }
+  ]
+}

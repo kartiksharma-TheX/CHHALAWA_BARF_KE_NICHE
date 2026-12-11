@@ -1,0 +1,678 @@
+{
+  "zoneId": "z2_dhaba",
+  "displayNameKey": "zone.dhaba",
+  "scene": "Ch01_Dhaba",
+  "chapter": "ch01",
+  "spawn": {
+    "position": [
+      0.6,
+      0.1,
+      218.0
+    ],
+    "yaw": 184.0
+  },
+  "weather": {
+    "preset": "SteadySnow",
+    "windIntensity": 0.48,
+    "visibilityMeters": 45.0
+  },
+  "navMeshBounds": {
+    "center": [
+      0,
+      0,
+      211
+    ],
+    "size": [
+      22,
+      6,
+      22
+    ]
+  },
+  "audioIdentity": {
+    "ambience": "amb_dhaba_fire",
+    "reverb": "DhabaTinShed"
+  },
+  "objects": [
+    {
+      "asset": "SM_Dhaba",
+      "name": "Dhaba_Shed",
+      "position": [
+        0.0,
+        0.0,
+        212.0
+      ],
+      "rotation": [
+        0.0,
+        6.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "asset": "SM_PropCrate",
+      "name": "Firewood_Shed",
+      "position": [
+        5.4,
+        0.02,
+        206.4
+      ],
+      "rotation": [
+        0.0,
+        32.0,
+        0.0
+      ],
+      "scale": [
+        1.6,
+        1.2,
+        1.1
+      ]
+    },
+    {
+      "asset": "SM_PropCrate",
+      "name": "Firewood_Log_0",
+      "position": [
+        5.0,
+        0.16,
+        206.2
+      ],
+      "rotation": [
+        0.0,
+        12.0,
+        0.0
+      ],
+      "scale": [
+        0.42,
+        0.3,
+        0.3
+      ]
+    },
+    {
+      "asset": "SM_PropCrate",
+      "name": "Firewood_Log_1",
+      "position": [
+        5.34,
+        0.16,
+        206.2
+      ],
+      "rotation": [
+        0.0,
+        19.0,
+        0.0
+      ],
+      "scale": [
+        0.42,
+        0.3,
+        0.3
+      ]
+    },
+    {
+      "asset": "SM_PropCrate",
+      "name": "Firewood_Log_2",
+      "position": [
+        5.68,
+        0.16,
+        206.2
+      ],
+      "rotation": [
+        0.0,
+        26.0,
+        0.0
+      ],
+      "scale": [
+        0.42,
+        0.3,
+        0.3
+      ]
+    },
+    {
+      "asset": "SM_PropCrate",
+      "name": "Firewood_Log_3",
+      "position": [
+        5.0,
+        0.46,
+        206.2
+      ],
+      "rotation": [
+        0.0,
+        33.0,
+        0.0
+      ],
+      "scale": [
+        0.42,
+        0.3,
+        0.3
+      ]
+    },
+    {
+      "asset": "SM_PropCrate",
+      "name": "Firewood_Log_4",
+      "position": [
+        5.34,
+        0.46,
+        206.2
+      ],
+      "rotation": [
+        0.0,
+        40.0,
+        0.0
+      ],
+      "scale": [
+        0.42,
+        0.3,
+        0.3
+      ]
+    },
+    {
+      "asset": "SM_PropCrate",
+      "name": "Firewood_Log_5",
+      "position": [
+        5.68,
+        0.46,
+        206.2
+      ],
+      "rotation": [
+        0.0,
+        47.0,
+        0.0
+      ],
+      "scale": [
+        0.42,
+        0.3,
+        0.3
+      ]
+    },
+    {
+      "asset": "SM_PropCrate",
+      "name": "Firewood_Log_6",
+      "position": [
+        5.0,
+        0.76,
+        206.2
+      ],
+      "rotation": [
+        0.0,
+        54.0,
+        0.0
+      ],
+      "scale": [
+        0.42,
+        0.3,
+        0.3
+      ]
+    },
+    {
+      "asset": "SM_PropBukhari",
+      "name": "Bukhari_Interior",
+      "position": [
+        -1.85,
+        0.14,
+        210.45
+      ],
+      "rotation": [
+        0.0,
+        6.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "asset": "SM_PropLantern",
+      "name": "Lantern_Counter",
+      "position": [
+        2.35,
+        1.62,
+        210.05
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "asset": "SM_PropLantern",
+      "name": "Lantern_Door",
+      "position": [
+        -2.3,
+        2.05,
+        212.55
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "asset": "SM_PropDiya",
+      "name": "Diya_Alcove",
+      "position": [
+        -2.85,
+        1.02,
+        213.6
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.3,
+        1.3,
+        1.3
+      ]
+    },
+    {
+      "asset": "SM_PropPocketRadio",
+      "name": "Pocket_Radio_Handoff",
+      "position": [
+        -0.75,
+        0.72,
+        212.42
+      ],
+      "rotation": [
+        0.0,
+        6.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "asset": "SM_PropCrate",
+      "name": "Veranda_Bench_0",
+      "position": [
+        -3.4,
+        0.02,
+        215.2
+      ],
+      "rotation": [
+        0.0,
+        6.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        0.45,
+        0.55
+      ]
+    },
+    {
+      "asset": "SM_PropCrate",
+      "name": "Veranda_Bench_1",
+      "position": [
+        -1.9,
+        0.02,
+        215.2
+      ],
+      "rotation": [
+        0.0,
+        6.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        0.45,
+        0.55
+      ]
+    },
+    {
+      "asset": "SM_PropCrate",
+      "name": "Veranda_Bench_2",
+      "position": [
+        -0.4,
+        0.02,
+        215.2
+      ],
+      "rotation": [
+        0.0,
+        6.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        0.45,
+        0.55
+      ]
+    },
+    {
+      "asset": "SM_PropSnowbank",
+      "name": "Snowbank_Dhaba",
+      "position": [
+        0.0,
+        0.02,
+        208.05
+      ],
+      "rotation": [
+        0.0,
+        6.0,
+        0.0
+      ],
+      "scale": [
+        2.6,
+        0.8,
+        0.8
+      ]
+    }
+  ],
+  "lights": [
+    {
+      "kind": "light",
+      "name": "Light_Bukhari_Fire",
+      "type": "Point",
+      "position": [
+        -1.8,
+        0.95,
+        210.6
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "color": [
+        1.0,
+        0.55,
+        0.22
+      ],
+      "intensity": 4.4,
+      "range": 7.0,
+      "shadows": "Soft"
+    },
+    {
+      "kind": "light",
+      "name": "Light_Flue_Glow",
+      "type": "Point",
+      "position": [
+        -1.85,
+        2.3,
+        210.45
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "color": [
+        1.0,
+        0.62,
+        0.34
+      ],
+      "intensity": 1.6,
+      "range": 2.2,
+      "shadows": "Soft"
+    },
+    {
+      "kind": "light",
+      "name": "Light_Hanging_Bulb",
+      "type": "Point",
+      "position": [
+        0.4,
+        2.15,
+        212.2
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "color": [
+        1.0,
+        0.86,
+        0.62
+      ],
+      "intensity": 2.2,
+      "range": 6.5,
+      "shadows": "Soft"
+    },
+    {
+      "kind": "light",
+      "name": "Light_Lantern",
+      "type": "Point",
+      "position": [
+        2.4,
+        1.25,
+        212.8
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "color": [
+        1.0,
+        0.74,
+        0.42
+      ],
+      "intensity": 1.3,
+      "range": 4.0,
+      "shadows": "Soft"
+    },
+    {
+      "kind": "light",
+      "name": "Light_Diya",
+      "type": "Point",
+      "position": [
+        -2.9,
+        1.05,
+        213.7
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "color": [
+        1.0,
+        0.52,
+        0.18
+      ],
+      "intensity": 0.8,
+      "range": 2.0,
+      "shadows": "Soft"
+    }
+  ],
+  "interactions": [
+    {
+      "kind": "interactable",
+      "name": "cp.dhaba.bukhari",
+      "id": "cp.dhaba.bukhari",
+      "component": "Checkpoint",
+      "position": [
+        -1.85,
+        0.9,
+        210.15
+      ],
+      "rotation": [
+        0.0,
+        6.0,
+        0.0
+      ],
+      "checkpointKind": "Bukhari",
+      "displayNameKey": "checkpoint.dhaba.bukhari",
+      "warmthRestore": 0.62
+    },
+    {
+      "kind": "interactable",
+      "name": "radio.pocket.handoff",
+      "id": "radio.pocket.handoff",
+      "component": "RadioPickup",
+      "position": [
+        -0.75,
+        0.78,
+        212.3
+      ],
+      "rotation": [
+        0.0,
+        6.0,
+        0.0
+      ],
+      "broadcastId": "rd_dhaba_warning"
+    },
+    {
+      "kind": "interactable",
+      "name": "station.dhaba.chai",
+      "id": "station.dhaba.chai",
+      "component": "ChaiStation",
+      "position": [
+        1.9,
+        1.0,
+        210.55
+      ],
+      "rotation": [
+        0.0,
+        6.0,
+        0.0
+      ],
+      "holdSeconds": 1.4
+    },
+    {
+      "kind": "interactable",
+      "name": "container.dhaba.shelf",
+      "id": "container.dhaba.shelf",
+      "component": "Container",
+      "position": [
+        2.55,
+        1.35,
+        209.8
+      ],
+      "rotation": [
+        0.0,
+        6.0,
+        0.0
+      ],
+      "containerKind": "Cupboard",
+      "contentsItem": "item.matchbox"
+    },
+    {
+      "kind": "interactable",
+      "name": "door.dhaba.woodstore",
+      "id": "door.dhaba.woodstore",
+      "component": "Door",
+      "position": [
+        5.4,
+        1.1,
+        206.9
+      ],
+      "rotation": [
+        0.0,
+        32.0,
+        0.0
+      ],
+      "lockKind": "BarredFromOtherSide",
+      "openAngle": 80.0
+    },
+    {
+      "kind": "interactable",
+      "name": "door.dhaba.rear_shortcut",
+      "id": "door.dhaba.rear_shortcut",
+      "component": "Door",
+      "position": [
+        -2.4,
+        1.2,
+        212.9
+      ],
+      "rotation": [
+        0.0,
+        96.0,
+        0.0
+      ],
+      "lockKind": "LatchOnly",
+      "openAngle": 92.0
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "trigger",
+      "name": "trg.z2.bhim_greeting",
+      "id": "trg.z2.bhim_greeting",
+      "triggerKind": "Dialogue",
+      "position": [
+        0.3,
+        1.2,
+        216.2
+      ],
+      "size": [
+        6.0,
+        3.0,
+        3.0
+      ],
+      "dialogueId": "dlg.dhaba.arrival",
+      "requiredFlag": "",
+      "oneShot": true
+    },
+    {
+      "kind": "trigger",
+      "name": "trg.z2.dhaba_interior",
+      "id": "trg.z2.dhaba_interior",
+      "triggerKind": "ReverbZone",
+      "position": [
+        0.0,
+        1.2,
+        213.2
+      ],
+      "size": [
+        7.0,
+        3.0,
+        5.0
+      ],
+      "reverbZone": "DhabaTinShed"
+    },
+    {
+      "kind": "trigger",
+      "name": "trg.z2.interior_cold_shelter",
+      "id": "trg.z2.interior_cold_shelter",
+      "triggerKind": "Shelter",
+      "position": [
+        0.0,
+        1.2,
+        214.9
+      ],
+      "size": [
+        7.0,
+        3.0,
+        2.2
+      ],
+      "sheltered": true
+    },
+    {
+      "kind": "trigger",
+      "name": "trg.z2.to_forest",
+      "id": "trg.z2.to_forest",
+      "triggerKind": "ZoneTransition",
+      "position": [
+        0.0,
+        1.2,
+        203.0
+      ],
+      "size": [
+        10.0,
+        4.0,
+        4.0
+      ],
+      "targetZone": "z3_forest",
+      "checkpointOnEnter": "cp.dhaba.bukhari"
+    }
+  ]
+}

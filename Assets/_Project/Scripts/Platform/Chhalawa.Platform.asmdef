@@ -1,0 +1,20 @@
+{
+  "name": "Chhalawa.Platform",
+  "rootNamespace": "Chhalawa.Platform",
+  "references": [
+    "Chhalawa.Core",
+    "Chhalawa.Save",
+    "Unity.InputSystem"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [
+    { "name": "com.unity.inputsystem", "expression": "1.0.0", "define": "CBL_INPUTSYSTEM" }
+  ],
+  "noEngineReferences": false
+}

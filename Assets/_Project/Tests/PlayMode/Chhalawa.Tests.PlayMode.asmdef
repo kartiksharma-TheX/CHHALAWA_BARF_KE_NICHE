@@ -1,0 +1,32 @@
+{
+    "name": "Chhalawa.Tests.PlayMode",
+    "rootNamespace": "Chhalawa.Tests.PlayMode",
+    "references": [
+        "Chhalawa.Core",
+        "Chhalawa.Player",
+        "Chhalawa.Interaction",
+        "Chhalawa.World",
+        "Chhalawa.AI",
+        "Chhalawa.Narrative",
+        "Chhalawa.Audio",
+        "Chhalawa.UI",
+        "Chhalawa.Save",
+        "Chhalawa.Platform",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

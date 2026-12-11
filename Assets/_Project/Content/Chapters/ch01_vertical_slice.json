@@ -1,0 +1,175 @@
+{
+  "chapterId": "ch01",
+  "title": "Ch01_PehliBarf",
+  "displayNameKey": "chapter.ch01.title",
+  "zones": [
+    {
+      "zoneId": "z1_highway",
+      "scene": "Ch01_Highway",
+      "layout": "Content/Chapters/Ch01_Highway.layout.json",
+      "displayNameKey": "zone.highway",
+      "spawn": {
+        "position": [
+          1.6,
+          0.1,
+          262.0
+        ],
+        "yaw": 186.0
+      },
+      "weather": {
+        "preset": "Blizzard",
+        "windIntensity": 0.86,
+        "visibilityMeters": 25.0
+      },
+      "audioIdentity": {
+        "ambience": "amb_highway_wind",
+        "reverb": "OpenAirForest"
+      },
+      "navMeshBounds": {
+        "center": [
+          0,
+          0,
+          250
+        ],
+        "size": [
+          30,
+          8,
+          40
+        ]
+      }
+    },
+    {
+      "zoneId": "z2_dhaba",
+      "scene": "Ch01_Dhaba",
+      "layout": "Content/Chapters/Ch01_Dhaba.layout.json",
+      "displayNameKey": "zone.dhaba",
+      "spawn": {
+        "position": [
+          0.6,
+          0.1,
+          218.0
+        ],
+        "yaw": 184.0
+      },
+      "weather": {
+        "preset": "SteadySnow",
+        "windIntensity": 0.48,
+        "visibilityMeters": 45.0
+      },
+      "audioIdentity": {
+        "ambience": "amb_dhaba_fire",
+        "reverb": "DhabaTinShed"
+      },
+      "navMeshBounds": {
+        "center": [
+          0,
+          0,
+          211
+        ],
+        "size": [
+          22,
+          6,
+          22
+        ]
+      }
+    },
+    {
+      "zoneId": "z3_forest",
+      "scene": "Ch01_DeodarForest",
+      "layout": "Content/Chapters/Ch01_DeodarForest.layout.json",
+      "displayNameKey": "zone.forest",
+      "spawn": {
+        "position": [
+          0.0,
+          0.1,
+          200.0
+        ],
+        "yaw": 182.0
+      },
+      "weather": {
+        "preset": "Blizzard",
+        "windIntensity": 0.74,
+        "visibilityMeters": 22.0
+      },
+      "audioIdentity": {
+        "ambience": "amb_forest_wind_bells",
+        "reverb": "OpenAirForest"
+      },
+      "navMeshBounds": {
+        "center": [
+          -0.5,
+          0,
+          172
+        ],
+        "size": [
+          34,
+          8,
+          62
+        ]
+      }
+    },
+    {
+      "zoneId": "z4_mansion",
+      "scene": "Ch01_MansionApproach",
+      "layout": "Content/Chapters/Ch01_MansionApproach.layout.json",
+      "displayNameKey": "zone.mansion",
+      "spawn": {
+        "position": [
+          0.0,
+          0.1,
+          132.0
+        ],
+        "yaw": 182.0
+      },
+      "weather": {
+        "preset": "FirstSnow",
+        "windIntensity": 0.3,
+        "visibilityMeters": 65.0
+      },
+      "audioIdentity": {
+        "ambience": "amb_mansion_wind_bells",
+        "reverb": "OpenAirForest"
+      },
+      "navMeshBounds": {
+        "center": [
+          0,
+          0,
+          110
+        ],
+        "size": [
+          40,
+          10,
+          44
+        ]
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "z1_highway",
+      "to": "z2_dhaba",
+      "trigger": "trg.z1.to_dhaba",
+      "bidirectional": true
+    },
+    {
+      "from": "z2_dhaba",
+      "to": "z3_forest",
+      "trigger": "trg.z2.to_forest",
+      "bidirectional": true
+    },
+    {
+      "from": "z3_forest",
+      "to": "z4_mansion",
+      "trigger": "trg.z3.to_mansion",
+      "bidirectional": true
+    }
+  ],
+  "openingBeat": "beat.z1.bus_reveal",
+  "hookDialogue": "dlg.dhaba.arrival",
+  "hookLine": "dialogue.dhaba.radio_warning",
+  "hookLineText": {
+    "en": "Don't look back in the Devpani jungle after five in the evening\u2026",
+    "hgh": "Devpani ke jungle mein shaam 5 ke baad peeche mat mudna\u2026",
+    "hi": "\u0926\u0947\u0935\u092a\u093e\u0928\u0940 \u0915\u0947 \u091c\u0902\u0917\u0932 \u092e\u0947\u0902 \u0936\u093e\u092e \u092a\u093e\u0901\u091a \u092c\u091c\u0947 \u0915\u0947 \u092c\u093e\u0926 \u092a\u0940\u091b\u0947 \u092e\u0924 \u092e\u0941\u0921\u093c\u0928\u093e\u2026"
+  }
+}

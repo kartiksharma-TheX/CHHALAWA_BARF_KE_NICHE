@@ -1,0 +1,20 @@
+{
+  "_comment": "Types the headless harness can translate and execute faithfully. Anything outside this set forces a test to [UnityOnly]. Keep this list small and deliberate: it is a claim about what the gate actually verifies.",
+  "headlessTypes": [
+    "Gait",
+    "GaitExtensions",
+    "MovementTuning",
+    "MovementState",
+    "MovementResult",
+    "PlayerMotor",
+    "Vector2",
+    "Vector3",
+    "Quaternion",
+    "Mathf"
+  ],
+  "knownLimits": [
+    "No colliders, scenes, transforms or MonoBehaviour lifecycle: those tests are Unity Test Runner only.",
+    "No JSON DOM translation yet, so save/load suites are deferred and clearly reported as such.",
+    "No Input System: input rebinding and touch mirroring tests are deferred."
+  ]
+}

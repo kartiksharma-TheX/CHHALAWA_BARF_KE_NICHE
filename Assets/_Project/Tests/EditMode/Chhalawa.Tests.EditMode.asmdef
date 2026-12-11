@@ -1,0 +1,33 @@
+{
+    "name": "Chhalawa.Tests.EditMode",
+    "rootNamespace": "Chhalawa.Tests",
+    "references": [
+        "Chhalawa.Core",
+        "Chhalawa.Player",
+        "Chhalawa.Interaction",
+        "Chhalawa.World",
+        "Chhalawa.AI",
+        "Chhalawa.Narrative",
+        "Chhalawa.Audio",
+        "Chhalawa.UI",
+        "Chhalawa.Save",
+        "Chhalawa.Platform",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

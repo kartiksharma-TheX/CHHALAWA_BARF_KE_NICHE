@@ -1,0 +1,28 @@
+{
+  "name": "Chhalawa.AI",
+  "rootNamespace": "Chhalawa.AI",
+  "references": [
+    "Chhalawa.Core",
+    "Chhalawa.Audio",
+    "Chhalawa.Save",
+    "Chhalawa.World",
+    "Chhalawa.Player",
+    "Chhalawa.Narrative",
+    "Unity.AI.Navigation"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [
+    {
+      "name": "com.unity.ai.navigation",
+      "expression": "1.0.0",
+      "define": "CBL_AI_NAVIGATION"
+    }
+  ],
+  "noEngineReferences": false
+}
