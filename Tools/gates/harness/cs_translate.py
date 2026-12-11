@@ -404,7 +404,13 @@ class Translator:
             # Header between name and body may carry base types.
             header = body[match.end():open_idx]
             close_idx = find_matching(body, open_idx)
-            self._translate_type(kind, name, namespace, body[open_idx + 1:close_idx], header)
+            # A nested type is translated inline; it must not leave *its* "in class body" state behind
+            # for the parent type's remaining members.
+            saved_class_body = getattr(self, "_in_class_body", False)
+            try:
+                self._translate_type(kind, name, namespace, body[open_idx + 1:close_idx], header)
+            finally:
+                self._in_class_body = saved_class_body
             index = close_idx + 1
 
     def _fix_using_static(self, text: str) -> str:
@@ -505,7 +511,14 @@ class Translator:
 
         self.out_lines.append(unmask_char_literals("\n".join(lines)))
         for field_name, value in self._deferred_fields:
-            self.out_lines.append(f"{name}.{field_name} = {name}.{value}")
+            # The initialiser was translated inside the class body, so a call to a sibling static
+            # method came out as `GameLog.CreateDefaults()`; after the class statement that prefix is
+            # the class object, so it has to go.
+            # The initialiser may or may not already carry the class prefix, depending on whether it
+            # was translated in a static body; normalise to exactly one so the call resolves after the
+            # class statement, where the type is a real object.
+            bare = re.sub(rf"(?<![\w.]){re.escape(name)}\.", "", value)
+            self.out_lines.append(f"{name}.{field_name} = {name}.{bare}")
         self._deferred_fields = []
         self.types[name] = info
 
@@ -643,11 +656,21 @@ class Translator:
         pattern = re.compile(
             rf"^(?:(?:{'|'.join(self.MODIFIERS)})\s+)*([A-Za-z_][\w<>,\[\]\.\?]*)\s+([A-Za-z_]\w*)\s*(?:=[^;]*)?;\s*$",
             re.DOTALL)
+        event_pattern = re.compile(
+            rf"^(?:(?:{'|'.join(self.MODIFIERS)})\s+)*event\s+[A-Za-z_][\w<>,.\[\]\? ]*?\s+"
+            r"([A-Za-z_]\w*)\s*;\s*$")
         for chunk in chunks:
             text = " ".join(chunk.split())
             match = pattern.match(text)
             if match and match.group(1) not in ("return", "new"):
                 self.current_fields.add(match.group(2))
+                continue
+            # An event is a nullable delegate field, and C# lets it be raised by a member declared
+            # *above* it; `Apply` appears before `event Action SettingsChanged`, so the name has to be
+            # known up front or the raise stays an unqualified name and raises NameError.
+            event = event_pattern.match(text)
+            if event:
+                self.current_fields.add(event.group(1))
 
     def _param_names(self, params: str) -> set[str]:
         names = set()
@@ -669,16 +692,30 @@ class Translator:
         return names
 
     def _prescan_properties(self, chunks: list[str], type_name: str) -> None:
-        """Maps every `Type Name { get; }` / `{ get; set; }` member to whether it has a setter."""
+        """Maps every `Type Name { get; }` / `{ get; set; }` member to whether it has a setter.
+
+        The accessor body may contain braces of its own (`get { if (...) return x; }`), so the
+        accessor list is taken as a balanced span rather than "anything but a brace": a property with
+        a nested body used to be skipped entirely, which left it out of `_class_props` and made every
+        bare read of it fail with NameError.
+        """
         self._class_props: dict[str, bool] = {}
         pattern = re.compile(
             rf"^(?:(?:{'|'.join(self.MODIFIERS)})\s+)*([A-Za-z_][\w<>,\[\]\.\?\s]*?)\s+"
-            r"([A-Za-z_]\w*)\s*\{([^{}]*)\}\s*$", re.DOTALL)
+            r"([A-Za-z_]\w*)\s*\{", re.DOTALL)
         for chunk in chunks:
             text = " ".join(mask_char_literals(chunk).split())
             match = pattern.match(text)
-            if match and match.group(1) not in ("return", "new", "else", "try", "do"):
-                self._class_props[match.group(2)] = "set" in match.group(3)
+            if not match or match.group(1) in ("return", "new", "else", "try", "do"):
+                continue
+            open_brace = match.end() - 1
+            if find_matching(text, open_brace, "{", "}") != len(text) - 1:
+                continue
+            accessors = text[open_brace + 1:-1]
+            # A method also has `Type Name {`, but its body has statements, not `get`/`set`.
+            if not re.search(r"\b(get|set)\b", accessors):
+                continue
+            self._class_props[match.group(2)] = "set" in accessors
 
     def _top_level_chunks(self, body: str) -> list[str]:
         """Splits a type body into members (field/property/method) at brace depth 0."""
@@ -803,9 +840,16 @@ class Translator:
         method_match = re.match(
             rf"^((?:(?:{'|'.join(modifiers)})\s+)*)([A-Za-z_][\w<>,\[\]\.\?]*)\s+([A-Za-z_]\w*)\s*\(([^)]*)\)\s*(\{{|=>)",
             text)
-        if method_match:
-            # Inside a member body, not a class body: expression-bodied members never pass through
-            # _translate_block, so the flag has to be cleared on the method path itself.
+        # A field initialiser runs *in* the class body (`fpsCap = DefaultFpsCap` needs the class
+        # scope, not `self.`), so the flag is only cleared for members that have a body of their own.
+        # A stale `True` left behind by a property accessor or nested enum made the *field* and
+        # *property* qualification skip later members, which is why `SettingsChanged?.Invoke()` stayed
+        # a bare name; those paths restore the flag themselves.
+        # `text` is the whitespace-collapsed chunk and may still carry a leading space; an unanchored
+        # test would classify a field as "not a field" and clear the flag for its initialiser.
+        stripped = text.lstrip()
+        if not re.match(rf"^(?:(?:{'|'.join(modifiers)})\s+)*[A-Za-z_][\w<>,\[\]\.\?\s]*?\s+"
+                        r"[A-Za-z_]\w*\s*(?:=)(?!>)", stripped):
             self._in_class_body = False
         if method_match and method_match.group(3) == type_name:
             method_match = None  # constructors have no return type; handled below
@@ -1016,8 +1060,11 @@ class Translator:
             if type_hint in ("return", "new"):
                 return
             value = self._expr(initialiser) if initialiser else self._default_for(type_hint)
-            bare_call = re.match(r"^([A-Za-z_]\w*)\(", value)
-            if bare_call and bare_call.group(1) in getattr(self, "_method_names", set()):
+            # A field initialiser may call a static method of its own type (`s_enabled =
+            # CreateDefaults()`, or the qualified `GameLog.CreateDefaults()`), which does not exist yet
+            # while the class body is still executing. Defer those until after the class statement.
+            referenced = re.findall(r"\b([A-Za-z_]\w*)\s*\(", value)
+            if any(call in getattr(self, "_method_names", set()) for call in referenced):
                 lines.append(f"    {field_name} = {self._default_for(type_hint)}")
                 self._deferred_fields.append((field_name, value))
                 return
@@ -1474,6 +1521,9 @@ class Translator:
                 # would skip it and spin forever.
                 inner = self._hoist_step_before_continues(inner, step_expr, indent + 4)
                 produced.extend(inner if inner else [" " * (indent + 4) + "pass"])
+                # Every `continue` now carries the step, but a body that falls off the end still has
+                # to advance the counter — without this the loop spins forever.
+                produced.append(step_line)
             else:
                 produced.extend(inner if inner else [" " * (indent + 4) + "pass"])
                 produced.append(step_line)
@@ -1841,6 +1891,21 @@ class Translator:
             expr = re.sub(rf"\b{numeric}\.IsInfinity\(([^()]*)\)", r"CS_is_inf(\1)", expr)
         expr = re.sub(r"\bdouble\.Epsilon\b", "CS_DOUBLE_EPSILON", expr)
 
+        # Reflection over a type's fields is emulated by the runtime: `typeof(T).GetFields(flags)` yields
+        # wrappers with `Name`/`GetValue`/`SetValue`, and `ReferenceEquals` is Python identity.
+        flags = (r"System\.Reflection\.BindingFlags\.(?:Public|NonPublic|Instance|Static|DeclaredOnly)")
+        # No cast rule here: `GetFields( A | B )` is shaped exactly like `(A | B)x`, and eating the
+        # argument list deleted the call. The flag mask is only ever an argument, so replace it as one.
+        expr = re.sub(rf"{flags}(?:\s*\|\s*{flags})*", "0", expr)
+        # `MidpointRounding.AwayFromZero` selects a rounding rule, not a value to pass through, so the
+        # whole argument goes — but `Math.Round(x, MidpointRounding.Y)` keeps its closing paren.
+        expr = re.sub(r",\s*MidpointRounding\.[A-Za-z_]+\s*\)", ")", expr)
+        expr = re.sub(r",\s*MidpointRounding\.[A-Za-z_]+", "", expr)
+        expr = re.sub(r"\bReferenceEquals\(([^,()]+),\s*([^()]*)\)", r"(\1 is \2)", expr)
+        expr = re.sub(r"\btypeof\(([A-Za-z_][\w\.]*)\)", r"\1", expr)
+        # The field-list query is a plain classmethod on the type.
+        expr = re.sub(r"\b([A-Z][\w\.]*)\.GetFields\s*\([^()]*\)", r"CS_fields(\1)", expr)
+
         # `System.Math` -> the Mathf shim, which carries the same static surface the logic uses.
         expr = re.sub(r"\b(?:System\.)?Math\.(Round|Abs|Sign|Clamp|Max|Min|Floor|Ceil|Sqrt|Pow|Approximately)\b",
                       r"Mathf.\1", expr)
@@ -1921,7 +1986,8 @@ class Translator:
         # C# switch on enum for `Type.Member` comparisons done above; `.Length` → `CS_count(...)`
         expr = re.sub(r"([A-Za-z_][\w\.]*)\.Length\b", r"CS_count(\1)", expr)
         # Zero-argument member calls map onto the runtime helpers (`x.ToString()` -> `str(x)`).
-        expr = re.sub(r"\b([A-Za-z_][\w\.]*)\.ToString\(\)", r"CS_to_string(\1)", expr)
+        # `x.ToString(...)` — with or without a format/provider argument — is `str(x)`.
+        expr = self._to_string_calls(expr)
         # Delegate invocation: `callback.Invoke(args)` -> `callback(args)`. The `?.` collapse above
         # erased the null check, so it is restored here: an unsubscribed event must stay a no-op.
         search_from = 0
@@ -2017,6 +2083,58 @@ class Translator:
         # `.Count` / `.Length` are properties in C# and CS_count()/len() in Python.
         out = re.sub(r"\b([A-Za-z_][\w\.]*)\.(?:Count|Length)\b(?!\s*\()", r"CS_count(\1)", out)
         return out
+
+    def _to_string_calls(self, expr: str) -> str:
+        """`X.ToString()` / `X.ToString(fmt)` -> `CS_to_string(X)`, for any receiver shape.
+
+        A receiver may be a parenthesised call (`(Mathf.Round(n)).ToString(P)`), so the receiver is
+        found by walking back to the matching `(`/`.` rather than by a regex over a flat pattern.
+        """
+        search_from = 0
+        while True:
+            match = re.search(r"\.ToString\s*\(", expr[search_from:])
+            if not match:
+                return expr
+            dot = search_from + match.start()
+            open_paren = search_from + match.end() - 1
+            close_paren = find_matching(expr, open_paren, "(", ")")
+            if close_paren < 0:
+                return expr
+            # Walk back over the receiver: identifier chars, or a parenthesised subexpression.
+            end = dot
+            start = end
+            while start > 0:
+                ch = expr[start - 1]
+                if ch.isalnum() or ch in "_.":
+                    start -= 1
+                    continue
+                if ch == ")":
+                    open_receiver = self._matching_open(expr, start - 1)
+                    if open_receiver < 0:
+                        break
+                    start = open_receiver
+                    continue
+                break
+            if start >= end:
+                search_from = dot + 1
+                continue
+            receiver = expr[start:end].lstrip(".")
+            replacement = f"CS_to_string({receiver})"
+            expr = expr[:start] + replacement + expr[close_paren + 1:]
+            search_from = start + len(replacement)
+
+    @staticmethod
+    def _matching_open(text: str, close_index: int) -> int:
+        """Index of the `(` matching the `)` at `close_index`, or -1."""
+        depth = 0
+        for index in range(close_index, -1, -1):
+            if text[index] == ")":
+                depth += 1
+            elif text[index] == "(":
+                depth -= 1
+                if depth == 0:
+                    return index
+        return -1
 
     def _dictionary_try_get(self, expr: str) -> str:
         """`dict.TryGetValue(key, out v)` -> `((v := dict.get(key)), v is not None)[1]`.

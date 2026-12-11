@@ -463,6 +463,36 @@ def CS_array(size):
 CS_DOUBLE_EPSILON = 5e-324
 
 
+class CS_field_info:
+    """`System.Reflection.FieldInfo` for the harness: reads and writes one attribute by name."""
+
+    __slots__ = ("Name",)
+
+    def __init__(self, name):
+        self.Name = name
+
+    def GetValue(self, instance):
+        return getattr(instance, self.Name, None)
+
+    def SetValue(self, instance, value):
+        setattr(instance, self.Name, value)
+
+    def __repr__(self):
+        return f"FieldInfo({self.Name})"
+
+
+def CS_fields(cls):
+    """`typeof(T).GetFields(flags)`: the public instance fields declared on `cls`."""
+    names = []
+    for base in reversed(getattr(cls, "__mro__", [cls])):
+        for name, value in vars(base).items():
+            if name.startswith("_") or callable(value):
+                continue
+            if name not in names:
+                names.append(name)
+    return [CS_field_info(name) for name in names]
+
+
 def CS_count(value):
     """`.Count` / `.Length`: a Python container's length, or the C# property when the type defines one."""
     try:
@@ -564,6 +594,8 @@ RUNTIME = {
     "CS_index_of": CS_index_of,
     "CS_post": CS_post,
     "CS_count": CS_count,
+    "CS_field_info": CS_field_info,
+    "CS_fields": CS_fields,
     "CS_pair_type": CS_pair_type,
     "CS_memberwise_clone": CS_memberwise_clone,
     "CS_message": CS_message,

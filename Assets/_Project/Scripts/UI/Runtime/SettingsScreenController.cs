@@ -75,11 +75,27 @@ namespace Chhalawa.UI
         public int PageCount => _pages.Count;
         public int PageIndex => _pageIndex;
         public int RowIndex => _rowIndex;
-        public bool HasUnsavedChanges => _dirty;
+        public bool HasUnsavedChanges => _dirty || StagingDiffersFromLive();
         public bool IsOpen { get; private set; }
 
         /// <summary>The staged copy the view and the rows write into.</summary>
         public GameSettingsData Staging => _staging;
+
+        /// <summary>
+        /// True when the staged copy differs from what the service currently holds.
+        /// <para>
+        /// A view can write straight into <see cref="Staging"/> (a drag on a slider that the
+        /// controller never routed through <see cref="SetFocusedValue"/>), so "has the user edited
+        /// something?" cannot be a flag that only the controller's own setters raise. Comparing the
+        /// two snapshots answers the question from the data, which is where the answer lives.
+        /// </para>
+        /// </summary>
+        bool StagingDiffersFromLive()
+        {
+            if (_staging == null || _settings == null || _settings.Current == null) return false;
+            // The JSON form is the persisted schema, so this compares exactly what a save would store.
+            return _staging.ToJson().ToJson(false) != _settings.Current.ToJson().ToJson(false);
+        }
 
         /// <summary>Raised whenever the visible rows change; the view rebuilds from <see cref="Rows"/>.</summary>
         public event Action Changed;
@@ -253,7 +269,7 @@ namespace Chhalawa.UI
 
         public void Apply()
         {
-            if (!_dirty)
+            if (!_dirty && !StagingDiffersFromLive())
             {
                 SettingsChanged?.Invoke();
                 return;
