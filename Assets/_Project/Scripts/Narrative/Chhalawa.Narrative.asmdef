@@ -1,0 +1,20 @@
+{
+  "name": "Chhalawa.Narrative",
+  "rootNamespace": "Chhalawa.Narrative",
+  "references": [
+    "Chhalawa.Core",
+    "Chhalawa.Audio",
+    "Chhalawa.Save",
+    "Chhalawa.Interaction",
+    "Chhalawa.World"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

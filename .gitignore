@@ -1,0 +1,55 @@
+# Unity generated
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+/ArtifactDB/
+/SourcePackages/
+/Assets/AssetStoreTools*
+
+# Unity per-project generated files
+sysinfo.txt
+*.stackdump
+*.apk
+*.aab
+*.unitypackage
+*.app
+crashlytics-build.properties
+
+# Visual Studio / Rider
+.vs/
+.idea/
+.vscode/
+*.csproj
+*.sln
+*.suo
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+
+# Addressables / build artifacts
+/ServerData/
+/AddressablesPrebuilt/
+*.bundle
+BuildReport*
+
+# Tooling caches
+__pycache__/
+*.pyc
+Tools/gates/.cache/
+Gates/*.tmp
+
+# OS
+.DS_Store
+Thumbs.db

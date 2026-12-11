@@ -1,0 +1,32 @@
+{
+  "name": "Chhalawa.Player",
+  "rootNamespace": "Chhalawa.Player",
+  "references": [
+    "Chhalawa.Core",
+    "Chhalawa.Audio",
+    "Chhalawa.Interaction",
+    "Chhalawa.Save",
+    "Unity.InputSystem",
+    "Unity.Animation.Rigging"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [
+    {
+      "name": "com.unity.inputsystem",
+      "expression": "1.0.0",
+      "define": "CBL_INPUTSYSTEM"
+    },
+    {
+      "name": "com.unity.animation.rigging",
+      "expression": "1.0.0",
+      "define": "CBL_ANIMATION_RIGGING"
+    }
+  ],
+  "noEngineReferences": false
+}

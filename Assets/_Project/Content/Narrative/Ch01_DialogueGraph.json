@@ -1,0 +1,200 @@
+{
+  "chapterId": "ch01",
+  "startNodes": [
+    "dlg.dhaba.arrival",
+    "dlg.forest.stalker",
+    "dlg.mansion.gate"
+  ],
+  "dialogues": [
+    {
+      "dialogueId": "dlg.dhaba.arrival",
+      "zoneId": "z2_dhaba",
+      "speakerRootKey": "speaker.bhim_chacha",
+      "requiredFlag": "",
+      "absentIfFlagSet": "flag.ch01.dhaba_met_bhim",
+      "setsCompletionFlag": "flag.ch01.dhaba_met_bhim",
+      "interruptible": true,
+      "root": {
+        "textKey": "dialogue.dhaba.greet.01",
+        "speaker": "bhim",
+        "kind": "Speech",
+        "fallbackDuration": 4.6,
+        "next": {
+          "textKey": "dialogue.dhaba.greet.02",
+          "speaker": "bhim",
+          "kind": "Speech",
+          "fallbackDuration": 4.2,
+          "next": {
+            "textKey": "dialogue.dhaba.greet.03",
+            "speaker": "bhim",
+            "kind": "Speech",
+            "fallbackDuration": 3.8,
+            "choices": [
+              {
+                "textKey": "dialogue.choice.ask_about_tara",
+                "next": {
+                  "textKey": "dialogue.dhaba.ask_tara",
+                  "speaker": "bhim",
+                  "kind": "Speech",
+                  "fallbackDuration": 3.2,
+                  "setsFlag": "flag.ch01.asked_about_tara",
+                  "next": {
+                    "textKey": "dialogue.dhaba.radio_handoff",
+                    "speaker": "bhim",
+                    "kind": "Speech",
+                    "fallbackDuration": 4.4,
+                    "setsFlag": "flag.ch01.radio_offered",
+                    "next": {
+                      "textKey": "dialogue.dhaba.warning_01",
+                      "speaker": "bhim",
+                      "kind": "Speech",
+                      "fallbackDuration": 4.0,
+                      "next": {
+                        "textKey": "dialogue.dhaba.warning_02",
+                        "speaker": "bhim",
+                        "kind": "Speech",
+                        "fallbackDuration": 4.2
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "textKey": "dialogue.choice.ask_about_bus",
+                "next": {
+                  "textKey": "dialogue.dhaba.bus_answer",
+                  "speaker": "bhim",
+                  "kind": "Speech",
+                  "fallbackDuration": 4.8,
+                  "next": {
+                    "textKey": "dialogue.dhaba.radio_handoff",
+                    "speaker": "bhim",
+                    "kind": "Speech",
+                    "fallbackDuration": 4.4,
+                    "setsFlag": "flag.ch01.radio_offered",
+                    "next": {
+                      "textKey": "dialogue.dhaba.warning_01",
+                      "speaker": "bhim",
+                      "kind": "Speech",
+                      "fallbackDuration": 4.0,
+                      "next": {
+                        "textKey": "dialogue.dhaba.warning_02",
+                        "speaker": "bhim",
+                        "kind": "Speech",
+                        "fallbackDuration": 4.2
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "dialogueId": "dlg.dhaba.chai",
+      "zoneId": "z2_dhaba",
+      "speakerRootKey": "speaker.bhim_chacha",
+      "requiredFlag": "flag.ch01.dhaba_met_bhim",
+      "absentIfFlagSet": "",
+      "setsCompletionFlag": "flag.ch01.chai_shared",
+      "interruptible": true,
+      "root": {
+        "textKey": "dialogue.dhaba.chai_offer",
+        "speaker": "bhim",
+        "kind": "Speech",
+        "fallbackDuration": 4.0,
+        "setsFlag": "flag.ch01.chai_shared"
+      }
+    },
+    {
+      "dialogueId": "dlg.radio.warning",
+      "zoneId": "z2_dhaba",
+      "speakerRootKey": "speaker.narrator",
+      "requiredFlag": "flag.ch01.radio_carried",
+      "absentIfFlagSet": "",
+      "setsCompletionFlag": "flag.ch01.heard_warning",
+      "interruptible": false,
+      "root": {
+        "textKey": "dialogue.dhaba.radio_warning",
+        "speaker": "narr",
+        "kind": "RadioBroadcast",
+        "fallbackDuration": 5.4,
+        "radioBroadcastId": "rd_dhaba_warning",
+        "setsFlag": "flag.ch01.heard_warning"
+      }
+    },
+    {
+      "dialogueId": "dlg.forest.stalker",
+      "zoneId": "z3_forest",
+      "speakerRootKey": "speaker.narrator",
+      "requiredFlag": "",
+      "absentIfFlagSet": "flag.ch01.forest_passed",
+      "setsCompletionFlag": "flag.ch01.forest_passed",
+      "interruptible": false,
+      "root": {
+        "textKey": "dialogue.forest.anomaly_01",
+        "speaker": "narr",
+        "kind": "ThoughtNarration",
+        "fallbackDuration": 3.0,
+        "next": {
+          "textKey": "dialogue.forest.anomaly_02",
+          "speaker": "narr",
+          "kind": "ThoughtNarration",
+          "fallbackDuration": 3.6,
+          "setsFlag": "flag.ch01.stalker_seen",
+          "next": {
+            "textKey": "dialogue.forest.anomaly_03",
+            "speaker": "narr",
+            "kind": "RadioBroadcast",
+            "fallbackDuration": 2.8,
+            "radioBroadcastId": "rd_forest_caller"
+          }
+        }
+      }
+    },
+    {
+      "dialogueId": "dlg.forest.hide",
+      "zoneId": "z3_forest",
+      "speakerRootKey": "speaker.narrator",
+      "requiredFlag": "flag.ch01.stalker_seen",
+      "absentIfFlagSet": "",
+      "setsCompletionFlag": "flag.ch01.hid_in_hollow_tree",
+      "interruptible": false,
+      "root": {
+        "textKey": "dialogue.forest.hollow_tree",
+        "speaker": "narr",
+        "kind": "MemoryEcho",
+        "fallbackDuration": 4.2,
+        "next": {
+          "textKey": "dialogue.hiding.breath",
+          "speaker": "narr",
+          "kind": "ThoughtNarration",
+          "fallbackDuration": 3.4
+        }
+      }
+    },
+    {
+      "dialogueId": "dlg.mansion.gate",
+      "zoneId": "z4_mansion",
+      "speakerRootKey": "speaker.narrator",
+      "requiredFlag": "flag.ch01.forest_passed",
+      "absentIfFlagSet": "",
+      "setsCompletionFlag": "flag.ch01.reached_mansion",
+      "interruptible": true,
+      "root": {
+        "textKey": "dialogue.mansion.gate_01",
+        "speaker": "narr",
+        "kind": "ThoughtNarration",
+        "fallbackDuration": 3.6,
+        "next": {
+          "textKey": "dialogue.mansion.gate_02",
+          "speaker": "narr",
+          "kind": "MemoryEcho",
+          "fallbackDuration": 4.4
+        }
+      }
+    }
+  ]
+}

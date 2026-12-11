@@ -1,0 +1,121 @@
+{
+  "prefabs": [
+    {
+      "assetId": "SM_Bus",
+      "prefab": "Assets/_Project/Prefabs/World/PF_SM_Bus.prefab",
+      "prefabGuid": "c290a3d00372325318532174104f5fc4",
+      "lodPrefab": null
+    },
+    {
+      "assetId": "SM_Roadblock",
+      "prefab": "Assets/_Project/Prefabs/World/PF_SM_Roadblock.prefab",
+      "prefabGuid": "d012ef9b157c6ceaa096bb1cf7b54ed3",
+      "lodPrefab": null
+    },
+    {
+      "assetId": "SM_Dhaba",
+      "prefab": "Assets/_Project/Prefabs/World/PF_SM_Dhaba.prefab",
+      "prefabGuid": "b7926d839f5b198e5626a652d4e86f76",
+      "lodPrefab": null
+    },
+    {
+      "assetId": "SM_Mansion",
+      "prefab": "Assets/_Project/Prefabs/World/PF_SM_Mansion.prefab",
+      "prefabGuid": "35f8e5116992b8734bb880e716d48630",
+      "lodPrefab": null
+    },
+    {
+      "assetId": "SM_Deodar_Himalayan_LOD0",
+      "prefab": "Assets/_Project/Prefabs/World/PF_SM_Deodar_Himalayan_LOD0_LOD.prefab",
+      "prefabGuid": "b56d6d1f634fc0aab12f4e50755fdca4",
+      "lodPrefab": "Assets/_Project/Prefabs/World/PF_SM_Deodar_Himalayan_LOD0_LOD.prefab",
+      "screenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "assetId": "SM_Deodar_Himalayan_LOD1",
+      "prefab": "Assets/_Project/Prefabs/World/PF_SM_Deodar_Himalayan_LOD0_LOD.prefab",
+      "prefabGuid": "b56d6d1f634fc0aab12f4e50755fdca4",
+      "lodPrefab": "Assets/_Project/Prefabs/World/PF_SM_Deodar_Himalayan_LOD0_LOD.prefab",
+      "screenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "assetId": "SM_Deodar_Himalayan_LOD2",
+      "prefab": "Assets/_Project/Prefabs/World/PF_SM_Deodar_Himalayan_LOD0_LOD.prefab",
+      "prefabGuid": "b56d6d1f634fc0aab12f4e50755fdca4",
+      "lodPrefab": "Assets/_Project/Prefabs/World/PF_SM_Deodar_Himalayan_LOD0_LOD.prefab",
+      "screenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "assetId": "SM_PropBukhari",
+      "prefab": "Assets/_Project/Prefabs/World/PF_SM_PropBukhari.prefab",
+      "prefabGuid": "9f6402e54bc0976989063fb3920868ff",
+      "lodPrefab": null
+    },
+    {
+      "assetId": "SM_PropLantern",
+      "prefab": "Assets/_Project/Prefabs/World/PF_SM_PropLantern.prefab",
+      "prefabGuid": "5c283b66d7292b0c560608363b35c423",
+      "lodPrefab": null
+    },
+    {
+      "assetId": "SM_PropDiya",
+      "prefab": "Assets/_Project/Prefabs/World/PF_SM_PropDiya.prefab",
+      "prefabGuid": "8d24053fb0719a4e7503f753b7fe7bb6",
+      "lodPrefab": null
+    },
+    {
+      "assetId": "SM_PropShrine",
+      "prefab": "Assets/_Project/Prefabs/World/PF_SM_PropShrine.prefab",
+      "prefabGuid": "22acf9fb2428a78ee3334cbacc731e0b",
+      "lodPrefab": null
+    },
+    {
+      "assetId": "SM_PropIcicles",
+      "prefab": "Assets/_Project/Prefabs/World/PF_SM_PropIcicles.prefab",
+      "prefabGuid": "8bcaa89a69b41a752dfe61540cabbd14",
+      "lodPrefab": null
+    },
+    {
+      "assetId": "SM_PropSnowbank",
+      "prefab": "Assets/_Project/Prefabs/World/PF_SM_PropSnowbank.prefab",
+      "prefabGuid": "b88b19c12a73e3ff1a57c8a61bbef897",
+      "lodPrefab": null
+    },
+    {
+      "assetId": "SM_PropFootprint",
+      "prefab": "Assets/_Project/Prefabs/World/PF_SM_PropFootprint.prefab",
+      "prefabGuid": "3b69230f833d9c011c53160ac550836c",
+      "lodPrefab": null
+    },
+    {
+      "assetId": "SM_PropCrate",
+      "prefab": "Assets/_Project/Prefabs/World/PF_SM_PropCrate.prefab",
+      "prefabGuid": "ba997a28e6d30a889aadb6987a287581",
+      "lodPrefab": null
+    },
+    {
+      "assetId": "SM_PropTrunk",
+      "prefab": "Assets/_Project/Prefabs/World/PF_SM_PropTrunk.prefab",
+      "prefabGuid": "13099739c4d908887f5325276f283583",
+      "lodPrefab": null
+    },
+    {
+      "assetId": "SM_PropPocketRadio",
+      "prefab": "Assets/_Project/Prefabs/World/PF_SM_PropPocketRadio.prefab",
+      "prefabGuid": "0e9f8ffa0128e463974e0227bba8adb7",
+      "lodPrefab": null
+    }
+  ]
+}

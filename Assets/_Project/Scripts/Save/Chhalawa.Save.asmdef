@@ -1,0 +1,16 @@
+{
+  "name": "Chhalawa.Save",
+  "rootNamespace": "Chhalawa.Save",
+  "references": [
+    "Chhalawa.Core"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

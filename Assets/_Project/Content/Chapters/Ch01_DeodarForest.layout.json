@@ -1,0 +1,2633 @@
+{
+  "zoneId": "z3_forest",
+  "displayNameKey": "zone.forest",
+  "scene": "Ch01_DeodarForest",
+  "chapter": "ch01",
+  "spawn": {
+    "position": [
+      0.0,
+      0.1,
+      200.0
+    ],
+    "yaw": 182.0
+  },
+  "weather": {
+    "preset": "Blizzard",
+    "windIntensity": 0.74,
+    "visibilityMeters": 22.0
+  },
+  "navMeshBounds": {
+    "center": [
+      -0.5,
+      0,
+      172
+    ],
+    "size": [
+      34,
+      8,
+      62
+    ]
+  },
+  "audioIdentity": {
+    "ambience": "amb_forest_wind_bells",
+    "reverb": "OpenAirForest"
+  },
+  "stalker": {
+    "entityId": "entity.chhalawa.ch01",
+    "profileId": "stalker.deodar.ch01",
+    "patrolRoute": [
+      [
+        -4.5,
+        0.0,
+        186.0
+      ],
+      [
+        -2.0,
+        0.0,
+        176.0
+      ],
+      [
+        3.2,
+        0.0,
+        170.0
+      ],
+      [
+        1.0,
+        0.0,
+        159.0
+      ],
+      [
+        -3.6,
+        0.0,
+        164.0
+      ]
+    ],
+    "spawnAnchor": [
+      -4.5,
+      0.0,
+      186.0
+    ],
+    "navLinks": [
+      {
+        "linkId": "link.forest.road",
+        "entry": [
+          -1.0,
+          0.0,
+          199.0
+        ],
+        "exit": [
+          0.0,
+          0.0,
+          214.0
+        ],
+        "seconds": 2.6
+      },
+      {
+        "linkId": "link.forest.guardhut",
+        "entry": [
+          -6.2,
+          0.0,
+          176.0
+        ],
+        "exit": [
+          3.2,
+          0.0,
+          170.0
+        ],
+        "seconds": 1.8
+      }
+    ],
+    "encounters": [
+      {
+        "encounterId": "enc.forest.first_reveal",
+        "kind": "Lure",
+        "triggerId": "trg.z3.stalker_first_sighting",
+        "holdSeconds": 3.6,
+        "requiredFlag": "flag.ch01.radio_acquired"
+      },
+      {
+        "encounterId": "enc.forest.radio_anomaly",
+        "kind": "RadioAnomaly",
+        "triggerId": "trg.z3.stalker_first_sighting",
+        "broadcastId": "rd_anomaly_pehli_barf",
+        "holdSeconds": 6.0,
+        "requiredFlag": "flag.ch01.radio_acquired"
+      },
+      {
+        "encounterId": "enc.forest.hut_pass",
+        "kind": "Stalk",
+        "triggerId": "trg.z3.stalker_first_sighting",
+        "holdSeconds": 9.0,
+        "requiredFlag": "flag.ch01.forest_entered"
+      }
+    ]
+  },
+  "objects": [
+    {
+      "asset": "SM_Deodar_Himalayan_LOD0",
+      "name": "Deodar_000",
+      "position": [
+        -4.2,
+        0.0,
+        199.8
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        0.86,
+        0.86,
+        0.86
+      ],
+      "lodGroup": [
+        "SM_Deodar_Himalayan_LOD0",
+        "SM_Deodar_Himalayan_LOD1",
+        "SM_Deodar_Himalayan_LOD2"
+      ],
+      "lodScreenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "asset": "SM_Deodar_Himalayan_LOD0",
+      "name": "Deodar_001",
+      "position": [
+        5.123,
+        0.0,
+        198.734
+      ],
+      "rotation": [
+        0.0,
+        47.0,
+        0.0
+      ],
+      "scale": [
+        0.92,
+        0.92,
+        0.92
+      ],
+      "lodGroup": [
+        "SM_Deodar_Himalayan_LOD0",
+        "SM_Deodar_Himalayan_LOD1",
+        "SM_Deodar_Himalayan_LOD2"
+      ],
+      "lodScreenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "asset": "SM_Deodar_Himalayan_LOD0",
+      "name": "Deodar_002",
+      "position": [
+        -8.15,
+        0.0,
+        198.377
+      ],
+      "rotation": [
+        0.0,
+        94.0,
+        0.0
+      ],
+      "scale": [
+        0.98,
+        0.98,
+        0.98
+      ],
+      "lodGroup": [
+        "SM_Deodar_Himalayan_LOD0",
+        "SM_Deodar_Himalayan_LOD1",
+        "SM_Deodar_Himalayan_LOD2"
+      ],
+      "lodScreenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "asset": "SM_Deodar_Himalayan_LOD0",
+      "name": "Deodar_003",
+      "position": [
+        8.452,
+        0.0,
+        199.681
+      ],
+      "rotation": [
+        0.0,
+        141.0,
+        0.0
+      ],
+      "scale": [
+        1.04,
+        1.04,
+        1.04
+      ],
+      "lodGroup": [
+        "SM_Deodar_Himalayan_LOD0",
+        "SM_Deodar_Himalayan_LOD1",
+        "SM_Deodar_Himalayan_LOD2"
+      ],
+      "lodScreenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "asset": "SM_Deodar_Himalayan_LOD0",
+      "name": "Deodar_004",
+      "position": [
+        -11.041,
+        0.0,
+        199.17
+      ],
+      "rotation": [
+        0.0,
+        188.0,
+        0.0
+      ],
+      "scale": [
+        1.1,
+        1.1,
+        1.1
+      ],
+      "lodGroup": [
+        "SM_Deodar_Himalayan_LOD0",
+        "SM_Deodar_Himalayan_LOD1",
+        "SM_Deodar_Himalayan_LOD2"
+      ],
+      "lodScreenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "asset": "SM_Deodar_Himalayan_LOD0",
+      "name": "Deodar_005",
+      "position": [
+        11.108,
+        0.0,
+        198.206
+      ],
+      "rotation": [
+        0.0,
+        235.0,
+        0.0
+      ],
+      "scale": [
+        0.86,
+        0.86,
+        0.86
+      ],
+      "lodGroup": [
+        "SM_Deodar_Himalayan_LOD0",
+        "SM_Deodar_Himalayan_LOD1",
+        "SM_Deodar_Himalayan_LOD2"
+      ],
+      "lodScreenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "asset": "SM_Deodar_Himalayan_LOD0",
+      "name": "Deodar_006",
+      "position": [
+        -4.653,
+        0.0,
+        194.358
+      ],
+      "rotation": [
+        0.0,
+        282.0,
+        0.0
+      ],
+      "scale": [
+        0.92,
+        0.92,
+        0.92
+      ],
+      "lodGroup": [
+        "SM_Deodar_Himalayan_LOD0",
+        "SM_Deodar_Himalayan_LOD1",
+        "SM_Deodar_Himalayan_LOD2"
+      ],
+      "lodScreenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "asset": "SM_Deodar_Himalayan_LOD0",
+      "name": "Deodar_007",
+      "position": [
+        2.821,
+        0.0,
+        194.555
+      ],
+      "rotation": [
+        0.0,
+        329.0,
+        0.0
+      ],
+      "scale": [
+        0.98,
+        0.98,
+        0.98
+      ],
+      "lodGroup": [
+        "SM_Deodar_Himalayan_LOD0",
+        "SM_Deodar_Himalayan_LOD1",
+        "SM_Deodar_Himalayan_LOD2"
+      ],
+      "lodScreenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "asset": "SM_Deodar_Himalayan_LOD0",
+      "name": "Deodar_008",
+      "position": [
+        -8.517,
+        0.0,
+        193.272
+      ],
+      "rotation": [
+        0.0,
+        16.0,
+        0.0
+      ],
+      "scale": [
+        1.04,
+        1.04,
+        1.04
+      ],
+      "lodGroup": [
+        "SM_Deodar_Himalayan_LOD0",
+        "SM_Deodar_Himalayan_LOD1",
+        "SM_Deodar_Himalayan_LOD2"
+      ],
+      "lodScreenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "asset": "SM_Deodar_Himalayan_LOD0",
+      "name": "Deodar_009",
+      "position": [
+        7.161,
+        0.0,
+        193.929
+      ],
+      "rotation": [
+        0.0,
+        63.0,
+        0.0
+      ],
+      "scale": [
+        1.1,
+        1.1,
+        1.1
+      ],
+      "lodGroup": [
+        "SM_Deodar_Himalayan_LOD0",
+        "SM_Deodar_Himalayan_LOD1",
+        "SM_Deodar_Himalayan_LOD2"
+      ],
+      "lodScreenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "asset": "SM_Deodar_Himalayan_LOD0",
+      "name": "Deodar_010",
+      "position": [
+        -12.943,
+        0.0,
+        194.775
+      ],
+      "rotation": [
+        0.0,
+        110.0,
+        0.0
+      ],
+      "scale": [
+        0.86,
+        0.86,
+        0.86
+      ],
+      "lodGroup": [
+        "SM_Deodar_Himalayan_LOD0",
+        "SM_Deodar_Himalayan_LOD1",
+        "SM_Deodar_Himalayan_LOD2"
+      ],
+      "lodScreenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "asset": "SM_Deodar_Himalayan_LOD0",
+      "name": "Deodar_011",
+      "position": [
+        11.004,
+        0.0,
+        193.555
+      ],
+      "rotation": [
+        0.0,
+        157.0,
+        0.0
+      ],
+      "scale": [
+        0.92,
+        0.92,
+        0.92
+      ],
+      "lodGroup": [
+        "SM_Deodar_Himalayan_LOD0",
+        "SM_Deodar_Himalayan_LOD1",
+        "SM_Deodar_Himalayan_LOD2"
+      ],
+      "lodScreenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "asset": "SM_Deodar_Himalayan_LOD0",
+      "name": "Deodar_012",
+      "position": [
+        -7.724,
+        0.0,
+        188.921
+      ],
+      "rotation": [
+        0.0,
+        204.0,
+        0.0
+      ],
+      "scale": [
+        0.98,
+        0.98,
+        0.98
+      ],
+      "lodGroup": [
+        "SM_Deodar_Himalayan_LOD0",
+        "SM_Deodar_Himalayan_LOD1",
+        "SM_Deodar_Himalayan_LOD2"
+      ],
+      "lodScreenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "asset": "SM_Deodar_Himalayan_LOD0",
+      "name": "Deodar_013",
+      "position": [
+        0.773,
+        0.0,
+        190.164
+      ],
+      "rotation": [
+        0.0,
+        251.0,
+        0.0
+      ],
+      "scale": [
+        1.04,
+        1.04,
+        1.04
+      ],
+      "lodGroup": [
+        "SM_Deodar_Himalayan_LOD0",
+        "SM_Deodar_Himalayan_LOD1",
+        "SM_Deodar_Himalayan_LOD2"
+      ],
+      "lodScreenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "asset": "SM_Deodar_Himalayan_LOD0",
+      "name": "Deodar_014",
+      "position": [
+        -10.064,
+        0.0,
+        189.371
+      ],
+      "rotation": [
+        0.0,
+        298.0,
+        0.0
+      ],
+      "scale": [
+        1.1,
+        1.1,
+        1.1
+      ],
+      "lodGroup": [
+        "SM_Deodar_Himalayan_LOD0",
+        "SM_Deodar_Himalayan_LOD1",
+        "SM_Deodar_Himalayan_LOD2"
+      ],
+      "lodScreenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "asset": "SM_Deodar_Himalayan_LOD0",
+      "name": "Deodar_015",
+      "position": [
+        3.872,
+        0.0,
+        188.656
+      ],
+      "rotation": [
+        0.0,
+        345.0,
+        0.0
+      ],
+      "scale": [
+        0.86,
+        0.86,
+        0.86
+      ],
+      "lodGroup": [
+        "SM_Deodar_Himalayan_LOD0",
+        "SM_Deodar_Himalayan_LOD1",
+        "SM_Deodar_Himalayan_LOD2"
+      ],
+      "lodScreenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "asset": "SM_Deodar_Himalayan_LOD0",
+      "name": "Deodar_016",
+      "position": [
+        -14.236,
+        0.0,
+        189.924
+      ],
+      "rotation": [
+        0.0,
+        32.0,
+        0.0
+      ],
+      "scale": [
+        0.92,
+        0.92,
+        0.92
+      ],
+      "lodGroup": [
+        "SM_Deodar_Himalayan_LOD0",
+        "SM_Deodar_Himalayan_LOD1",
+        "SM_Deodar_Himalayan_LOD2"
+      ],
+      "lodScreenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "asset": "SM_Deodar_Himalayan_LOD0",
+      "name": "Deodar_017",
+      "position": [
+        8.592,
+        0.0,
+        189.795
+      ],
+      "rotation": [
+        0.0,
+        79.0,
+        0.0
+      ],
+      "scale": [
+        0.98,
+        0.98,
+        0.98
+      ],
+      "lodGroup": [
+        "SM_Deodar_Himalayan_LOD0",
+        "SM_Deodar_Himalayan_LOD1",
+        "SM_Deodar_Himalayan_LOD2"
+      ],
+      "lodScreenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "asset": "SM_Deodar_Himalayan_LOD0",
+      "name": "Deodar_018",
+      "position": [
+        -7.927,
+        0.0,
+        183.213
+      ],
+      "rotation": [
+        0.0,
+        126.0,
+        0.0
+      ],
+      "scale": [
+        1.04,
+        1.04,
+        1.04
+      ],
+      "lodGroup": [
+        "SM_Deodar_Himalayan_LOD0",
+        "SM_Deodar_Himalayan_LOD1",
+        "SM_Deodar_Himalayan_LOD2"
+      ],
+      "lodScreenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "asset": "SM_Deodar_Himalayan_LOD0",
+      "name": "Deodar_019",
+      "position": [
+        2.25,
+        0.0,
+        184.129
+      ],
+      "rotation": [
+        0.0,
+        173.0,
+        0.0
+      ],
+      "scale": [
+        1.1,
+        1.1,
+        1.1
+      ],
+      "lodGroup": [
+        "SM_Deodar_Himalayan_LOD0",
+        "SM_Deodar_Himalayan_LOD1",
+        "SM_Deodar_Himalayan_LOD2"
+      ],
+      "lodScreenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "asset": "SM_Deodar_Himalayan_LOD0",
+      "name": "Deodar_020",
+      "position": [
+        -10.604,
+        0.0,
+        184.702
+      ],
+      "rotation": [
+        0.0,
+        220.0,
+        0.0
+      ],
+      "scale": [
+        0.86,
+        0.86,
+        0.86
+      ],
+      "lodGroup": [
+        "SM_Deodar_Himalayan_LOD0",
+        "SM_Deodar_Himalayan_LOD1",
+        "SM_Deodar_Himalayan_LOD2"
+      ],
+      "lodScreenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "asset": "SM_Deodar_Himalayan_LOD0",
+      "name": "Deodar_021",
+      "position": [
+        4.543,
+        0.0,
+        183.404
+      ],
+      "rotation": [
+        0.0,
+        267.0,
+        0.0
+      ],
+      "scale": [
+        0.92,
+        0.92,
+        0.92
+      ],
+      "lodGroup": [
+        "SM_Deodar_Himalayan_LOD0",
+        "SM_Deodar_Himalayan_LOD1",
+        "SM_Deodar_Himalayan_LOD2"
+      ],
+      "lodScreenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "asset": "SM_Deodar_Himalayan_LOD0",
+      "name": "Deodar_022",
+      "position": [
+        -13.284,
+        0.0,
+        183.695
+      ],
+      "rotation": [
+        0.0,
+        314.0,
+        0.0
+      ],
+      "scale": [
+        0.98,
+        0.98,
+        0.98
+      ],
+      "lodGroup": [
+        "SM_Deodar_Himalayan_LOD0",
+        "SM_Deodar_Himalayan_LOD1",
+        "SM_Deodar_Himalayan_LOD2"
+      ],
+      "lodScreenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "asset": "SM_Deodar_Himalayan_LOD0",
+      "name": "Deodar_023",
+      "position": [
+        7.931,
+        0.0,
+        184.799
+      ],
+      "rotation": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "scale": [
+        1.04,
+        1.04,
+        1.04
+      ],
+      "lodGroup": [
+        "SM_Deodar_Himalayan_LOD0",
+        "SM_Deodar_Himalayan_LOD1",
+        "SM_Deodar_Himalayan_LOD2"
+      ],
+      "lodScreenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "asset": "SM_Deodar_Himalayan_LOD0",
+      "name": "Deodar_024",
+      "position": [
+        -4.556,
+        0.0,
+        178.774
+      ],
+      "rotation": [
+        0.0,
+        48.0,
+        0.0
+      ],
+      "scale": [
+        1.1,
+        1.1,
+        1.1
+      ],
+      "lodGroup": [
+        "SM_Deodar_Himalayan_LOD0",
+        "SM_Deodar_Himalayan_LOD1",
+        "SM_Deodar_Himalayan_LOD2"
+      ],
+      "lodScreenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "asset": "SM_Deodar_Himalayan_LOD0",
+      "name": "Deodar_025",
+      "position": [
+        4.32,
+        0.0,
+        178.352
+      ],
+      "rotation": [
+        0.0,
+        95.0,
+        0.0
+      ],
+      "scale": [
+        0.86,
+        0.86,
+        0.86
+      ],
+      "lodGroup": [
+        "SM_Deodar_Himalayan_LOD0",
+        "SM_Deodar_Himalayan_LOD1",
+        "SM_Deodar_Himalayan_LOD2"
+      ],
+      "lodScreenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "asset": "SM_Deodar_Himalayan_LOD0",
+      "name": "Deodar_026",
+      "position": [
+        -8.702,
+        0.0,
+        179.658
+      ],
+      "rotation": [
+        0.0,
+        142.0,
+        0.0
+      ],
+      "scale": [
+        0.92,
+        0.92,
+        0.92
+      ],
+      "lodGroup": [
+        "SM_Deodar_Himalayan_LOD0",
+        "SM_Deodar_Himalayan_LOD1",
+        "SM_Deodar_Himalayan_LOD2"
+      ],
+      "lodScreenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "asset": "SM_Deodar_Himalayan_LOD0",
+      "name": "Deodar_027",
+      "position": [
+        7.987,
+        0.0,
+        179.211
+      ],
+      "rotation": [
+        0.0,
+        189.0,
+        0.0
+      ],
+      "scale": [
+        0.98,
+        0.98,
+        0.98
+      ],
+      "lodGroup": [
+        "SM_Deodar_Himalayan_LOD0",
+        "SM_Deodar_Himalayan_LOD1",
+        "SM_Deodar_Himalayan_LOD2"
+      ],
+      "lodScreenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "asset": "SM_Deodar_Himalayan_LOD0",
+      "name": "Deodar_028",
+      "position": [
+        -11.883,
+        0.0,
+        178.202
+      ],
+      "rotation": [
+        0.0,
+        236.0,
+        0.0
+      ],
+      "scale": [
+        1.04,
+        1.04,
+        1.04
+      ],
+      "lodGroup": [
+        "SM_Deodar_Himalayan_LOD0",
+        "SM_Deodar_Himalayan_LOD1",
+        "SM_Deodar_Himalayan_LOD2"
+      ],
+      "lodScreenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "asset": "SM_Deodar_Himalayan_LOD0",
+      "name": "Deodar_029",
+      "position": [
+        10.718,
+        0.0,
+        179.32
+      ],
+      "rotation": [
+        0.0,
+        283.0,
+        0.0
+      ],
+      "scale": [
+        1.1,
+        1.1,
+        1.1
+      ],
+      "lodGroup": [
+        "SM_Deodar_Himalayan_LOD0",
+        "SM_Deodar_Himalayan_LOD1",
+        "SM_Deodar_Himalayan_LOD2"
+      ],
+      "lodScreenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "asset": "SM_Deodar_Himalayan_LOD0",
+      "name": "Deodar_030",
+      "position": [
+        -1.913,
+        0.0,
+        174.585
+      ],
+      "rotation": [
+        0.0,
+        330.0,
+        0.0
+      ],
+      "scale": [
+        0.86,
+        0.86,
+        0.86
+      ],
+      "lodGroup": [
+        "SM_Deodar_Himalayan_LOD0",
+        "SM_Deodar_Himalayan_LOD1",
+        "SM_Deodar_Himalayan_LOD2"
+      ],
+      "lodScreenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "asset": "SM_Deodar_Himalayan_LOD0",
+      "name": "Deodar_031",
+      "position": [
+        5.497,
+        0.0,
+        173.291
+      ],
+      "rotation": [
+        0.0,
+        17.0,
+        0.0
+      ],
+      "scale": [
+        0.92,
+        0.92,
+        0.92
+      ],
+      "lodGroup": [
+        "SM_Deodar_Himalayan_LOD0",
+        "SM_Deodar_Himalayan_LOD1",
+        "SM_Deodar_Himalayan_LOD2"
+      ],
+      "lodScreenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "asset": "SM_Deodar_Himalayan_LOD0",
+      "name": "Deodar_032",
+      "position": [
+        -5.479,
+        0.0,
+        173.888
+      ],
+      "rotation": [
+        0.0,
+        64.0,
+        0.0
+      ],
+      "scale": [
+        0.98,
+        0.98,
+        0.98
+      ],
+      "lodGroup": [
+        "SM_Deodar_Himalayan_LOD0",
+        "SM_Deodar_Himalayan_LOD1",
+        "SM_Deodar_Himalayan_LOD2"
+      ],
+      "lodScreenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "asset": "SM_Deodar_Himalayan_LOD0",
+      "name": "Deodar_033",
+      "position": [
+        9.743,
+        0.0,
+        174.784
+      ],
+      "rotation": [
+        0.0,
+        111.0,
+        0.0
+      ],
+      "scale": [
+        1.04,
+        1.04,
+        1.04
+      ],
+      "lodGroup": [
+        "SM_Deodar_Himalayan_LOD0",
+        "SM_Deodar_Himalayan_LOD1",
+        "SM_Deodar_Himalayan_LOD2"
+      ],
+      "lodScreenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "asset": "SM_Deodar_Himalayan_LOD0",
+      "name": "Deodar_034",
+      "position": [
+        -10.069,
+        0.0,
+        173.591
+      ],
+      "rotation": [
+        0.0,
+        158.0,
+        0.0
+      ],
+      "scale": [
+        1.1,
+        1.1,
+        1.1
+      ],
+      "lodGroup": [
+        "SM_Deodar_Himalayan_LOD0",
+        "SM_Deodar_Himalayan_LOD1",
+        "SM_Deodar_Himalayan_LOD2"
+      ],
+      "lodScreenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "asset": "SM_Deodar_Himalayan_LOD0",
+      "name": "Deodar_035",
+      "position": [
+        13.916,
+        0.0,
+        173.488
+      ],
+      "rotation": [
+        0.0,
+        205.0,
+        0.0
+      ],
+      "scale": [
+        0.86,
+        0.86,
+        0.86
+      ],
+      "lodGroup": [
+        "SM_Deodar_Himalayan_LOD0",
+        "SM_Deodar_Himalayan_LOD1",
+        "SM_Deodar_Himalayan_LOD2"
+      ],
+      "lodScreenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "asset": "SM_Deodar_Himalayan_LOD0",
+      "name": "Deodar_036",
+      "position": [
+        -3.358,
+        0.0,
+        169.35
+      ],
+      "rotation": [
+        0.0,
+        252.0,
+        0.0
+      ],
+      "scale": [
+        0.92,
+        0.92,
+        0.92
+      ],
+      "lodGroup": [
+        "SM_Deodar_Himalayan_LOD0",
+        "SM_Deodar_Himalayan_LOD1",
+        "SM_Deodar_Himalayan_LOD2"
+      ],
+      "lodScreenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "asset": "SM_Deodar_Himalayan_LOD0",
+      "name": "Deodar_037",
+      "position": [
+        5.597,
+        0.0,
+        168.613
+      ],
+      "rotation": [
+        0.0,
+        299.0,
+        0.0
+      ],
+      "scale": [
+        0.98,
+        0.98,
+        0.98
+      ],
+      "lodGroup": [
+        "SM_Deodar_Himalayan_LOD0",
+        "SM_Deodar_Himalayan_LOD1",
+        "SM_Deodar_Himalayan_LOD2"
+      ],
+      "lodScreenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "asset": "SM_Deodar_Himalayan_LOD0",
+      "name": "Deodar_038",
+      "position": [
+        -5.551,
+        0.0,
+        167.841
+      ],
+      "rotation": [
+        0.0,
+        346.0,
+        0.0
+      ],
+      "scale": [
+        1.04,
+        1.04,
+        1.04
+      ],
+      "lodGroup": [
+        "SM_Deodar_Himalayan_LOD0",
+        "SM_Deodar_Himalayan_LOD1",
+        "SM_Deodar_Himalayan_LOD2"
+      ],
+      "lodScreenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "asset": "SM_Deodar_Himalayan_LOD0",
+      "name": "Deodar_039",
+      "position": [
+        8.373,
+        0.0,
+        169.092
+      ],
+      "rotation": [
+        0.0,
+        33.0,
+        0.0
+      ],
+      "scale": [
+        1.1,
+        1.1,
+        1.1
+      ],
+      "lodGroup": [
+        "SM_Deodar_Himalayan_LOD0",
+        "SM_Deodar_Himalayan_LOD1",
+        "SM_Deodar_Himalayan_LOD2"
+      ],
+      "lodScreenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "asset": "SM_Deodar_Himalayan_LOD0",
+      "name": "Deodar_040",
+      "position": [
+        -9.407,
+        0.0,
+        169.031
+      ],
+      "rotation": [
+        0.0,
+        80.0,
+        0.0
+      ],
+      "scale": [
+        0.86,
+        0.86,
+        0.86
+      ],
+      "lodGroup": [
+        "SM_Deodar_Himalayan_LOD0",
+        "SM_Deodar_Himalayan_LOD1",
+        "SM_Deodar_Himalayan_LOD2"
+      ],
+      "lodScreenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "asset": "SM_Deodar_Himalayan_LOD0",
+      "name": "Deodar_041",
+      "position": [
+        12.963,
+        0.0,
+        167.821
+      ],
+      "rotation": [
+        0.0,
+        127.0,
+        0.0
+      ],
+      "scale": [
+        0.92,
+        0.92,
+        0.92
+      ],
+      "lodGroup": [
+        "SM_Deodar_Himalayan_LOD0",
+        "SM_Deodar_Himalayan_LOD1",
+        "SM_Deodar_Himalayan_LOD2"
+      ],
+      "lodScreenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "asset": "SM_Deodar_Himalayan_LOD0",
+      "name": "Deodar_042",
+      "position": [
+        -5.827,
+        0.0,
+        163.487
+      ],
+      "rotation": [
+        0.0,
+        174.0,
+        0.0
+      ],
+      "scale": [
+        0.98,
+        0.98,
+        0.98
+      ],
+      "lodGroup": [
+        "SM_Deodar_Himalayan_LOD0",
+        "SM_Deodar_Himalayan_LOD1",
+        "SM_Deodar_Himalayan_LOD2"
+      ],
+      "lodScreenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "asset": "SM_Deodar_Himalayan_LOD0",
+      "name": "Deodar_043",
+      "position": [
+        4.336,
+        0.0,
+        164.121
+      ],
+      "rotation": [
+        0.0,
+        221.0,
+        0.0
+      ],
+      "scale": [
+        1.04,
+        1.04,
+        1.04
+      ],
+      "lodGroup": [
+        "SM_Deodar_Himalayan_LOD0",
+        "SM_Deodar_Himalayan_LOD1",
+        "SM_Deodar_Himalayan_LOD2"
+      ],
+      "lodScreenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "asset": "SM_Deodar_Himalayan_LOD0",
+      "name": "Deodar_044",
+      "position": [
+        -8.828,
+        0.0,
+        162.833
+      ],
+      "rotation": [
+        0.0,
+        268.0,
+        0.0
+      ],
+      "scale": [
+        1.1,
+        1.1,
+        1.1
+      ],
+      "lodGroup": [
+        "SM_Deodar_Himalayan_LOD0",
+        "SM_Deodar_Himalayan_LOD1",
+        "SM_Deodar_Himalayan_LOD2"
+      ],
+      "lodScreenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "asset": "SM_Deodar_Himalayan_LOD0",
+      "name": "Deodar_045",
+      "position": [
+        6.777,
+        0.0,
+        163.057
+      ],
+      "rotation": [
+        0.0,
+        315.0,
+        0.0
+      ],
+      "scale": [
+        0.86,
+        0.86,
+        0.86
+      ],
+      "lodGroup": [
+        "SM_Deodar_Himalayan_LOD0",
+        "SM_Deodar_Himalayan_LOD1",
+        "SM_Deodar_Himalayan_LOD2"
+      ],
+      "lodScreenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "asset": "SM_Deodar_Himalayan_LOD0",
+      "name": "Deodar_046",
+      "position": [
+        -11.396,
+        0.0,
+        164.196
+      ],
+      "rotation": [
+        0.0,
+        2.0,
+        0.0
+      ],
+      "scale": [
+        0.92,
+        0.92,
+        0.92
+      ],
+      "lodGroup": [
+        "SM_Deodar_Himalayan_LOD0",
+        "SM_Deodar_Himalayan_LOD1",
+        "SM_Deodar_Himalayan_LOD2"
+      ],
+      "lodScreenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "asset": "SM_Deodar_Himalayan_LOD0",
+      "name": "Deodar_047",
+      "position": [
+        9.857,
+        0.0,
+        163.214
+      ],
+      "rotation": [
+        0.0,
+        49.0,
+        0.0
+      ],
+      "scale": [
+        0.98,
+        0.98,
+        0.98
+      ],
+      "lodGroup": [
+        "SM_Deodar_Himalayan_LOD0",
+        "SM_Deodar_Himalayan_LOD1",
+        "SM_Deodar_Himalayan_LOD2"
+      ],
+      "lodScreenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "asset": "SM_Deodar_Himalayan_LOD0",
+      "name": "Deodar_048",
+      "position": [
+        -6.339,
+        0.0,
+        157.328
+      ],
+      "rotation": [
+        0.0,
+        96.0,
+        0.0
+      ],
+      "scale": [
+        1.04,
+        1.04,
+        1.04
+      ],
+      "lodGroup": [
+        "SM_Deodar_Himalayan_LOD0",
+        "SM_Deodar_Himalayan_LOD1",
+        "SM_Deodar_Himalayan_LOD2"
+      ],
+      "lodScreenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "asset": "SM_Deodar_Himalayan_LOD0",
+      "name": "Deodar_049",
+      "position": [
+        2.082,
+        0.0,
+        158.633
+      ],
+      "rotation": [
+        0.0,
+        143.0,
+        0.0
+      ],
+      "scale": [
+        1.1,
+        1.1,
+        1.1
+      ],
+      "lodGroup": [
+        "SM_Deodar_Himalayan_LOD0",
+        "SM_Deodar_Himalayan_LOD1",
+        "SM_Deodar_Himalayan_LOD2"
+      ],
+      "lodScreenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "asset": "SM_Deodar_Himalayan_LOD0",
+      "name": "Deodar_050",
+      "position": [
+        -10.578,
+        0.0,
+        158.251
+      ],
+      "rotation": [
+        0.0,
+        190.0,
+        0.0
+      ],
+      "scale": [
+        0.86,
+        0.86,
+        0.86
+      ],
+      "lodGroup": [
+        "SM_Deodar_Himalayan_LOD0",
+        "SM_Deodar_Himalayan_LOD1",
+        "SM_Deodar_Himalayan_LOD2"
+      ],
+      "lodScreenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "asset": "SM_Deodar_Himalayan_LOD0",
+      "name": "Deodar_051",
+      "position": [
+        6.048,
+        0.0,
+        157.2
+      ],
+      "rotation": [
+        0.0,
+        237.0,
+        0.0
+      ],
+      "scale": [
+        0.92,
+        0.92,
+        0.92
+      ],
+      "lodGroup": [
+        "SM_Deodar_Himalayan_LOD0",
+        "SM_Deodar_Himalayan_LOD1",
+        "SM_Deodar_Himalayan_LOD2"
+      ],
+      "lodScreenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "asset": "SM_Deodar_Himalayan_LOD0",
+      "name": "Deodar_052",
+      "position": [
+        -14.093,
+        0.0,
+        158.282
+      ],
+      "rotation": [
+        0.0,
+        284.0,
+        0.0
+      ],
+      "scale": [
+        0.98,
+        0.98,
+        0.98
+      ],
+      "lodGroup": [
+        "SM_Deodar_Himalayan_LOD0",
+        "SM_Deodar_Himalayan_LOD1",
+        "SM_Deodar_Himalayan_LOD2"
+      ],
+      "lodScreenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "asset": "SM_Deodar_Himalayan_LOD0",
+      "name": "Deodar_053",
+      "position": [
+        8.96,
+        0.0,
+        158.612
+      ],
+      "rotation": [
+        0.0,
+        331.0,
+        0.0
+      ],
+      "scale": [
+        1.04,
+        1.04,
+        1.04
+      ],
+      "lodGroup": [
+        "SM_Deodar_Himalayan_LOD0",
+        "SM_Deodar_Himalayan_LOD1",
+        "SM_Deodar_Himalayan_LOD2"
+      ],
+      "lodScreenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "asset": "SM_Deodar_Himalayan_LOD0",
+      "name": "Deodar_054",
+      "position": [
+        -5.649,
+        0.0,
+        152.111
+      ],
+      "rotation": [
+        0.0,
+        18.0,
+        0.0
+      ],
+      "scale": [
+        1.1,
+        1.1,
+        1.1
+      ],
+      "lodGroup": [
+        "SM_Deodar_Himalayan_LOD0",
+        "SM_Deodar_Himalayan_LOD1",
+        "SM_Deodar_Himalayan_LOD2"
+      ],
+      "lodScreenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "asset": "SM_Deodar_Himalayan_LOD0",
+      "name": "Deodar_055",
+      "position": [
+        1.85,
+        0.0,
+        152.646
+      ],
+      "rotation": [
+        0.0,
+        65.0,
+        0.0
+      ],
+      "scale": [
+        0.86,
+        0.86,
+        0.86
+      ],
+      "lodGroup": [
+        "SM_Deodar_Himalayan_LOD0",
+        "SM_Deodar_Himalayan_LOD1",
+        "SM_Deodar_Himalayan_LOD2"
+      ],
+      "lodScreenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "asset": "SM_Deodar_Himalayan_LOD0",
+      "name": "Deodar_056",
+      "position": [
+        -8.876,
+        0.0,
+        153.592
+      ],
+      "rotation": [
+        0.0,
+        112.0,
+        0.0
+      ],
+      "scale": [
+        0.92,
+        0.92,
+        0.92
+      ],
+      "lodGroup": [
+        "SM_Deodar_Himalayan_LOD0",
+        "SM_Deodar_Himalayan_LOD1",
+        "SM_Deodar_Himalayan_LOD2"
+      ],
+      "lodScreenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "asset": "SM_Deodar_Himalayan_LOD0",
+      "name": "Deodar_057",
+      "position": [
+        5.899,
+        0.0,
+        152.427
+      ],
+      "rotation": [
+        0.0,
+        159.0,
+        0.0
+      ],
+      "scale": [
+        0.98,
+        0.98,
+        0.98
+      ],
+      "lodGroup": [
+        "SM_Deodar_Himalayan_LOD0",
+        "SM_Deodar_Himalayan_LOD1",
+        "SM_Deodar_Himalayan_LOD2"
+      ],
+      "lodScreenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "asset": "SM_Deodar_Himalayan_LOD0",
+      "name": "Deodar_058",
+      "position": [
+        -13.522,
+        0.0,
+        152.257
+      ],
+      "rotation": [
+        0.0,
+        206.0,
+        0.0
+      ],
+      "scale": [
+        1.04,
+        1.04,
+        1.04
+      ],
+      "lodGroup": [
+        "SM_Deodar_Himalayan_LOD0",
+        "SM_Deodar_Himalayan_LOD1",
+        "SM_Deodar_Himalayan_LOD2"
+      ],
+      "lodScreenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "asset": "SM_Deodar_Himalayan_LOD0",
+      "name": "Deodar_059",
+      "position": [
+        10.35,
+        0.0,
+        153.535
+      ],
+      "rotation": [
+        0.0,
+        253.0,
+        0.0
+      ],
+      "scale": [
+        1.1,
+        1.1,
+        1.1
+      ],
+      "lodGroup": [
+        "SM_Deodar_Himalayan_LOD0",
+        "SM_Deodar_Himalayan_LOD1",
+        "SM_Deodar_Himalayan_LOD2"
+      ],
+      "lodScreenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "asset": "SM_Deodar_Himalayan_LOD0",
+      "name": "Deodar_060",
+      "position": [
+        -4.353,
+        0.0,
+        147.854
+      ],
+      "rotation": [
+        0.0,
+        300.0,
+        0.0
+      ],
+      "scale": [
+        0.86,
+        0.86,
+        0.86
+      ],
+      "lodGroup": [
+        "SM_Deodar_Himalayan_LOD0",
+        "SM_Deodar_Himalayan_LOD1",
+        "SM_Deodar_Himalayan_LOD2"
+      ],
+      "lodScreenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "asset": "SM_Deodar_Himalayan_LOD0",
+      "name": "Deodar_061",
+      "position": [
+        5.043,
+        0.0,
+        147.029
+      ],
+      "rotation": [
+        0.0,
+        347.0,
+        0.0
+      ],
+      "scale": [
+        0.92,
+        0.92,
+        0.92
+      ],
+      "lodGroup": [
+        "SM_Deodar_Himalayan_LOD0",
+        "SM_Deodar_Himalayan_LOD1",
+        "SM_Deodar_Himalayan_LOD2"
+      ],
+      "lodScreenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "asset": "SM_Deodar_Himalayan_LOD0",
+      "name": "Deodar_062",
+      "position": [
+        -6.508,
+        0.0,
+        148.258
+      ],
+      "rotation": [
+        0.0,
+        34.0,
+        0.0
+      ],
+      "scale": [
+        0.98,
+        0.98,
+        0.98
+      ],
+      "lodGroup": [
+        "SM_Deodar_Himalayan_LOD0",
+        "SM_Deodar_Himalayan_LOD1",
+        "SM_Deodar_Himalayan_LOD2"
+      ],
+      "lodScreenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "asset": "SM_Deodar_Himalayan_LOD0",
+      "name": "Deodar_063",
+      "position": [
+        7.553,
+        0.0,
+        148.266
+      ],
+      "rotation": [
+        0.0,
+        81.0,
+        0.0
+      ],
+      "scale": [
+        1.04,
+        1.04,
+        1.04
+      ],
+      "lodGroup": [
+        "SM_Deodar_Himalayan_LOD0",
+        "SM_Deodar_Himalayan_LOD1",
+        "SM_Deodar_Himalayan_LOD2"
+      ],
+      "lodScreenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "asset": "SM_Deodar_Himalayan_LOD0",
+      "name": "Deodar_064",
+      "position": [
+        -10.02,
+        0.0,
+        147.032
+      ],
+      "rotation": [
+        0.0,
+        128.0,
+        0.0
+      ],
+      "scale": [
+        1.1,
+        1.1,
+        1.1
+      ],
+      "lodGroup": [
+        "SM_Deodar_Himalayan_LOD0",
+        "SM_Deodar_Himalayan_LOD1",
+        "SM_Deodar_Himalayan_LOD2"
+      ],
+      "lodScreenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "asset": "SM_Deodar_Himalayan_LOD0",
+      "name": "Deodar_065",
+      "position": [
+        11.916,
+        0.0,
+        147.846
+      ],
+      "rotation": [
+        0.0,
+        175.0,
+        0.0
+      ],
+      "scale": [
+        0.86,
+        0.86,
+        0.86
+      ],
+      "lodGroup": [
+        "SM_Deodar_Himalayan_LOD0",
+        "SM_Deodar_Himalayan_LOD1",
+        "SM_Deodar_Himalayan_LOD2"
+      ],
+      "lodScreenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "asset": "SM_Deodar_Himalayan_LOD0",
+      "name": "Deodar_066",
+      "position": [
+        -3.66,
+        0.0,
+        143.338
+      ],
+      "rotation": [
+        0.0,
+        222.0,
+        0.0
+      ],
+      "scale": [
+        0.92,
+        0.92,
+        0.92
+      ],
+      "lodGroup": [
+        "SM_Deodar_Himalayan_LOD0",
+        "SM_Deodar_Himalayan_LOD1",
+        "SM_Deodar_Himalayan_LOD2"
+      ],
+      "lodScreenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "asset": "SM_Deodar_Himalayan_LOD0",
+      "name": "Deodar_067",
+      "position": [
+        6.343,
+        0.0,
+        142.063
+      ],
+      "rotation": [
+        0.0,
+        269.0,
+        0.0
+      ],
+      "scale": [
+        0.98,
+        0.98,
+        0.98
+      ],
+      "lodGroup": [
+        "SM_Deodar_Himalayan_LOD0",
+        "SM_Deodar_Himalayan_LOD1",
+        "SM_Deodar_Himalayan_LOD2"
+      ],
+      "lodScreenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "asset": "SM_Deodar_Himalayan_LOD0",
+      "name": "Deodar_068",
+      "position": [
+        -7.005,
+        0.0,
+        142.219
+      ],
+      "rotation": [
+        0.0,
+        316.0,
+        0.0
+      ],
+      "scale": [
+        1.04,
+        1.04,
+        1.04
+      ],
+      "lodGroup": [
+        "SM_Deodar_Himalayan_LOD0",
+        "SM_Deodar_Himalayan_LOD1",
+        "SM_Deodar_Himalayan_LOD2"
+      ],
+      "lodScreenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "asset": "SM_Deodar_Himalayan_LOD0",
+      "name": "Deodar_069",
+      "position": [
+        9.025,
+        0.0,
+        143.39
+      ],
+      "rotation": [
+        0.0,
+        3.0,
+        0.0
+      ],
+      "scale": [
+        1.1,
+        1.1,
+        1.1
+      ],
+      "lodGroup": [
+        "SM_Deodar_Himalayan_LOD0",
+        "SM_Deodar_Himalayan_LOD1",
+        "SM_Deodar_Himalayan_LOD2"
+      ],
+      "lodScreenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "asset": "SM_Deodar_Himalayan_LOD0",
+      "name": "Deodar_070",
+      "position": [
+        -9.574,
+        0.0,
+        142.455
+      ],
+      "rotation": [
+        0.0,
+        50.0,
+        0.0
+      ],
+      "scale": [
+        0.86,
+        0.86,
+        0.86
+      ],
+      "lodGroup": [
+        "SM_Deodar_Himalayan_LOD0",
+        "SM_Deodar_Himalayan_LOD1",
+        "SM_Deodar_Himalayan_LOD2"
+      ],
+      "lodScreenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "asset": "SM_Deodar_Himalayan_LOD0",
+      "name": "Deodar_071",
+      "position": [
+        11.864,
+        0.0,
+        141.906
+      ],
+      "rotation": [
+        0.0,
+        97.0,
+        0.0
+      ],
+      "scale": [
+        0.92,
+        0.92,
+        0.92
+      ],
+      "lodGroup": [
+        "SM_Deodar_Himalayan_LOD0",
+        "SM_Deodar_Himalayan_LOD1",
+        "SM_Deodar_Himalayan_LOD2"
+      ],
+      "lodScreenHeights": [
+        0.55,
+        0.18,
+        0.02
+      ]
+    },
+    {
+      "asset": "SM_Dhaba",
+      "name": "Guard_Hut",
+      "position": [
+        -6.2,
+        0.0,
+        176.0
+      ],
+      "rotation": [
+        0.0,
+        104.0,
+        0.0
+      ],
+      "scale": [
+        0.62,
+        0.78,
+        0.62
+      ]
+    },
+    {
+      "asset": "SM_PropSnowbank",
+      "name": "Snowbank_GuardHut",
+      "position": [
+        -6.2,
+        0.02,
+        179.2
+      ],
+      "rotation": [
+        0.0,
+        104.0,
+        0.0
+      ],
+      "scale": [
+        1.4,
+        0.7,
+        0.7
+      ]
+    },
+    {
+      "asset": "SM_Deodar_Himalayan_LOD1",
+      "name": "Hollow_Tree",
+      "position": [
+        3.9,
+        0.0,
+        168.0
+      ],
+      "rotation": [
+        0.0,
+        21.0,
+        0.0
+      ],
+      "scale": [
+        0.42,
+        0.34,
+        0.42
+      ]
+    },
+    {
+      "asset": "SM_PropShrine",
+      "name": "Shrine_Trailside",
+      "position": [
+        2.9,
+        0.0,
+        158.2
+      ],
+      "rotation": [
+        0.0,
+        -32.0,
+        0.0
+      ],
+      "scale": [
+        0.9,
+        0.9,
+        0.9
+      ]
+    },
+    {
+      "asset": "SM_PropDiya",
+      "name": "Shrine_Diya",
+      "position": [
+        2.9,
+        1.24,
+        158.2
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.2,
+        1.2,
+        1.2
+      ]
+    },
+    {
+      "asset": "SM_PropSnowbank",
+      "name": "Snow_Cave_0",
+      "position": [
+        4.8,
+        0.02,
+        187.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.7,
+        1.2,
+        1.6
+      ]
+    },
+    {
+      "asset": "SM_PropSnowbank",
+      "name": "Snow_Cave_1",
+      "position": [
+        -5.4,
+        0.02,
+        170.0
+      ],
+      "rotation": [
+        0.0,
+        63.0,
+        0.0
+      ],
+      "scale": [
+        1.7,
+        1.2,
+        1.6
+      ]
+    },
+    {
+      "asset": "SM_PropSnowbank",
+      "name": "Snow_Cave_2",
+      "position": [
+        5.6,
+        0.02,
+        160.0
+      ],
+      "rotation": [
+        0.0,
+        126.0,
+        0.0
+      ],
+      "scale": [
+        1.7,
+        1.2,
+        1.6
+      ]
+    },
+    {
+      "asset": "SM_PropSnowbank",
+      "name": "Snow_Cave_3",
+      "position": [
+        -4.2,
+        0.02,
+        148.0
+      ],
+      "rotation": [
+        0.0,
+        189.0,
+        0.0
+      ],
+      "scale": [
+        1.7,
+        1.2,
+        1.6
+      ]
+    },
+    {
+      "asset": "SM_PropIcicles",
+      "name": "Ice_Patch_0",
+      "position": [
+        -1.0,
+        0.0,
+        191.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        2.4,
+        0.35,
+        2.4
+      ]
+    },
+    {
+      "asset": "SM_PropIcicles",
+      "name": "Ice_Patch_1",
+      "position": [
+        0.4,
+        0.0,
+        181.5
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        2.4,
+        0.35,
+        2.4
+      ]
+    },
+    {
+      "asset": "SM_PropIcicles",
+      "name": "Ice_Patch_2",
+      "position": [
+        -1.8,
+        0.0,
+        165.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        2.4,
+        0.35,
+        2.4
+      ]
+    }
+  ],
+  "lights": [
+    {
+      "kind": "light",
+      "name": "Light_ForestGlint_A",
+      "type": "Point",
+      "position": [
+        -4.0,
+        2.2,
+        172.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "color": [
+        0.35,
+        0.45,
+        0.55
+      ],
+      "intensity": 0.6,
+      "range": 5.0,
+      "shadows": "Soft"
+    },
+    {
+      "kind": "light",
+      "name": "Light_ForestGlint_B",
+      "type": "Point",
+      "position": [
+        5.2,
+        1.9,
+        154.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "color": [
+        0.35,
+        0.45,
+        0.55
+      ],
+      "intensity": 0.5,
+      "range": 4.0,
+      "shadows": "Soft"
+    },
+    {
+      "kind": "light",
+      "name": "Light_Shrine_Diya",
+      "type": "Point",
+      "position": [
+        2.9,
+        1.35,
+        158.2
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "color": [
+        1.0,
+        0.55,
+        0.2
+      ],
+      "intensity": 1.1,
+      "range": 3.4,
+      "shadows": "Soft"
+    }
+  ],
+  "interactions": [
+    {
+      "kind": "interactable",
+      "name": "hide.forest.hollow_tree",
+      "id": "hide.forest.hollow_tree",
+      "component": "HidingSpot",
+      "position": [
+        3.6,
+        1.05,
+        166.9
+      ],
+      "rotation": [
+        0.0,
+        200.0,
+        0.0
+      ],
+      "exitPosition": [
+        4.6,
+        0.1,
+        167.4
+      ]
+    },
+    {
+      "kind": "interactable",
+      "name": "cp.forest.shrine",
+      "id": "cp.forest.shrine",
+      "component": "Checkpoint",
+      "position": [
+        2.9,
+        1.1,
+        158.2
+      ],
+      "rotation": [
+        0.0,
+        -32.0,
+        0.0
+      ],
+      "checkpointKind": "MandirDiya",
+      "displayNameKey": "checkpoint.forest.shrine"
+    },
+    {
+      "kind": "interactable",
+      "name": "container.forest.pilgrim_bundle",
+      "id": "container.forest.pilgrim_bundle",
+      "component": "Container",
+      "position": [
+        4.4,
+        0.05,
+        152.0
+      ],
+      "rotation": [
+        0.0,
+        12.0,
+        0.0
+      ],
+      "containerKind": "Chest",
+      "contentsItem": "item.tara_photograph",
+      "evidenceClue": "clue.tara_photo_forest"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "trigger",
+      "name": "trg.z3.stalker_first_sighting",
+      "id": "trg.z3.stalker_first_sighting",
+      "triggerKind": "StalkerEncounter",
+      "position": [
+        -2.0,
+        1.2,
+        168.0
+      ],
+      "size": [
+        8.0,
+        3.0,
+        8.0
+      ],
+      "profileId": "stalker.deodar.ch01",
+      "encounterBeats": [
+        "lure",
+        "radio_anomaly",
+        "reveal"
+      ]
+    },
+    {
+      "kind": "trigger",
+      "name": "trg.z3.to_mansion",
+      "id": "trg.z3.to_mansion",
+      "triggerKind": "ZoneTransition",
+      "position": [
+        1.0,
+        1.2,
+        143.0
+      ],
+      "size": [
+        10.0,
+        4.0,
+        5.0
+      ],
+      "targetZone": "z4_mansion",
+      "checkpointOnEnter": "cp.forest.shrine"
+    },
+    {
+      "kind": "trigger",
+      "name": "trg.z3.forest_reverb",
+      "id": "trg.z3.forest_reverb",
+      "triggerKind": "ReverbZone",
+      "position": [
+        0.0,
+        1.2,
+        176.0
+      ],
+      "size": [
+        12.0,
+        4.0,
+        40.0
+      ],
+      "reverbZone": "OpenAirForest"
+    }
+  ]
+}

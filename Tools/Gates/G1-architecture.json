@@ -1,0 +1,249 @@
+{
+  "gate": "G1-architecture",
+  "ok": false,
+  "metrics": {
+    "assemblies": 0,
+    "packages": 0
+  },
+  "findings": [
+    {
+      "gate": "G1-architecture",
+      "check": "asmdef",
+      "status": "FAIL",
+      "message": "Missing required assemblies: Chhalawa.AI, Chhalawa.Audio, Chhalawa.Core, Chhalawa.EditorTools, Chhalawa.Interaction, Chhalawa.Narrative, Chhalawa.Platform, Chhalawa.Player, Chhalawa.Save, Chhalawa.UI, Chhalawa.World."
+    },
+    {
+      "gate": "G1-architecture",
+      "check": "folders",
+      "status": "FAIL",
+      "message": "Missing script folder Scripts/Core.",
+      "file": "Assets/_Project/Scripts/Core"
+    },
+    {
+      "gate": "G1-architecture",
+      "check": "folders",
+      "status": "FAIL",
+      "message": "Missing script folder Scripts/Save.",
+      "file": "Assets/_Project/Scripts/Save"
+    },
+    {
+      "gate": "G1-architecture",
+      "check": "folders",
+      "status": "FAIL",
+      "message": "Missing script folder Scripts/Platform.",
+      "file": "Assets/_Project/Scripts/Platform"
+    },
+    {
+      "gate": "G1-architecture",
+      "check": "folders",
+      "status": "FAIL",
+      "message": "Missing script folder Scripts/Audio.",
+      "file": "Assets/_Project/Scripts/Audio"
+    },
+    {
+      "gate": "G1-architecture",
+      "check": "folders",
+      "status": "FAIL",
+      "message": "Missing script folder Scripts/Interaction.",
+      "file": "Assets/_Project/Scripts/Interaction"
+    },
+    {
+      "gate": "G1-architecture",
+      "check": "folders",
+      "status": "FAIL",
+      "message": "Missing script folder Scripts/Player.",
+      "file": "Assets/_Project/Scripts/Player"
+    },
+    {
+      "gate": "G1-architecture",
+      "check": "folders",
+      "status": "FAIL",
+      "message": "Missing script folder Scripts/World.",
+      "file": "Assets/_Project/Scripts/World"
+    },
+    {
+      "gate": "G1-architecture",
+      "check": "folders",
+      "status": "FAIL",
+      "message": "Missing script folder Scripts/AI.",
+      "file": "Assets/_Project/Scripts/AI"
+    },
+    {
+      "gate": "G1-architecture",
+      "check": "folders",
+      "status": "FAIL",
+      "message": "Missing script folder Scripts/Narrative.",
+      "file": "Assets/_Project/Scripts/Narrative"
+    },
+    {
+      "gate": "G1-architecture",
+      "check": "folders",
+      "status": "FAIL",
+      "message": "Missing script folder Scripts/UI.",
+      "file": "Assets/_Project/Scripts/UI"
+    },
+    {
+      "gate": "G1-architecture",
+      "check": "folders",
+      "status": "FAIL",
+      "message": "Missing script folder Scripts/EditorTools.",
+      "file": "Assets/_Project/Scripts/EditorTools"
+    },
+    {
+      "gate": "G1-architecture",
+      "check": "folders",
+      "status": "FAIL",
+      "message": "No assembly definition under Assets/_Project/Scripts/AI."
+    },
+    {
+      "gate": "G1-architecture",
+      "check": "folders",
+      "status": "FAIL",
+      "message": "No assembly definition under Assets/_Project/Scripts/Audio."
+    },
+    {
+      "gate": "G1-architecture",
+      "check": "folders",
+      "status": "FAIL",
+      "message": "No assembly definition under Assets/_Project/Scripts/Core."
+    },
+    {
+      "gate": "G1-architecture",
+      "check": "folders",
+      "status": "FAIL",
+      "message": "No assembly definition under Assets/_Project/Scripts/EditorTools."
+    },
+    {
+      "gate": "G1-architecture",
+      "check": "folders",
+      "status": "FAIL",
+      "message": "No assembly definition under Assets/_Project/Scripts/Interaction."
+    },
+    {
+      "gate": "G1-architecture",
+      "check": "folders",
+      "status": "FAIL",
+      "message": "No assembly definition under Assets/_Project/Scripts/Narrative."
+    },
+    {
+      "gate": "G1-architecture",
+      "check": "folders",
+      "status": "FAIL",
+      "message": "No assembly definition under Assets/_Project/Scripts/Platform."
+    },
+    {
+      "gate": "G1-architecture",
+      "check": "folders",
+      "status": "FAIL",
+      "message": "No assembly definition under Assets/_Project/Scripts/Player."
+    },
+    {
+      "gate": "G1-architecture",
+      "check": "folders",
+      "status": "FAIL",
+      "message": "No assembly definition under Assets/_Project/Scripts/Save."
+    },
+    {
+      "gate": "G1-architecture",
+      "check": "folders",
+      "status": "FAIL",
+      "message": "No assembly definition under Assets/_Project/Scripts/UI."
+    },
+    {
+      "gate": "G1-architecture",
+      "check": "folders",
+      "status": "FAIL",
+      "message": "No assembly definition under Assets/_Project/Scripts/World."
+    },
+    {
+      "gate": "G1-architecture",
+      "check": "layering",
+      "status": "FAIL",
+      "message": "Chhalawa.EditorTools assembly is missing."
+    },
+    {
+      "gate": "G1-architecture",
+      "check": "references",
+      "status": "WARN",
+      "message": "Known assembly 'Unity.AI.Navigation' needs package 'com.unity.ai.navigation' (not installed)."
+    },
+    {
+      "gate": "G1-architecture",
+      "check": "references",
+      "status": "WARN",
+      "message": "Known assembly 'Unity.Addressables' needs package 'com.unity.addressables' (not installed)."
+    },
+    {
+      "gate": "G1-architecture",
+      "check": "references",
+      "status": "WARN",
+      "message": "Known assembly 'Unity.Animation.Rigging' needs package 'com.unity.animation.rigging' (not installed)."
+    },
+    {
+      "gate": "G1-architecture",
+      "check": "references",
+      "status": "WARN",
+      "message": "Known assembly 'Unity.InputSystem' needs package 'com.unity.inputsystem' (not installed)."
+    },
+    {
+      "gate": "G1-architecture",
+      "check": "references",
+      "status": "WARN",
+      "message": "Known assembly 'Unity.RenderPipelines.Core.Runtime' needs package 'com.unity.render-pipelines.universal' (not installed)."
+    },
+    {
+      "gate": "G1-architecture",
+      "check": "references",
+      "status": "WARN",
+      "message": "Known assembly 'Unity.RenderPipelines.Universal.Editor' needs package 'com.unity.render-pipelines.universal' (not installed)."
+    },
+    {
+      "gate": "G1-architecture",
+      "check": "references",
+      "status": "WARN",
+      "message": "Known assembly 'Unity.RenderPipelines.Universal.Runtime' needs package 'com.unity.render-pipelines.universal' (not installed)."
+    },
+    {
+      "gate": "G1-architecture",
+      "check": "references",
+      "status": "WARN",
+      "message": "Known assembly 'Unity.ResourceManager' needs package 'com.unity.addressables' (not installed)."
+    },
+    {
+      "gate": "G1-architecture",
+      "check": "references",
+      "status": "WARN",
+      "message": "Known assembly 'Unity.TextMeshPro' needs package 'com.unity.ugui' (not installed)."
+    },
+    {
+      "gate": "G1-architecture",
+      "check": "references",
+      "status": "WARN",
+      "message": "Known assembly 'UnityEditor.TestRunner' needs package 'com.unity.test-framework' (not installed)."
+    },
+    {
+      "gate": "G1-architecture",
+      "check": "references",
+      "status": "WARN",
+      "message": "Known assembly 'UnityEngine.TestRunner' needs package 'com.unity.test-framework' (not installed)."
+    },
+    {
+      "gate": "G1-architecture",
+      "check": "references",
+      "status": "WARN",
+      "message": "Known assembly 'nunit.framework' needs package 'com.unity.test-framework' (not installed)."
+    },
+    {
+      "gate": "G1-architecture",
+      "check": "references",
+      "status": "PASS",
+      "message": "0 assemblies resolve against 0 manifest packages."
+    },
+    {
+      "gate": "G1-architecture",
+      "check": "editor-guards",
+      "status": "FAIL",
+      "message": "No C# sources found under Assets/_Project/Scripts."
+    }
+  ]
+}
