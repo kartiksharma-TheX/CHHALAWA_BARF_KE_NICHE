@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T18:23:00Z",
+  "generatedAt": "2026-12-12T03:52:53Z",
   "overall": "GREEN",
   "gates": [
     {
@@ -22,7 +22,7 @@
         "PASS G1-architecture/cycles: Assembly graph acyclic (11 assemblies).",
         "PASS G1-architecture/references: 11 assemblies resolve against 31 manifest packages.",
         "PASS G1-architecture/namespaces: Every C# file lives in its assembly's root namespace.",
-        "PASS G1-architecture/editor-guards: Zero editor namespace leaks across 67 runtime source files (0 files legitimately use guarded editor blocks).",
+        "PASS G1-architecture/editor-guards: Zero editor namespace leaks across 69 runtime source files (0 files legitimately use guarded editor blocks).",
         "  metric assemblies = 11",
         "  metric packages = 31",
         "G1-architecture: GREEN \u2014 7 pass, 0 fail, 0 warn, 0 skip"
@@ -42,14 +42,14 @@
       "failedChecks": [],
       "warnings": [],
       "log": [
-        "PASS G1-static/syntax: Tree-sitter parse clean across 67 C# files.",
+        "PASS G1-static/syntax: Tree-sitter parse clean across 69 C# files.",
         "PASS G1-static/preprocessor: All preprocessor conditionals balanced.",
-        "PASS G1-static/duplicates: No duplicate type declarations across 180 declared types.",
-        "PASS G1-static/unity-api: All UnityEngine member accesses resolve against the Unity reference surface (50 Unity-dependent files, 13061 known types, source: UnityCsReference (9095 C# files)).",
+        "PASS G1-static/duplicates: No duplicate type declarations across 185 declared types.",
+        "PASS G1-static/unity-api: All UnityEngine member accesses resolve against the Unity reference surface (52 Unity-dependent files, 13061 known types, source: UnityCsReference (9095 C# files)).",
         "PASS G1-static/ugui-members: uGUI/TMP member chains resolve (27 typed view field(s), 67 member link(s) checked).",
         "PASS G1-static/editor-leak: No unguarded UnityEditor references in runtime assemblies.",
         "PASS G1-static/markers: No placeholder implementations in gameplay code.",
-        "  metric sourceFiles = 67",
+        "  metric sourceFiles = 69",
         "G1-static: GREEN \u2014 7 pass, 0 fail, 0 warn, 0 skip"
       ]
     },
@@ -75,7 +75,7 @@
         "WARN G1-symbols/interfaces: Interfaces consumed via services only: ISaveGateway, ISaveParticipant",
         "  metric assemblies = 11",
         "  metric namespaces = 27",
-        "  metric projectTypes = 180",
+        "  metric projectTypes = 185",
         "G1-symbols: GREEN \u2014 3 pass, 0 fail, 1 warn, 0 skip"
       ]
     },
@@ -96,7 +96,7 @@
       ],
       "log": [
         "PASS G1-assets/yaml: All 66 generated Unity assets parse as YAML.",
-        "PASS G1-assets/guids: 193 GUIDs are unique and every reference resolves.",
+        "PASS G1-assets/guids: 195 GUIDs are unique and every reference resolves.",
         "WARN G1-assets/coverage: Prefabs not referenced by any Ch01 layout: SM_Deodar_Himalayan_LOD2",
         "PASS G1-assets/coverage: 16 layout asset ids all resolve to prefabs.",
         "PASS G1-assets/interactions: All 6 interaction components used by the Ch01 layouts spawn a real, stateful component.",
@@ -105,7 +105,7 @@
         "PASS G1-assets/urp-budgets: Android 0.85x/2x MSAA and Windows 1.0x/4x MSAA with SRP batcher on.",
         "PASS G1-assets/placeholders: No graybox/primitive/placeholder objects in the Phase-2 scenes.",
         "  metric dialogues = 6",
-        "  metric metaFiles = 193",
+        "  metric metaFiles = 195",
         "  metric prefabs = 20",
         "  metric scenes = 4",
         "  metric textKeys = 123",
@@ -126,8 +126,8 @@
       "failedChecks": [],
       "warnings": [],
       "log": [
-        "PASS G1-members/members: All 742 static and 233 instance member accesses resolve across 176 types.",
-        "  metric projectTypes = 176",
+        "PASS G1-members/members: All 749 static and 236 instance member accesses resolve across 180 types.",
+        "  metric projectTypes = 180",
         "G1-members: GREEN \u2014 1 pass, 0 fail, 0 warn, 0 skip"
       ]
     },
@@ -140,12 +140,20 @@
         "pass": 35,
         "fail": 0,
         "warn": 0,
-        "skip": 15,
-        "total": 50
+        "skip": 23,
+        "total": 58
       },
       "failedChecks": [],
       "warnings": [],
       "log": [
+        "SKIP ClueFlowTests.DiscoveringAClueRecordsItInProgression \u2014 harness limit: SyntaxError: invalid syntax (<tests:ClueFlowTests.cs>, line 46)",
+        "SKIP ClueFlowTests.DiscoveringTheSameClueTwiceIsANoOp \u2014 harness limit: SyntaxError: invalid syntax (<tests:ClueFlowTests.cs>, line 46)",
+        "SKIP ClueFlowTests.DiscoveringAClueSetsItsGrantedFlag \u2014 harness limit: SyntaxError: invalid syntax (<tests:ClueFlowTests.cs>, line 46)",
+        "SKIP ClueFlowTests.AClueWithAMissingPrerequisiteIsRefused \u2014 harness limit: SyntaxError: invalid syntax (<tests:ClueFlowTests.cs>, line 46)",
+        "SKIP ClueFlowTests.PrerequisiteOrderUnlocksTheChain \u2014 harness limit: SyntaxError: invalid syntax (<tests:ClueFlowTests.cs>, line 46)",
+        "SKIP ClueFlowTests.UnknownClueIdIsRefusedRatherThanInvented \u2014 harness limit: SyntaxError: invalid syntax (<tests:ClueFlowTests.cs>, line 46)",
+        "SKIP ClueFlowTests.DiscoveryIsAnnouncedExactlyOnce \u2014 harness limit: SyntaxError: invalid syntax (<tests:ClueFlowTests.cs>, line 46)",
+        "SKIP ClueFlowTests.CompletionTracksTheCatalogue \u2014 harness limit: SyntaxError: invalid syntax (<tests:ClueFlowTests.cs>, line 46)",
         "PASS MovementTests.ForwardInputAtRestYawMovesTowardPositiveZ",
         "PASS MovementTests.StrafingRightAtYawZeroMovesTowardPositiveX",
         "PASS MovementTests.DiagonalInputIsNormalisedSoSprintCannotBeFasterDiagonally",
@@ -196,7 +204,7 @@
         "PASS RadioAndSubtitleTests.MissingKeyFallsBackInsteadOfThrowing",
         "PASS RadioAndSubtitleTests.TableReportsItsEntryCount",
         "PASS RadioAndSubtitleTests.BrokenJsonFailsWithAnErrorMessageRatherThanThrowing",
-        "G2-harness: 35 passed, 0 failed, 0 errors, 15 deferred to Unity Test Runner (50 total)"
+        "G2-harness: 35 passed, 0 failed, 0 errors, 23 deferred to Unity Test Runner (58 total)"
       ]
     }
   ],
