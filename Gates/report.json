@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T04:06:30Z",
+  "generatedAt": "2026-12-12T04:06:49Z",
   "overall": "GREEN",
   "gates": [
     {
@@ -96,7 +96,7 @@
       ],
       "log": [
         "PASS G1-assets/yaml: All 66 generated Unity assets parse as YAML.",
-        "PASS G1-assets/guids: 195 GUIDs are unique and every reference resolves.",
+        "PASS G1-assets/guids: 198 GUIDs are unique and every reference resolves.",
         "WARN G1-assets/coverage: Prefabs not referenced by any Ch01 layout: SM_Deodar_Himalayan_LOD2",
         "PASS G1-assets/coverage: 16 layout asset ids all resolve to prefabs.",
         "PASS G1-assets/interactions: All 6 interaction components used by the Ch01 layouts spawn a real, stateful component.",
@@ -105,7 +105,7 @@
         "PASS G1-assets/urp-budgets: Android 0.85x/2x MSAA and Windows 1.0x/4x MSAA with SRP batcher on.",
         "PASS G1-assets/placeholders: No graybox/primitive/placeholder objects in the Phase-2 scenes.",
         "  metric dialogues = 6",
-        "  metric metaFiles = 195",
+        "  metric metaFiles = 198",
         "  metric prefabs = 20",
         "  metric scenes = 4",
         "  metric textKeys = 123",
