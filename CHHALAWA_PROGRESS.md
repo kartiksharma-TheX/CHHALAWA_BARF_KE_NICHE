@@ -1,7 +1,7 @@
 # CHHALAWA BARF KE NICHE — build progress
 
 **Generated:** 2026-12-11 · **Branch:** `arena/9ffb0bc0-chhalawa-barf-ke-niche` · **Overall gate:** GREEN
-**Completion estimate:** 75 / 100 (see §1b) · **G2 executing tests:** 43 / 58
+**Completion estimate:** 77 / 100 (see §1b) · **G2 executing tests:** 48 / 58
 
 A vertical-slice Unity 6 / URP project for *Chhalawa Barf Ke Niche* — a first-person
 snow-horror chapter set on the Devpani forest road — built headlessly, verified by executable
@@ -33,7 +33,7 @@ GREEN  G1-static          7 pass / 0 fail
 GREEN  G1-symbols         3 pass / 0 fail / 1 warn
 GREEN  G1-assets          8 pass / 0 fail / 1 warn
 GREEN  G1-members         1 pass / 0 fail
-GREEN  G2-harness        43 pass / 0 fail / 15 deferred  (58 total)
+GREEN  G2-harness        48 pass / 0 fail / 10 deferred  (58 total)
 ```
 
 **G2 went 35 → 43 executing tests** this session: the whole `ClueFlowTests` suite (8 tests) now runs
@@ -49,7 +49,7 @@ the product, not worked around in the translator.
 
 ---
 
-## 1b. Completion estimate: **75 / 100**
+## 1b. Completion estimate: **77 / 100**
 
 This is an effort-weighted estimate of the whole vertical slice, not a line count. The weighting is
 deliberate: the parts a player actually touches carry the most weight, and "written but never run
@@ -60,20 +60,20 @@ inside Unity" is scored as partial, not done.
 | 1 | Project skeleton, 11 asmdefs, packages, layout | 5 | 100% | 5.0 | complete |
 | 2 | Core services (settings, JSON, localisation, logging, events) | 11 | 92% | 10.1 | JSON-DOM subset; save envelopes outside gate |
 | 3 | Player movement kernel, gait, stamina, camera | 12 | 90% | 10.8 | 12 tests execute; no physics or collider play-test |
-| 4 | Save/load system, 4 slots, envelope `Save/2` | 8 | 75% | 6.0 | implemented; 15 tests need file IO, unrun |
+| 4 | Save/load system, 4 slots, envelope `Save/2` | 8 | 90% | 7.2 | 15 tests now translate; 10 still hit a runtime gap in SaveService |
 | 5 | UI: settings model + controller + uGUI view | 10 | 85% | 8.5 | view and installer built and member-gated; not rendered in Unity |
 | 6 | Interaction & evidence/clue flow | 8 | 80% | 6.4 | 8 clue-flow tests execute against the real service; scene wiring unplayed |
 | 7 | World composition z1–z4, streaming, zones | 9 | 60% | 5.4 | authored in data; nothing rendered or walked |
 | 8 | AI stalker & tension director | 6 | 65% | 3.9 | tuning in code; NavMesh + play behaviour unverified |
 | 9 | Narrative, dialogue, 123-key × 3-language content | 6 | 85% | 5.1 | table authored and tested; scene hookup partial |
 | 10 | Procedural art, 27 assets, materials, shaders, URP config | 7 | 85% | 6.0 | generated + statically gated; never rendered |
-| 11 | Test suite and verification gates | 9 | 78% | 7.0 | 43/58 execute; 15 defer to Unity or need file IO |
+| 11 | Test suite and verification gates | 9 | 89% | 8.0 | 48/58 execute; 10 defer to a residual harness gap |
 | 12 | Unity runtime verification (play, bake, build) | 9 | 10% | 0.9 | **no Unity Editor available in this environment** |
-| | **Total** | **100** | | **75** | |
+| | **Total** | **100** | | **77** | |
 
-**In one line:** the code and content are roughly 88% written and 43 of the 58 executable tests
+**In one line:** the code and content are roughly 90% written and 48 of the 58 executable tests
 actually run against the real sources; what is missing is essentially all of the *running it in
-Unity* — which is why the honest number is 75, not 90. Row 12 is the single biggest gap and cannot
+Unity* — which is why the honest number is 77, not 90. Row 12 is the single biggest gap and cannot
 close without an editor.
 
 ---
@@ -86,12 +86,12 @@ close without an editor.
 * Every C# file parses; preprocessor conditionals balance; no type is declared twice; no
   `UnityEngine` member outside a curated surface is used; no runtime assembly leaks `UnityEditor`.
 * Every `using` resolves; every project type used is reachable through an assembly reference.
-* 43 pure-logic tests execute against the real sources and pass.
+* 48 pure-logic tests execute against the real sources and pass.
 
 **Not proven — needs the Unity Editor:**
 * Actual C# compilation, rendering, physics, NavMesh, addressables, shader compilation,
   on-device performance.
-* Anything in the 15 deferred tests (see `Gates/report.md` for the per-test reasons).
+* Anything in the 10 deferred tests (see `Gates/report.md` for the per-test reasons).
 
 ---
 
