@@ -1,7 +1,7 @@
 # CHHALAWA BARF KE NICHE — build progress
 
 **Generated:** 2026-12-11 · **Branch:** `arena/9ffb0bc0-chhalawa-barf-ke-niche` · **Overall gate:** GREEN
-**Completion estimate:** 71 / 100 (see §1b) · **G2 executing tests:** 35 / 50
+**Completion estimate:** 75 / 100 (see §1b) · **G2 executing tests:** 43 / 58
 
 A vertical-slice Unity 6 / URP project for *Chhalawa Barf Ke Niche* — a first-person
 snow-horror chapter set on the Devpani forest road — built headlessly, verified by executable
@@ -21,23 +21,25 @@ gates, without a Unity Editor in the loop.
 | Save slots (4 slots, envelope `Save/2`) | **Done, not executed** | deferred — needs file IO + `SaveService` |
 | Procedural art: 27 assets, materials, URP pipeline/volume | **Done, not executed** | `G1-assets` 8/8 static |
 | Scene composition (z1–z4), zone streaming, AI stalker | **Done, not executed** | static gates only |
-| uGUI settings view + installer | **Not started** | — |
-| Evidence / clue flow hookup | **Not started** | — |
+| uGUI settings view + installer | **Done, gated** | `G1-members` 1/1 (67 uGUI member links) |
+| Evidence / clue flow hookup | **Done, executed** | 8 `ClueFlowTests` pass headlessly |
 | NavMesh bake in scenes | **Not started** | — |
 
 ### Gate summary (current)
 
 ```
 GREEN  G1-architecture    7 pass / 0 fail
-GREEN  G1-static          6 pass / 0 fail
+GREEN  G1-static          7 pass / 0 fail
 GREEN  G1-symbols         3 pass / 0 fail / 1 warn
 GREEN  G1-assets          8 pass / 0 fail / 1 warn
 GREEN  G1-members         1 pass / 0 fail
-GREEN  G2-harness        35 pass / 0 fail / 15 deferred  (50 total)
+GREEN  G2-harness        43 pass / 0 fail / 15 deferred  (58 total)
 ```
 
-**G2 went 15 → 35 executing tests**, and every remaining deferral is the single `SaveTests`
-cluster that needs real file IO. Nothing is counted that was not run.
+**G2 went 35 → 43 executing tests** this session: the whole `ClueFlowTests` suite (8 tests) now runs
+against the real `ClueService`/`ProgressionState` sources. The remaining 15 deferrals are the
+`SaveTests` cluster (real file IO, `SaveService` envelope) and a handful of types outside the
+harness' curated surface. Nothing is counted that was not run.
 
 Two of those 35 did not just pass — they caught product bugs. `ApplyLanguageAlsoSwitchesTheLocaleService`
 exposed that `Apply()` silently discarded a view's direct write into `Staging` (the controller only
@@ -47,7 +49,7 @@ the product, not worked around in the translator.
 
 ---
 
-## 1b. Completion estimate: **71 / 100**
+## 1b. Completion estimate: **75 / 100**
 
 This is an effort-weighted estimate of the whole vertical slice, not a line count. The weighting is
 deliberate: the parts a player actually touches carry the most weight, and "written but never run
@@ -59,19 +61,20 @@ inside Unity" is scored as partial, not done.
 | 2 | Core services (settings, JSON, localisation, logging, events) | 11 | 92% | 10.1 | JSON-DOM subset; save envelopes outside gate |
 | 3 | Player movement kernel, gait, stamina, camera | 12 | 90% | 10.8 | 12 tests execute; no physics or collider play-test |
 | 4 | Save/load system, 4 slots, envelope `Save/2` | 8 | 75% | 6.0 | implemented; 15 tests need file IO, unrun |
-| 5 | UI: settings model + controller + uGUI view | 10 | 70% | 7.0 | logic fully tested; view + installer not built |
-| 6 | Interaction & evidence/clue flow | 8 | 55% | 4.4 | interactables exist; clue flow not hooked to narrative |
+| 5 | UI: settings model + controller + uGUI view | 10 | 85% | 8.5 | view and installer built and member-gated; not rendered in Unity |
+| 6 | Interaction & evidence/clue flow | 8 | 80% | 6.4 | 8 clue-flow tests execute against the real service; scene wiring unplayed |
 | 7 | World composition z1–z4, streaming, zones | 9 | 60% | 5.4 | authored in data; nothing rendered or walked |
 | 8 | AI stalker & tension director | 6 | 65% | 3.9 | tuning in code; NavMesh + play behaviour unverified |
 | 9 | Narrative, dialogue, 123-key × 3-language content | 6 | 85% | 5.1 | table authored and tested; scene hookup partial |
 | 10 | Procedural art, 27 assets, materials, shaders, URP config | 7 | 85% | 6.0 | generated + statically gated; never rendered |
-| 11 | Test suite and verification gates | 9 | 70% | 6.3 | 35/50 execute; 15 defer to Unity |
+| 11 | Test suite and verification gates | 9 | 78% | 7.0 | 43/58 execute; 15 defer to Unity or need file IO |
 | 12 | Unity runtime verification (play, bake, build) | 9 | 10% | 0.9 | **no Unity Editor available in this environment** |
-| | **Total** | **100** | | **71** | |
+| | **Total** | **100** | | **75** | |
 
-**In one line:** the code and content are roughly 85–90% written; what is missing is the last
-10–15% of writing plus essentially all of the *running it in Unity* — which is why the honest
-number is 71, not 90. Row 12 is the single biggest gap and cannot close without an editor.
+**In one line:** the code and content are roughly 88% written and 43 of the 58 executable tests
+actually run against the real sources; what is missing is essentially all of the *running it in
+Unity* — which is why the honest number is 75, not 90. Row 12 is the single biggest gap and cannot
+close without an editor.
 
 ---
 
@@ -83,12 +86,42 @@ number is 71, not 90. Row 12 is the single biggest gap and cannot close without 
 * Every C# file parses; preprocessor conditionals balance; no type is declared twice; no
   `UnityEngine` member outside a curated surface is used; no runtime assembly leaks `UnityEditor`.
 * Every `using` resolves; every project type used is reachable through an assembly reference.
-* 29 pure-logic tests execute against the real sources and pass.
+* 43 pure-logic tests execute against the real sources and pass.
 
 **Not proven — needs the Unity Editor:**
 * Actual C# compilation, rendering, physics, NavMesh, addressables, shader compilation,
   on-device performance.
-* Anything in the 21 deferred tests (see `Gates/report.md` for the per-test reasons).
+* Anything in the 15 deferred tests (see `Gates/report.md` for the per-test reasons).
+
+---
+
+## 3a. This session: the clue/evidence flow now executes
+
+`ClueFlowTests` (8 tests) went from "translates but every test skips" to 8/8 executing against the
+real `ClueService` and `ProgressionState`. Each fix is a genuine semantic gap in the harness, not a
+loosened test:
+
+1. **Receiver types decide the collection operation.** `HashSet<T>.Add(x)` is an insert with a
+   boolean result; `List<T>.Add(x)` is an append with none. The translator now records the declared
+   type of every field *and* local and emits `CS_hash_add(set, x)` only for set receivers.
+2. **Field initialisers run per instance.** `readonly HashSet<string> _flags = new HashSet<string>()`
+   became a Python class attribute, shared by every object of the type — so a `ProgressionState`
+   created in one test still held the clues discovered in the previous one. Collection initialisers
+   are now emitted into `__init__`.
+3. **Nested types are emitted and attached.** `GameLog.Channel.Player` is a static nested class;
+   the declaration walker skipped over nested bodies and the member walker turned `Channel` into a
+   property stub. Nested types are now translated and bound as `GameLog.Channel = Channel`.
+4. **`params string[]` becomes `*args`**, so `Clue("id", flag, "prereq")` packs a single-element
+   array instead of dropping the argument.
+5. **`out _` is a discard**, occupying a tuple slot without binding an undefined `_`.
+6. **Event fields are callable.** `Event?.Invoke(x)` translates to `(self.Event(x) if self.Event is
+   not None else None)`; the delegate object now supports `__call__` so that shape works.
+7. **A counter captured by a lambda advances.** `CS_post_local` writes through
+   `PyFrame_LocalsToFast`; on CPython 3.11 a plain `f_locals` write is a snapshot and the counter
+   stayed at zero, which made "raised exactly once" unreadable.
+
+The gate was proven live, not just green: duplicating the `ClueDiscovered?.Invoke` line in the
+product makes `DiscoveryIsAnnouncedExactlyOnce` fail as it should.
 
 ---
 
@@ -125,17 +158,16 @@ teaching the translator real C# semantics, not loosening the tests:
 
 ## 4. What is left
 
-**Harness (G2): 15 deferred, and they are one cluster.** All 15 are `SaveTests`: they need a real
+**Harness (G2): 15 deferred, and they are one cluster.** They are `SaveTests` and a few types
+outside the harness' curated surface: they need a real
 file system and `SaveService`'s full pipeline, which the headless harness deliberately does not
 model (`targets.json` → `knownLimits`). Every other test in the project now executes: settings,
 movement, localisation, JSON and radio. There is no remaining "translator gap" bucket.
 
 **Product (in priority order):**
-1. uGUI settings view + installer — the model and controller that back it already pass all 12 of
-   their tests, so this is view construction over a proven API.
-2. Evidence / clue flow hookup to the narrative state — the largest remaining logic gap (row 6).
-3. NavMesh bake in the four scenes — blocks any believable stalker test.
-4. Unity runtime verification, once an editor is available: compile, play, bake, build.
+1. NavMesh bake in the four scenes — blocks any believable stalker test.
+2. Unity runtime verification, once an editor is available: compile, play, bake, build.
+3. Phase 3 content (chapters 2–4) — **must not start** until Phase 1–2 gates are fully green.
 
 **Reports:** `CHHALAWA_PROGRESS.md` (this file) and `Gates/report.md` (per-test detail).
 
