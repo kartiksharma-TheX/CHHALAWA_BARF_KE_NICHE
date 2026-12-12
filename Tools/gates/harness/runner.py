@@ -461,8 +461,13 @@ def main() -> int:
         print("FAIL G2-harness: no test cases discovered under Assets/_Project/Tests")
         return 1
 
+    # Scan the whole test file, not only each test body: the types a suite needs are usually named in
+    # its helper signatures (`static ClueService Service(out ProgressionState progression)`), and a
+    # body-only scan silently omits the production file that declares them.
     test_sources = [case.body for case in cases]
-    production = _needed_sources(test_sources + [case.name for case in cases])
+    test_files = sorted({case.source_path for case in cases})
+    file_texts = [path.read_text(encoding="utf-8") for path in test_files]
+    production = _needed_sources(test_sources + [case.name for case in cases] + file_texts)
     extensions = collect_extensions(production)
     namespace = build_namespace(production, extensions)
 

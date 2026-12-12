@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T03:52:53Z",
+  "generatedAt": "2026-12-12T04:06:30Z",
   "overall": "GREEN",
   "gates": [
     {
@@ -137,23 +137,23 @@
       "exitCode": 0,
       "summary": {
         "status": "GREEN",
-        "pass": 35,
+        "pass": 43,
         "fail": 0,
         "warn": 0,
-        "skip": 23,
+        "skip": 15,
         "total": 58
       },
       "failedChecks": [],
       "warnings": [],
       "log": [
-        "SKIP ClueFlowTests.DiscoveringAClueRecordsItInProgression \u2014 harness limit: SyntaxError: invalid syntax (<tests:ClueFlowTests.cs>, line 46)",
-        "SKIP ClueFlowTests.DiscoveringTheSameClueTwiceIsANoOp \u2014 harness limit: SyntaxError: invalid syntax (<tests:ClueFlowTests.cs>, line 46)",
-        "SKIP ClueFlowTests.DiscoveringAClueSetsItsGrantedFlag \u2014 harness limit: SyntaxError: invalid syntax (<tests:ClueFlowTests.cs>, line 46)",
-        "SKIP ClueFlowTests.AClueWithAMissingPrerequisiteIsRefused \u2014 harness limit: SyntaxError: invalid syntax (<tests:ClueFlowTests.cs>, line 46)",
-        "SKIP ClueFlowTests.PrerequisiteOrderUnlocksTheChain \u2014 harness limit: SyntaxError: invalid syntax (<tests:ClueFlowTests.cs>, line 46)",
-        "SKIP ClueFlowTests.UnknownClueIdIsRefusedRatherThanInvented \u2014 harness limit: SyntaxError: invalid syntax (<tests:ClueFlowTests.cs>, line 46)",
-        "SKIP ClueFlowTests.DiscoveryIsAnnouncedExactlyOnce \u2014 harness limit: SyntaxError: invalid syntax (<tests:ClueFlowTests.cs>, line 46)",
-        "SKIP ClueFlowTests.CompletionTracksTheCatalogue \u2014 harness limit: SyntaxError: invalid syntax (<tests:ClueFlowTests.cs>, line 46)",
+        "PASS ClueFlowTests.DiscoveringAClueRecordsItInProgression",
+        "PASS ClueFlowTests.DiscoveringTheSameClueTwiceIsANoOp",
+        "PASS ClueFlowTests.DiscoveringAClueSetsItsGrantedFlag",
+        "PASS ClueFlowTests.AClueWithAMissingPrerequisiteIsRefused",
+        "PASS ClueFlowTests.PrerequisiteOrderUnlocksTheChain",
+        "PASS ClueFlowTests.UnknownClueIdIsRefusedRatherThanInvented",
+        "PASS ClueFlowTests.DiscoveryIsAnnouncedExactlyOnce",
+        "PASS ClueFlowTests.CompletionTracksTheCatalogue",
         "PASS MovementTests.ForwardInputAtRestYawMovesTowardPositiveZ",
         "PASS MovementTests.StrafingRightAtYawZeroMovesTowardPositiveX",
         "PASS MovementTests.DiagonalInputIsNormalisedSoSprintCannotBeFasterDiagonally",
@@ -169,13 +169,13 @@
         "PASS MovementTests.ReleasingInputDeceleratesToRest",
         "PASS MovementTests.GaitNoiseRadiusOrdersSprintLoudestAndProneQuietest",
         "SKIP SaveTests.ManualSlotsRoundTripExactPlayerState \u2014 unresolved symbol: name 'InMemorySaveBackend' is not defined",
-        "SKIP SaveTests.NarrativeFlagsAndCluesSurviveRoundTrip \u2014 unresolved symbol: name '_' is not defined",
+        "SKIP SaveTests.NarrativeFlagsAndCluesSurviveRoundTrip \u2014 unresolved symbol: name 'InMemorySaveBackend' is not defined",
         "SKIP SaveTests.AllFourSlotsAreWritableAndIndependent \u2014 outside harness scope: SaveService",
         "SKIP SaveTests.OutOfRangeSlotsAreRejectedWithoutWriting \u2014 outside harness scope: SaveOutcome, SaveService",
         "SKIP SaveTests.NullStateIsRefusedRatherThanWritten \u2014 outside harness scope: SaveOutcome",
         "SKIP SaveTests.AutoSaveUsesSlotZeroAndSaysSo \u2014 unresolved symbol: name 'InMemorySaveBackend' is not defined",
         "SKIP SaveTests.BukhariCheckpointStampsIdPositionAndZone \u2014 outside harness scope: SaveSlotKind",
-        "SKIP SaveTests.CheckpointRequiresAnId \u2014 unresolved symbol: name '_' is not defined",
+        "SKIP SaveTests.CheckpointRequiresAnId \u2014 unresolved symbol: name 'InMemorySaveBackend' is not defined",
         "SKIP SaveTests.LoadingAnEmptySlotReportsNotFound \u2014 outside harness scope: LoadOutcome",
         "SKIP SaveTests.CorruptPrimaryRecoversFromBackupAndQuarantinesTheBadFile \u2014 outside harness scope: LoadOutcome, SaveGameData, SaveOutcome, SaveService",
         "SKIP SaveTests.TrulyCorruptSlotReportsCorruptAndKeepsTheFile \u2014 outside harness scope: LoadOutcome",
@@ -204,7 +204,7 @@
         "PASS RadioAndSubtitleTests.MissingKeyFallsBackInsteadOfThrowing",
         "PASS RadioAndSubtitleTests.TableReportsItsEntryCount",
         "PASS RadioAndSubtitleTests.BrokenJsonFailsWithAnErrorMessageRatherThanThrowing",
-        "G2-harness: 35 passed, 0 failed, 0 errors, 23 deferred to Unity Test Runner (58 total)"
+        "G2-harness: 43 passed, 0 failed, 0 errors, 15 deferred to Unity Test Runner (58 total)"
       ]
     }
   ],

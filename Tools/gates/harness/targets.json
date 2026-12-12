@@ -34,7 +34,12 @@
     "JsonSerializer",
     "JsonParser",
     "JsonParseException",
-    "GameLog"
+    "GameLog",
+    "ClueService",
+    "ClueDefinition",
+    "ClueCategory",
+    "IProgressionState",
+    "ProgressionState"
   ],
   "knownLimits": [
     "No colliders, scenes, transforms or MonoBehaviour lifecycle: those tests are Unity Test Runner only.",

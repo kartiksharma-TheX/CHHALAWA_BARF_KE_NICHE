@@ -8,6 +8,7 @@ scenes, rendering or Input System are marked [UnityOnly] and are executed by Uni
 from __future__ import annotations
 
 import math
+import sys
 
 
 class Vector3:
@@ -610,6 +611,95 @@ def CS_throw(error):
     raise error
 
 
+class CS_event:
+    """A C# event: multicast += / -= with `?.Invoke()` collapsing to a no-op when empty."""
+
+    def __init__(self):
+        self._handlers = []
+
+    def add(self, handler):
+        if handler is not None:
+            self._handlers.append(handler)
+
+    def remove(self, handler):
+        for index in range(len(self._handlers) - 1, -1, -1):
+            if self._handlers[index] == handler:
+                del self._handlers[index]
+                return
+
+    def invoke(self, *args):
+        for handler in list(self._handlers):
+            handler(*args)
+
+    def __call__(self, *args):
+        # The translator renders `Event?.Invoke(x)` as `(self.Event(x) if self.Event is not None else None)`
+        # because it cannot know the field is an event; making the delegate itself callable keeps that
+        # shape working without a special case at every raise site.
+        self.invoke(*args)
+
+    def __bool__(self):
+        return bool(self._handlers)
+
+
+def CS_event_add(owner, name, handler):
+    """`owner.Event += handler`, creating the event on first subscription."""
+    event = getattr(owner, name, None)
+    if not isinstance(event, CS_event):
+        event = CS_event()
+        try:
+            setattr(owner, name, event)
+        except AttributeError:
+            return handler
+    event.add(handler)
+    return handler
+
+
+def CS_event_remove(owner, name, handler):
+    event = getattr(owner, name, None)
+    if isinstance(event, CS_event):
+        event.remove(handler)
+    return handler
+
+
+def CS_dict_add(mapping, key, value):
+    """`Dictionary.Add(key, value)` — insert, raising on a duplicate key like .NET does."""
+    if key in mapping:
+        raise ValueError(f"duplicate key {key!r}")
+    mapping[key] = value
+    return value
+
+
+def _locals_to_fast(frame) -> None:
+    """Writes a frame's f_locals snapshot back into its fast locals (CPython only)."""
+    try:
+        import ctypes
+        ctypes.pythonapi.PyFrame_LocalsToFast(ctypes.py_object(frame), ctypes.c_int(0))
+    except Exception:  # pragma: no cover - non-CPython interpreters keep the old behaviour
+        pass
+
+
+def CS_post_local(name, value, delta=1):
+    """`x++` / `x--` as an expression: advance frame-local `name`, report the pre-step value."""
+    try:
+        current = int(value)
+    except (TypeError, ValueError):
+        current = value
+    try:
+        frame = sys._getframe(1).f_back
+        while frame is not None:
+            if name in frame.f_locals:
+                frame.f_locals[name] = current + delta if isinstance(current, int) else value
+                # A write to `f_locals` is a snapshot on CPython 3.11 (and ignored on 3.12+); the
+                # closure slot only moves once it is written back, so the counter would otherwise
+                # stay at zero and every "raised once" assertion would read 0.
+                _locals_to_fast(frame)
+                break
+            frame = frame.f_back
+    except Exception:  # pragma: no cover - a read-only frame must not break a test
+        pass
+    return current
+
+
 RUNTIME = {
     "CS_throw": CS_throw,
     "CS_to_string": CS_to_string,
@@ -624,6 +714,11 @@ RUNTIME = {
     "CS_index_of": CS_index_of,
     "CS_post": CS_post,
     "CS_count": CS_count,
+    "CS_event": CS_event,
+    "CS_event_add": CS_event_add,
+    "CS_event_remove": CS_event_remove,
+    "CS_post_local": CS_post_local,
+    "CS_dict_add": CS_dict_add,
     "CS_compare_ordinal": CS_compare_ordinal,
     "CS_format": CS_format,
     "CS_field_info": CS_field_info,

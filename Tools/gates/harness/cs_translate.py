@@ -407,10 +407,75 @@ class Translator:
             # A nested type is translated inline; it must not leave *its* "in class body" state behind
             # for the parent type's remaining members.
             saved_class_body = getattr(self, "_in_class_body", False)
+            saved_parent = (getattr(self, "current_fields", None),
+                            getattr(self, "_class_name", None),
+                            getattr(self, "_class_props", None),
+                            getattr(self, "_static_fields", None))
             try:
                 self._translate_type(kind, name, namespace, body[open_idx + 1:close_idx], header)
             finally:
                 self._in_class_body = saved_class_body
+                # The nested type's members were registered into the *parent's* field/property maps
+                # (`Channel`'s consts became GameLog fields), so restoring all of them is part of
+                # leaving the nested scope — otherwise a later `GameLog.Channel.Player` resolves
+                # against a class attribute that was never emitted.
+                if saved_parent[0] is not None:
+                    self.current_fields = saved_parent[0]
+                if saved_parent[1] is not None:
+                    self._class_name = saved_parent[1]
+                if saved_parent[2] is not None:
+                    self._class_props = saved_parent[2]
+                if saved_parent[3] is not None:
+                    self._static_fields = saved_parent[3]
+            # Recurse into the body before moving past it: a nested type is declared *inside* this
+            # span, and jumping to `close_idx + 1` skipped it entirely (GameLog.Channel was never
+            # emitted, so every `GameLog.Channel.Player` call site raised AttributeError).
+            self._translate_nested(body, open_idx + 1, close_idx, namespace, name)
+            index = close_idx + 1
+
+    def _translate_nested(self, body: str, start: int, end: int, namespace: str,
+                          parent: str) -> None:
+        """Translates declarations nested inside a type body, innermost-last-safe."""
+        pattern = re.compile(r"\b(class|struct|interface|enum)\s+([A-Za-z_]\w*)")
+        index = start
+        while True:
+            match = pattern.search(body, index, end)
+            if not match:
+                return
+            kind, name = match.group(1), match.group(2)
+            open_idx = body.find("{", match.end())
+            if open_idx < 0 or open_idx >= end:
+                return
+            close_idx = find_matching(body, open_idx)
+            if close_idx < 0 or close_idx > end:
+                return
+            if kind == "enum":
+                self._translate_enum(name, namespace, body[open_idx + 1:close_idx])
+            else:
+                header = body[match.end():open_idx]
+                saved_class_body = getattr(self, "_in_class_body", False)
+                saved_parent = (getattr(self, "current_fields", None),
+                                getattr(self, "_class_name", None),
+                                getattr(self, "_class_props", None),
+                                getattr(self, "_static_fields", None))
+                # Capture the parent name *before* translating: `_translate_type` immediately
+                # rebinds `_class_name` to the nested type, so reading it afterwards gave `Channel`.
+                parent_name = parent
+                produced = len(self.out_lines)
+                try:
+                    self._translate_type(kind, name, namespace, body[open_idx + 1:close_idx], header)
+                finally:
+                    self._in_class_body = saved_class_body
+                    if saved_parent[0] is not None:
+                        self.current_fields = saved_parent[0]
+                    if saved_parent[1] is not None:
+                        self._class_name = saved_parent[1]
+                    if saved_parent[2] is not None:
+                        self._class_props = saved_parent[2]
+                    if saved_parent[3] is not None:
+                        self._static_fields = saved_parent[3]
+                if len(self.out_lines) > produced:
+                    self.out_lines.append(f"{parent_name}.{name} = {name}")
             index = close_idx + 1
 
     def _fix_using_static(self, text: str) -> str:
@@ -535,6 +600,7 @@ class Translator:
             lines.insert(1, f"    _CS_FIELDS = [{field_list}]")
         if self._pending_fields:
             lines[1:1] = self._pending_fields
+        lines = self._split_mutable_defaults(lines)
         if len(lines) == 1:
             lines.append("    pass")
 
@@ -682,6 +748,22 @@ class Translator:
 
     def _prescan_fields(self, chunks: list[str]) -> None:
         """Registers declared field names before any member is emitted (order-independent)."""
+        # The declared type is needed too: `_flags.Add(x)` on a `HashSet<string>` is a set insert,
+        # while `_orderedFlags.Add(x)` on a `List<string>` is an append. Without the type the
+        # translator cannot tell them apart and emits `.append` for both.
+        self._field_types = {}
+        for chunk in chunks:
+            text = " ".join(chunk.split())
+            # Only brace-less members are fields: a method body (`... { var ids = new HashSet(); }`)
+            # would otherwise register its *locals* as fields of the type, and `_field_types` is
+            # consulted for every receiver.
+            if "{" in text:
+                continue
+            match = re.match(
+                rf"^(?:(?:{'|'.join(self.MODIFIERS)})\s+)*([A-Za-z_][\w<>,\[\]\.\?]*)\s+"
+                r"([A-Za-z_]\w*)\s*(?:=|;|$)", text)
+            if match:
+                self._field_types[match.group(2)] = match.group(1)
         pattern = re.compile(
             rf"^(?:(?:{'|'.join(self.MODIFIERS)})\s+)*([A-Za-z_][\w<>,\[\]\.\?]*)\s+([A-Za-z_]\w*)\s*(?:=[^;]*)?;\s*$",
             re.DOTALL)
@@ -743,6 +825,13 @@ class Translator:
             accessors = text[open_brace + 1:-1]
             # A method also has `Type Name {`, but its body has statements, not `get`/`set`.
             if not re.search(r"\b(get|set)\b", accessors):
+                continue
+            # A nested *type* (`public static class Channel { const ... }`) has the same shape, and
+            # treating it as a property emitted `def Channel(self): return self._Channel` — which
+            # silently turned every `GameLog.Channel.Player` call site into an AttributeError.
+            # A nested type begins with its own modifiers (`public static class Channel`), so the
+            # keyword has to be searched for, not anchored at the start of the accessor text.
+            if re.search(r"\b(?:class|struct|interface|enum|record|delegate)\s+[A-Za-z_]\w*", accessors):
                 continue
             self._class_props[match.group(2)] = "set" in accessors
 
@@ -813,6 +902,48 @@ class Translator:
             chunks.append("".join(current))
         return chunks
 
+    MUTABLE_DEFAULT = re.compile(r"^(set\(\s*\)|\[\]|\{\}|CS_list\(.*\)|CS_dict\(.*\)|CS_array\(.*\))$")
+
+    def _split_mutable_defaults(self, lines: list[str]) -> list[str]:
+        """Moves collection field initialisers into `__init__`.
+
+        C# field initialisers run per instance; a Python class attribute is created once and shared.
+        `readonly HashSet<string> _flags = new HashSet<string>();` therefore made every instance of a
+        type share one set - a fresh ProgressionState in a second test already looked like it knew the
+        ledger, because the first test's discovery was still in the class attribute.
+        """
+        moves: list[str] = []
+        kept: list[str] = []
+        for line in lines:
+            match = re.match(r"^(\s{4})([A-Za-z_]\w*) = (.+)$", line)
+            if match and self.MUTABLE_DEFAULT.match(match.group(3).strip()):
+                moves.append(f"{match.group(1)}self.{match.group(2)} = {match.group(3).strip()}")
+                kept.append(f"{match.group(1)}{match.group(2)} = None")
+                continue
+            kept.append(line)
+        if not moves:
+            return lines
+        for index, line in enumerate(kept):
+            # `lines` holds one *block* per element, and a constructor is emitted as a single
+            # multi-line string - so the copies have to go inside that string, not after it.
+            if "def __init__(" not in line:
+                continue
+            head, sep, tail = line.partition("\n")
+            if not sep:
+                kept.insert(index + 1, "\n".join("    " + move for move in moves))
+                return kept
+            body = "\n".join("    " + move for move in moves)
+            kept[index] = head + "\n" + body + "\n" + tail
+            return kept
+        # No constructor: synthesise one so each instance gets its own collections.
+        insert_at = 1
+        while insert_at < len(kept) and kept[insert_at].startswith("    _CS_"):
+            insert_at += 1
+        # Inside the synthesised constructor the copies need one extra level of indentation.
+        body = ["    " + move for move in moves]
+        kept[insert_at:insert_at] = ["    def __init__(self):"] + body + [""]
+        return kept
+
     @staticmethod
     def _split_arrow_member(text: str):
         """`Type Name => expr;` -> (name, expr), where `Type` may itself contain `>>` or commas."""
@@ -842,7 +973,10 @@ class Translator:
         if not text or text == ";":
             return
         # Skip nested types and directives; they are handled by the parent walker.
-        if re.match(r"^(?:public|private|protected|internal|\s)*(?:class|struct|interface|enum|delegate)\b", text):
+        # The declaration may carry `static`, `sealed`, `abstract`, `partial`, `unsafe` before the
+        # keyword — `public static class Channel` was slipping past this guard and being emitted as
+        # a property stub (`_Channel = None` + `def Channel(self)`).
+        if re.search(r"\b(?:class|struct|interface|enum|record|delegate)\s+[A-Za-z_]\w*", text):
             return
 
         modifiers = ("public", "private", "protected", "internal", "static", "readonly", "const",
@@ -1140,6 +1274,9 @@ class Translator:
 
     def _default_for(self, type_name: str) -> str:
         base = type_name.rstrip("?").strip()
+        # `ClueDefinition[] clues = new ClueDefinition[0]` is a list field, not an instance.
+        if base.endswith("[]"):
+            return "[]"
         py = CS_PRIMITIVES.get(base)
         if py == "int":
             return "0"
@@ -1300,11 +1437,16 @@ class Translator:
         if not params.strip():
             return ""
         result = []
+        variadic: list[str] = []
         for raw in split_top_level(params, ","):
             part = raw.strip()
             if not part or part in ("params", "this", "ref", "out", "in"):
                 continue
+            is_variadic = re.match(r"^params\s+", part) is not None
             part = re.sub(r"\b(this|params|ref|out|in)\b\s*", "", part)
+            if is_variadic:
+                # `string[] requires` -> the *name* is the last token, not the type.
+                variadic.append(part.split()[-1] if part.split() else "object")
             tokens = part.split("=")
             left = tokens[0].strip()
             default = tokens[1].strip() if len(tokens) > 1 else None
@@ -1316,6 +1458,13 @@ class Translator:
             if default is not None:
                 py_default = "=" + self._expr(default)
             result.append((", " if result else "") + f"{pname}{py_default}")
+        # `params string[] requires` is an array at the call site: a C# caller may pass a bare
+        # `"clue.a", "clue.b"` list, so the Python signature needs `*`.
+        for index, item in enumerate(result):
+            if re.match(r"^([A-Za-z_]\w*)=None$", item.removeprefix(", ")):
+                name = item.removeprefix(", ").split("=")[0]
+                if any(name in part for part in variadic):
+                    result[index] = (", " if index else "") + f"*{name}"
         return "".join(result)
 
     # ── statements ────────────────────────────────────────────────────────────────────────
@@ -1695,6 +1844,12 @@ class Translator:
             for field in getattr(self, "_static_fields", ()):
                 raw = re.sub(rf"\b{own}\.{re.escape(field)}\b", f"{own}.{field}", raw)
 
+        # An event subscription is a statement, not an expression: `Changed += Handler`. Caught here,
+        # before the generic `+=` split below turns it into `x = x + handler`.
+        subscription = self._event_subscription(raw)
+        if subscription is not None:
+            return [pad + subscription]
+
         static_assign = re.match(r"^([A-Za-z_]\w*)\s*(\+|-|\*|/)?=\s*(?!=)(.+)$", raw)
         if (static_assign and getattr(self, "_in_static_body", False)
                 and static_assign.group(1) in getattr(self, "_static_fields", ())):
@@ -1780,10 +1935,37 @@ class Translator:
         (r"\bNumberStyles\.[A-Za-z_]+\b", "None"),
     ]
 
+    _EVENT_SUBSCRIBE = re.compile(r"^([A-Za-z_][\w\.]*)\s*\+=\s*(.+)$", re.DOTALL)
+    _EVENT_UNSUBSCRIBE = re.compile(r"^([A-Za-z_][\w\.]*)\s*-=\s*(.+)$", re.DOTALL)
+
+    def _event_subscription(self, expr: str) -> str | None:
+        """`x.Changed += handler` -> `CS_event_add(x, 'Changed', handler)`.
+
+        C# spells delegate subscription and numeric `+=` identically, so the target is resolved
+        before choosing: an event on a known object adds a handler, a counter adds a number.
+        """
+        for pattern, helper in ((self._EVENT_SUBSCRIBE, "CS_event_add"),
+                                (self._EVENT_UNSUBSCRIBE, "CS_event_remove")):
+            match = pattern.match(expr)
+            if not match:
+                continue
+            target, handler = match.group(1), match.group(2).strip()
+            owner, _, name = target.rpartition(".")
+            if not owner:
+                continue  # a bare local counter, not a member subscription
+            if name in self.current_fields or name in getattr(self, "_event_names", set()) \
+                    or handler.startswith(("_", "(", "delegate")) or "=>" in handler:
+                return f"{helper}({owner}, {name!r}, {self._expr(handler)})"
+        return None
+
     def _expr(self, expr: str) -> str:
         expr = expr.strip()
         if not expr:
             return "None"
+
+        subscription = self._event_subscription(expr)
+        if subscription is not None:
+            return subscription
 
         # `throw` is an expression in C# (guard clauses: `x ?? throw new ArgumentException(...)`).
         # Rewrite it before anything else so `??` is no longer followed by a ternary `?`.
@@ -1812,6 +1994,8 @@ class Translator:
         # `new bool[n]` is a fixed-size array: a list of defaults keeps indexing semantics.
         expr = re.sub(r"\bnew\s+(?:bool|int|long|float|double|string|char|byte)\s*\[([^\[\]]*)\]",
                       r"CS_array(\1)", expr)
+        # `new ClueDefinition[0]` — an array of a project type is still an array, not a subscript.
+        expr = re.sub(r"\bnew\s+([A-Za-z_][\w\.]*)\s*\[([^\[\]]*)\]", r"CS_array(\2)", expr)
         # `Enum.GetValues(typeof(T)).Length` is the count of enum members.
         expr = re.sub(r"\bEnum\.GetValues\(typeof\(([A-Za-z_]\w*)\)\)\.Length", r"len(\1.__members__) if hasattr(\1, '__members__') else 0", expr)
 
@@ -2029,8 +2213,13 @@ class Translator:
                       lambda m: f"CS_post(self, {m.group(1)[5:]!r})", expr)
         expr = re.sub(r"\b(self\.[A-Za-z_]\w*)\s*--(?![\w])",
                       lambda m: f"CS_post(self, {m.group(1)[5:]!r}, -1)", expr)
-        # A bare counter's postfix form is advanced by the owning statement; read the old value.
-        expr = re.sub(r"\b([A-Za-z_][\w\.\[\]]*)\s*(?:\+\+|--)(?![\w])", r"\1", expr)
+        # A bare `x++` reads the old value; the owning *statement* appends the increment. That breaks
+        # for a value with no statement behind it (a lambda body: `() => count++`), where the counter
+        # would silently never advance, so the increment moves into the expression via a helper.
+        expr = re.sub(r"\b(?!self\.)([A-Za-z_][\w\.\[\]]*)\s*\+\+(?![\w])",
+                      lambda m: f"CS_post_local({m.group(1)!r}, {m.group(1)})", expr)
+        expr = re.sub(r"\b(?!self\.)([A-Za-z_][\w\.\[\]]*)\s*--(?![\w])",
+                      lambda m: f"CS_post_local({m.group(1)!r}, {m.group(1)}, -1)", expr)
 
         # `string.Substring(a)` / `.Substring(a, len)` are Python slices.
         expr = re.sub(r"\b([A-Za-z_][\w\.]*)\.Substring\(([^(),]+),\s*([^(),]+)\)",
@@ -2073,6 +2262,8 @@ class Translator:
                       lambda m: (f"{m.group(1)}.append({m.group(2)})") if m.group(1).endswith("_pages")
                       else f"{m.group(1)}.append({m.group(2)})", expr)
         expr = re.sub(r"\b([A-Za-z_][\w\.]*)\.Contains\(([^()]*)\)", r"(\2 in \1)", expr)
+        # `Dictionary.ContainsKey` / `HashSet.Contains` are membership tests, which is `in` in Python.
+        expr = re.sub(r"\b([A-Za-z_][\w\.]*)\.ContainsKey\(([^()]*)\)", r"(\2 in \1)", expr)
         expr = self._rewrite_member_call(
             expr, "Contains", lambda receiver, args: f"({args} in {receiver})")
         expr = re.sub(r"\b([A-Za-z_][\w\.]*)\.Remove\(([^()]*)\)", r"CS_remove(\1, \2)", expr)
@@ -2118,7 +2309,9 @@ class Translator:
         lambdas, and a regex that stops at the first `)` mangles them.
         """
         out = expr
-        set_locals = {n for n, t in getattr(self, "_local_types", {}).items() if "HashSet" in t or "ISet" in t}
+        declared_types = dict(getattr(self, "_field_types", {}))
+        declared_types.update(getattr(self, "_local_types", {}))
+        set_locals = {n for n, t in declared_types.items() if "HashSet" in t or "ISet" in t}
         if set_locals:
             search_from = 0
             while True:
@@ -2128,7 +2321,15 @@ class Translator:
                 start = search_from + match.start()
                 open_paren = search_from + match.end() - 1
                 close_paren = find_matching(out, open_paren, "(", ")")
-                receiver = match.group(0)[:-len(".Add(")]
+                # The receiver is already field-qualified by this point (`self._flags`), and
+                # `CS_hash_add` is a function, not a method: the prefix has to go.
+                raw_receiver = match.group(0)[:-len(".Add(")]
+                # `CS_hash_add` is a function, not a method, so it takes the receiver as an argument.
+                # A *field* receiver is `self._flags`; a local one (`var ids = new HashSet<string>()`)
+                # stays bare - prefixing it with `self.` turned a local set into a missing attribute.
+                bare = raw_receiver.removeprefix("self.")
+                is_field = bare.split(".")[0] in getattr(self, "_field_types", {})
+                receiver = f"self.{bare}" if is_field else bare
                 replacement = f"CS_hash_add({receiver}, {out[open_paren + 1:close_paren]})"
                 out = out[:start] + replacement + out[close_paren + 1:]
                 search_from = start + len(replacement)
@@ -2143,11 +2344,20 @@ class Translator:
                 close_paren = find_matching(out, open_paren, "(", ")")
                 receiver = match.group(1)
                 arguments = out[open_paren + 1:close_paren]
-                replacement = f"{receiver}.{python_name}({arguments})"
+                # `Dictionary.Add(key, value)` is not `list.append`: it is an insert, and a
+                # two-argument `.append` is a plain AttributeError at run time.
+                if method == "Add" and len(split_top_level(arguments, ",")) == 2:
+                    key, value = split_top_level(arguments, ",")
+                    replacement = f"CS_dict_add({receiver}, {key.strip()}, {value.strip()})"
+                else:
+                    replacement = f"{receiver}.{python_name}({arguments})"
                 out = out[:start] + replacement + out[close_paren + 1:]
                 search_from = start + len(replacement)
 
         # `Foo(args).Count` — the receiver is a call, so the plain identifier rule misses it.
+        # A module-level helper is never reached through `self.`: the qualification pass that runs
+        # afterwards cannot know `CS_*` is a function, so strip the prefix here.
+        out = re.sub(r"\bself\.(CS_[a-z_]+\()", r"\1", out)
         out = re.sub(r"\b([A-Za-z_][\w\.]*\([^()]*\))\.Count\b(?!\s*\()", r"CS_count(\1)", out)
         # `.Count` / `.Length` are properties in C# and CS_count()/len() in Python.
         out = re.sub(r"\b([A-Za-z_][\w\.]*)\.(?:Count|Length)\b(?!\s*\()", r"CS_count(\1)", out)
@@ -2319,7 +2529,8 @@ class Translator:
         tuple element, so the call site becomes a walrus sequence: call once, bind `v`, yield the
         method's own return value as the expression's value.
         """
-        pattern = re.compile(r"\bout\s+(?:var|[A-Za-z_][\w<>\[\].]*)\s+([A-Za-z_]\w*)")
+        # The trailing `_` alone is C#'s discard keyword: `Service(out _)`.
+        pattern = re.compile(r"\bout\s+(?:var|[A-Za-z_][\w<>\[\].]*)\s+([A-Za-z_]\w*)|\bout\s+(_)(?![\w])")
         search_from = 0
         while True:
             match = pattern.search(expr, search_from)
@@ -2376,7 +2587,11 @@ class Translator:
             for part in split_top_level(arguments, ","):
                 out_in_part = pattern.search(part)
                 if out_in_part:
-                    bound.append(out_in_part.group(1))
+                    # `out _` is a discard: it still occupies a slot in the returned tuple, but it
+                    # must not be bound to `_`, which readers (and the undefined-name check) treat
+                    # as a real symbol.
+                    name = out_in_part.group(1) or out_in_part.group(2)
+                    bound.append(f"__discard_{len(out_names)}" if name == "_" else name)
                     continue
                 kept.append(part.strip())
             full = callee.group(1)
@@ -2785,12 +3000,26 @@ class Translator:
             expr = expr[:match.start()] + replacement + expr[i + 1:]
 
     def _string_interpolation(self, expr: str) -> str:
-        out = []
+        """Translates `$"..."` into a Python concatenation.
+
+        An f-string is the obvious target, but it cannot express a nested interpolation: a `$` string
+        inside a `{...}` hole needs its quotes escaped, and before Python 3.12 an f-string expression
+        part may not contain a backslash — so `$"{(c ? "" : $" -> {x}")}"` is unrepresentable. A
+        concatenation has no quoting rules of its own, so nesting works at any depth.
+        """
+        out: list[str] = []
         i = 0
         while i < len(expr):
-            if expr.startswith('$"', i):
-                i += 2
-                parts = []
+            if expr.startswith('$"', i) or expr.startswith('$@"', i):
+                i = expr.index('"', i) + 1
+                chunks: list[str] = []
+                literal: list[str] = []
+
+                def flush():
+                    if literal:
+                        chunks.append('"' + "".join(literal) + '"')
+                        literal.clear()
+
                 while i < len(expr) and expr[i] != '"':
                     if expr[i] == "{":
                         depth = 1
@@ -2801,18 +3030,24 @@ class Translator:
                             elif expr[j] == "}":
                                 depth -= 1
                             j += 1
-                        inner = expr[i + 1:j - 1]
-                        parts.append("{" + self._expr(inner) + "}")
+                        flush()
+                        chunks.append(f"CS_to_string({self._expr(expr[i + 1:j - 1])})")
                         i = j
                         continue
                     if expr[i] == "\\":
-                        parts.append(expr[i:i + 2])
+                        literal.append(expr[i:i + 2])
                         i += 2
                         continue
-                    parts.append(expr[i])
+                    literal.append(expr[i])
                     i += 1
+                flush()
                 i += 1
-                out.append("f\"" + "".join(parts).replace('"', '\\"') + "\"")
+                if not chunks:
+                    out.append('""')
+                elif len(chunks) == 1:
+                    out.append(chunks[0])
+                else:
+                    out.append("(" + " + ".join(chunks) + ")")
                 continue
             out.append(expr[i])
             i += 1
