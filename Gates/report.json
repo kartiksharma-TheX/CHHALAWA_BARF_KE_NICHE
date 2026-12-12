@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T04:06:49Z",
+  "generatedAt": "2026-12-12T04:30:11Z",
   "overall": "GREEN",
   "gates": [
     {
@@ -137,10 +137,10 @@
       "exitCode": 0,
       "summary": {
         "status": "GREEN",
-        "pass": 43,
+        "pass": 48,
         "fail": 0,
         "warn": 0,
-        "skip": 15,
+        "skip": 10,
         "total": 58
       },
       "failedChecks": [],
@@ -168,21 +168,21 @@
         "PASS MovementTests.ZeroDeltaTimeIsANoOp",
         "PASS MovementTests.ReleasingInputDeceleratesToRest",
         "PASS MovementTests.GaitNoiseRadiusOrdersSprintLoudestAndProneQuietest",
-        "SKIP SaveTests.ManualSlotsRoundTripExactPlayerState \u2014 unresolved symbol: name 'InMemorySaveBackend' is not defined",
-        "SKIP SaveTests.NarrativeFlagsAndCluesSurviveRoundTrip \u2014 unresolved symbol: name 'InMemorySaveBackend' is not defined",
-        "SKIP SaveTests.AllFourSlotsAreWritableAndIndependent \u2014 outside harness scope: SaveService",
-        "SKIP SaveTests.OutOfRangeSlotsAreRejectedWithoutWriting \u2014 outside harness scope: SaveOutcome, SaveService",
-        "SKIP SaveTests.NullStateIsRefusedRatherThanWritten \u2014 outside harness scope: SaveOutcome",
-        "SKIP SaveTests.AutoSaveUsesSlotZeroAndSaysSo \u2014 unresolved symbol: name 'InMemorySaveBackend' is not defined",
-        "SKIP SaveTests.BukhariCheckpointStampsIdPositionAndZone \u2014 outside harness scope: SaveSlotKind",
-        "SKIP SaveTests.CheckpointRequiresAnId \u2014 unresolved symbol: name 'InMemorySaveBackend' is not defined",
-        "SKIP SaveTests.LoadingAnEmptySlotReportsNotFound \u2014 outside harness scope: LoadOutcome",
-        "SKIP SaveTests.CorruptPrimaryRecoversFromBackupAndQuarantinesTheBadFile \u2014 outside harness scope: LoadOutcome, SaveGameData, SaveOutcome, SaveService",
-        "SKIP SaveTests.TrulyCorruptSlotReportsCorruptAndKeepsTheFile \u2014 outside harness scope: LoadOutcome",
-        "SKIP SaveTests.SaveFromANewerBuildIsRejectedRatherThanMisread \u2014 outside harness scope: LoadOutcome",
-        "SKIP SaveTests.FailNextWriteSurfacesAsAnErrorInsteadOfThrowing \u2014 outside harness scope: SaveOutcome",
-        "SKIP SaveTests.SaveFileNameForSlotIsStable \u2014 outside harness scope: SaveService",
-        "SKIP SaveTests.SavingStampsVersionBuildAndReason \u2014 outside harness scope: SaveGameData",
+        "SKIP SaveTests.ManualSlotsRoundTripExactPlayerState \u2014 signature mismatch: can only concatenate str (not \"AttributeError\") to str",
+        "SKIP SaveTests.NarrativeFlagsAndCluesSurviveRoundTrip \u2014 signature mismatch: can only concatenate str (not \"AttributeError\") to str",
+        "SKIP SaveTests.AllFourSlotsAreWritableAndIndependent \u2014 signature mismatch: can only concatenate str (not \"AttributeError\") to str",
+        "PASS SaveTests.OutOfRangeSlotsAreRejectedWithoutWriting",
+        "PASS SaveTests.NullStateIsRefusedRatherThanWritten",
+        "SKIP SaveTests.AutoSaveUsesSlotZeroAndSaysSo \u2014 signature mismatch: can only concatenate str (not \"AttributeError\") to str",
+        "SKIP SaveTests.BukhariCheckpointStampsIdPositionAndZone \u2014 signature mismatch: can only concatenate str (not \"AttributeError\") to str",
+        "PASS SaveTests.CheckpointRequiresAnId",
+        "PASS SaveTests.LoadingAnEmptySlotReportsNotFound",
+        "SKIP SaveTests.CorruptPrimaryRecoversFromBackupAndQuarantinesTheBadFile \u2014 signature mismatch: can only concatenate str (not \"AttributeError\") to str",
+        "SKIP SaveTests.TrulyCorruptSlotReportsCorruptAndKeepsTheFile \u2014 unresolved symbol: name 'StringComparison' is not defined",
+        "SKIP SaveTests.SaveFromANewerBuildIsRejectedRatherThanMisread \u2014 signature mismatch: can only concatenate str (not \"AttributeError\") to str",
+        "SKIP SaveTests.FailNextWriteSurfacesAsAnErrorInsteadOfThrowing \u2014 signature mismatch: can only concatenate str (not \"AttributeError\") to str",
+        "PASS SaveTests.SaveFileNameForSlotIsStable",
+        "SKIP SaveTests.SavingStampsVersionBuildAndReason \u2014 signature mismatch: can only concatenate str (not \"AttributeError\") to str",
         "PASS SettingsMenuTests.EveryPageHasRowsAndEveryRowBelongsToAPage",
         "PASS SettingsMenuTests.EveryRowRoundTripsThroughThePersistedSchema",
         "PASS SettingsMenuTests.RowValuesAreClampedToTheirDeclaredRange",
@@ -204,7 +204,7 @@
         "PASS RadioAndSubtitleTests.MissingKeyFallsBackInsteadOfThrowing",
         "PASS RadioAndSubtitleTests.TableReportsItsEntryCount",
         "PASS RadioAndSubtitleTests.BrokenJsonFailsWithAnErrorMessageRatherThanThrowing",
-        "G2-harness: 43 passed, 0 failed, 0 errors, 15 deferred to Unity Test Runner (58 total)"
+        "G2-harness: 48 passed, 0 failed, 0 errors, 10 deferred to Unity Test Runner (58 total)"
       ]
     }
   ],

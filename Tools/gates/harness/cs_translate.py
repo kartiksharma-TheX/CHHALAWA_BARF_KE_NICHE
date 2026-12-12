@@ -362,6 +362,19 @@ class Translator:
         text = mask_char_literals(text)
         text = strip_comments(strip_preprocessor(text))
         text = strip_attributes(text)
+        # `static void Publish<T>(T e) where T : IGameEvent { ... }` — a generic constraint sits between
+        # the signature and the body, so neither the method matcher nor the body scanner recognised it.
+        # The constraint has no meaning for the translation: every type is duck-typed.
+        # The constraint list is a short, brace-free run before the body: bounding the character class
+        # (no `(` or `{`) keeps the substitution from swallowing the method body that follows.
+        text = re.sub(r"\bwhere\s+[A-Za-z_]\w*\s*:\s*[A-Za-z_<>,\[\]\.\? ]+?(?=\s*\{|\s*;|\s*=>)",
+                      "", text)
+        # A declaration starts a line (indented) and is not inside a body: anchoring on that keeps the
+        # rewrite away from `a < b` comparisons, which the same shape would otherwise hit.
+        text = re.sub(r"(?m)^([ \t]*)(?:(?:public|private|protected|internal|static|readonly|"
+                      r"virtual|override|sealed|abstract|async|partial|unsafe|new)\s+)+"
+                      r"([\w<>\[\]\.\?]+)\s+([A-Za-z_]\w*)\s*<[A-Za-z_][\w, ]*>\s*(?=\()",
+                      r"\1\2 \3", text)
         text = self._fix_using_static(text)
 
         # Drop using/namespace directives, keep the bodies.
@@ -764,6 +777,13 @@ class Translator:
                 r"([A-Za-z_]\w*)\s*(?:=|;|$)", text)
             if match:
                 self._field_types[match.group(2)] = match.group(1)
+            else:
+                # `const ulong offset = ...;` — a local constant. Without it the declaration falls
+                # through to the statement layer, which emits bare C# (`const ulong offset = 1`).
+                local = re.match(rf"^(?:{'|'.join(self.MODIFIERS)})\s+([A-Za-z_][\w<>,\[\]\.\?]*)\s+"
+                                 r"([A-Za-z_]\w*)\s*(?:=|;|$)", text)
+                if local:
+                    self._field_types[local.group(2)] = local.group(1)
         pattern = re.compile(
             rf"^(?:(?:{'|'.join(self.MODIFIERS)})\s+)*([A-Za-z_][\w<>,\[\]\.\?]*)\s+([A-Za-z_]\w*)\s*(?:=[^;]*)?;\s*$",
             re.DOTALL)
@@ -1087,7 +1107,10 @@ class Translator:
             return
 
         # Constructor: name == type name, no return type.
-        ctor_match = re.match(rf"^(?:(?:{'|'.join(modifiers)})\s+)*{re.escape(type_name)}\s*\(([^)]*)\)\s*\{{", text)
+        # An expression-bodied constructor (`public Foo(bool x) => P = x;`) has `=>` where the brace
+        # is; with only the brace form handled, the member fell through to the property branch and the
+        # emitted `def isPaused)(self):` broke the whole module.
+        ctor_match = re.match(rf"^(?:(?:{'|'.join(modifiers)})\s+)*{re.escape(type_name)}\s*\(([^)]*)\)\s*(?:\{{|=>)", text)
         if ctor_match:
             body_text = text[ctor_match.end() - 1:]
             inner = self._brace_body(body_text)
@@ -1796,10 +1819,41 @@ class Translator:
             close = find_matching(text, pos)
             return text[pos + 1:close], close + 1
         # single statement body
-        end = text.find(";", pos)
+        # A braceless body ends at the first `;` *outside* a string: the message
+        # `"bytes; expected < 512 KB."` contains one, and a naive find() truncated the statement in
+        # the middle of the literal.
+        end = self._statement_end(text, pos)
         if end < 0:
             raise TranslateError("body without terminator")
         return text[pos:end], end + 1
+
+    @staticmethod
+    def _statement_end(text: str, pos: int) -> int:
+        """Index of the `;` that ends the statement at `pos`, ignoring strings and nesting."""
+        depth = 0
+        in_str = False
+        i = pos
+        while i < len(text):
+            ch = text[i]
+            if in_str:
+                if ch == "\\":
+                    i += 2
+                    continue
+                if ch == '"':
+                    in_str = False
+            elif ch == "'" and _is_char_literal_start(text, i):
+                i += 4 if i + 1 < len(text) and text[i + 1] == "\\" else 3
+                continue
+            elif ch == '"':
+                in_str = True
+            elif ch in "({[":
+                depth += 1
+            elif ch in ")}]":
+                depth -= 1
+            elif ch == ";" and depth == 0:
+                return i
+            i += 1
+        return -1
 
     def _simple_statement(self, raw: str, indent: int) -> list[str]:
         pad = " " * indent
@@ -1891,6 +1945,8 @@ class Translator:
             pass
 
         # local declaration with assignment
+        # `const ulong offset = ...` / `readonly int x = ...`: modifiers are not part of the type.
+        raw = re.sub(r"^(?:const|readonly|static)\s+", "", raw).strip()
         declared = re.match(
             r"(?:var|int|long|float|double|bool|string|char|byte|short|uint|ulong|[A-Z][\w<>,\[\]\.\?]*)\s+"
             r"([A-Za-z_]\w*)\s*(=\s*(.+))?$", raw, re.DOTALL)
@@ -2083,12 +2139,34 @@ class Translator:
         expr = re.sub(r"\((?:float|double|int|long|bool|char|byte|short|uint|ulong|decimal|string|object)\)\s*", "", expr)
         # Only a *prefix* position is a cast: `(Foo)x`, never `obj.Method(Language)` — the call
         # argument list there is a `(...)` that happens to look like a type name.
+        # A delegate cast around a non-identifier: `((Action<T>)list[i]).Invoke(x)` -> `list[i].Invoke(x)`.
+        # The generic form needs its own pass because the type contains a `<>` and is parenthesised.
+        # A delegate cast around a member access: `((Action<T>)list[i]).Invoke(g)` ->
+        # `list[i].Invoke(g)`. Both parentheses belong to the cast, so both go; the old
+        # form kept the inner `(` and left the statement unbalanced.
+        expr = re.sub(r"\(\(\s*[A-Z][\w.]*\s*<[^<>()]*>\s*\)\s*([A-Za-z_][\w.\[\]]*)\s*\)",
+                      r"\1", expr)
         expr = re.sub(r"(?<![\w.)\]])\(([A-Z][\w.]*)\)\s*(?=[A-Za-z_(\"'])", "", expr)
+
+        # A bare generic type parameter (`T.Name`) has no runtime type in Python; the harness model
+        # only uses it for a log message, so keep the type name as a string.
+        expr = re.sub(r"(?<![\w.])T\.(Name|FullName)\b", r"CS_type_name_of(gameEvent)", expr)
 
         # enum-ish `Type.Member` where Type is a CS enum wrapper
         expr = self._enum_member(expr)
 
         # arithmetic on Vector3 handled by operator overloading in Python.
+        # C# pattern match with a binding: `value is UnityEngine.Object unityObject`.
+        # The variable is bound for the rest of the expression, so it becomes an isinstance test plus
+        # a walrus; a plain `is null`/`is not null` is handled further down and must not match here.
+        # The binding name must be a real identifier: `gait is Gait.Crouch or gait is Gait.Prone` has
+        # `or` in that position, and keywords are never declared variables.
+        expr = re.sub(
+            r"\b([A-Za-z_][\w\.\[\]]*)\s+is\s+(?!null\b|not\b)([A-Z][\w\.]*)\s+"
+            r"(?!(?:and|or|is|in|not|if|else|return|new|as)\b)([a-z_]\w*)\b",
+            lambda m: f"(isinstance({m.group(1)}, {m.group(2)}) and (({m.group(3)} := {m.group(1)}) is not None))",
+            expr)
+
         # `x is A or B` and `x is A` for enum members.
         expr = re.sub(r"(\b[A-Za-z_][\w\.]*)\s+is\s+(?!not\b)([\w\.]+(?:\s+or\s+[\w\.]+)+)",
                       lambda m: f"{m.group(1)} in ({', '.join(p.strip() for p in m.group(2).split(' or '))})",
@@ -2158,7 +2236,16 @@ class Translator:
         expr = self._ternary(expr)
         expr = expr.replace("&&", " and ").replace("||", " or ")
 
-        # numeric suffixes: 1f, 1.5f, 2d, 3m
+        # numeric suffixes: 1f, 1.5f, 2d, 3m, and the integer ones 10L, 3600UL, 5u, 3ul.
+        # A long literal is checked before the float one: `14695981039346656037UL` (the FNV offset
+        # basis in the save-file hash) kept its `UL` and became an invalid decimal literal.
+        # The lookbehind must be a *digit boundary*, not `(?<=\d)`: a bare `[uU]` rule applied after
+        # a digit inside a string is still inside that string, and it ate the `u` from words like
+        # "blue" in the subtitle tables. Hex is matched first, as one unit.
+        # `\b` will not do for the decimal form: `_` is a word character in Python, so the boundary
+        # between `1_000_000_000_000` and its `L` suffix is not a boundary at all.
+        expr = re.sub(r"\b(0[xX][0-9a-fA-F]+)(?:[uU][lL]?|[lL][uU]?)\b", r"\1", expr)
+        expr = re.sub(r"(\d[\d_]*(?:\.\d+)?)(?:[uU][lL]|[lL][uU]|[uU]|[lL])(?![\w.])", r"\1", expr)
         expr = re.sub(r"(\d(?:\.\d+)?)[fFdDmM]\b", r"\1", expr)
 
         if getattr(self, "_in_static_body", False) and getattr(self, "_class_name", None):
@@ -3054,7 +3141,11 @@ class Translator:
         return "".join(out)
 
     def _generics(self, expr: str) -> str:
-        expr = re.sub(r"\bDictionary\s*<[^<>]*>", "dict", expr)
+        # A fully-qualified name (`new System.Collections.Generic.Dictionary<K,V>`) must lose its
+        # namespace too, or the emitted Python names a type that does not exist.
+        expr = re.sub(r"\b(?:System\.Collections\.Generic\.)?Dictionary\s*<[^<>]*>", "dict", expr)
+        expr = re.sub(r"\b(?:System\.Collections\.Generic\.)?(?:List|IList)\s*<[^<>]*>", "list", expr)
+        expr = re.sub(r"\b(?:System\.Collections\.Generic\.)?(?:HashSet|ISet)\s*<[^<>]*>", "set", expr)
         expr = re.sub(r"\bIReadOnly(?:List|Collection|Dictionary)\s*<[^<>]*>", "list", expr)
         expr = re.sub(r"\b(?:List|HashSet|Queue|Stack)\s*<[^<>]*>", "list", expr)
         # `KeyValuePair<K, V>` is a two-field record: a NamedTuple keeps `.Key` / `.Value`.

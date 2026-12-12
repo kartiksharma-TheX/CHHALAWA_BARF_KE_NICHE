@@ -397,6 +397,46 @@ def CS_new_object(cls, *args, **kwargs):
 
 
 
+def CS_type_name_of(value):
+    """`typeof(T).Name` / C# `T.Name`: the runtime type of the value, as .NET would report it."""
+    return type(value).__name__
+
+
+class CS_string_comparer:
+    """`StringComparer.Ordinal` / `.OrdinalIgnoreCase`.
+
+    Python's own string ordering is already ordinal, so the plain comparer is a marker object; the
+    culture-sensitive variants are modelled so a sort produces the same order as .NET would.
+    """
+
+    def __init__(self, ignore_case=False):
+        self.ignore_case = ignore_case
+
+    def _key(self, value):
+        text = "" if value is None else str(value)
+        return text.lower() if self.ignore_case else text
+
+    def Compare(self, left, right):
+        a, b = self._key(left), self._key(right)
+        return (a > b) - (a < b)
+
+    def __call__(self, value):
+        # `new Dictionary<K,V>(StringComparer.Ordinal)` and `new HashSet<string>(comparer)` receive the
+        # comparer as a constructor argument; a plain Python dict/set takes no such argument, so the
+        # comparer has to behave like the iterable those constructors accept.
+        return value() if callable(value) else value
+
+    def __iter__(self):
+        return iter(())
+
+
+class CS_string_comparer_static:
+    Ordinal = CS_string_comparer(False)
+    OrdinalIgnoreCase = CS_string_comparer(True)
+    CurrentCulture = CS_string_comparer(False)
+    InvariantCulture = CS_string_comparer(False)
+
+
 class CS_string_builder:
     """`StringBuilder`: an appendable buffer; `ToString()` (translated as `str(...)`) yields the text."""
 
@@ -711,6 +751,8 @@ RUNTIME = {
     "CS_DOUBLE_EPSILON": CS_DOUBLE_EPSILON,
     "CS_pair": CS_pair,
     "StringBuilder": CS_string_builder,
+    "StringComparer": CS_string_comparer_static,
+    "CS_type_name_of": CS_type_name_of,
     "CS_index_of": CS_index_of,
     "CS_post": CS_post,
     "CS_count": CS_count,
