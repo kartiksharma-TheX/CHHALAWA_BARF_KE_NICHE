@@ -367,14 +367,19 @@ class Translator:
         # The constraint has no meaning for the translation: every type is duck-typed.
         # The constraint list is a short, brace-free run before the body: bounding the character class
         # (no `(` or `{`) keeps the substitution from swallowing the method body that follows.
-        text = re.sub(r"\bwhere\s+[A-Za-z_]\w*\s*:\s*[A-Za-z_<>,\[\]\.\? ]+?(?=\s*\{|\s*;|\s*=>)",
+        # The lookahead must include `(`: `Publish<T>(T e) where T : IGameEvent { }` has the constraint
+        # *after* the parameter list, and without it the strip silently did nothing.
+        text = re.sub(r"\bwhere\s+[A-Za-z_]\w*\s*:\s*[A-Za-z_<>,\[\]\.\? ]+?(?=\s*\{|\s*;|\s*=>|\(\s*\))",
                       "", text)
         # A declaration starts a line (indented) and is not inside a body: anchoring on that keeps the
         # rewrite away from `a < b` comparisons, which the same shape would otherwise hit.
-        text = re.sub(r"(?m)^([ \t]*)(?:(?:public|private|protected|internal|static|readonly|"
+        # Only the `<...>` after the name goes: the modifiers and the return type must survive, because
+        # `is_static` is read from them (`public static void Publish<T>` losing `public static` made the
+        # method an instance one, and `EventBus.Publish(x)` an AttributeError).
+        text = re.sub(r"(?m)^([ \t]*(?:(?:public|private|protected|internal|static|readonly|"
                       r"virtual|override|sealed|abstract|async|partial|unsafe|new)\s+)+"
-                      r"([\w<>\[\]\.\?]+)\s+([A-Za-z_]\w*)\s*<[A-Za-z_][\w, ]*>\s*(?=\()",
-                      r"\1\2 \3", text)
+                      r"[\w<>\[\]\.\?]+\s+[A-Za-z_]\w*)\s*<[A-Za-z_][\w, ]*?>?\s*>\s*(?=\()",
+                      r"\1", text)
         text = self._fix_using_static(text)
 
         # Drop using/namespace directives, keep the bodies.
@@ -580,8 +585,13 @@ class Translator:
                               for m in re.finditer(r"\b([A-Za-z_]\w*)\s*\([^;{}]*\)\s*(?:\{|=>)", body)}
         # `static void MovePage(int d)` -> MovePage; the capture must be the *name*, after the return type.
         # `static void MovePage(int d)` -> MovePage; the capture must be the *name*, after the return type.
+        # The name may be generic (`static void Publish<T>(T e)`): without the optional `<...>` the
+        # match stops at `Publish`, the method is not recorded as static, and the emitted Python takes
+        # `self` — so a call through the type (`EventBus.Publish(x)`) raises AttributeError instead of
+        # dispatching. Allow the parameter list.
         self._static_method_names = {m.group(2) for m in re.finditer(
-            rf"\bstatic\s+(?:readonly\s+)?([A-Za-z_][\w<>,\[\]\.\?]*)\s+([A-Za-z_]\w*)\s*\(", body)}
+            rf"\bstatic\s+(?:readonly\s+)?([A-Za-z_][\w<>,\[\]\.\?]*)\s+([A-Za-z_]\w*)\s*(?:<[^<>]*>)?\s*\(",
+            body)}
         self._instance_method_names = {m.group(2)
                                        for m in re.finditer(
                                            rf"(?:(?:public|private|protected|internal|static|virtual|override|"
@@ -590,6 +600,22 @@ class Translator:
                                        if not re.search(
                                            rf"\bstatic\b[^;{{}}]*\b{re.escape(m.group(2))}\s*\(", body)}
         self._static_fields = self._scan_static_fields(body)
+        self._indexer_types = {}
+        # Collect only type-scope const fields. Local const declarations live inside a method chunk
+        # and must not be emitted/qualified as class members.
+        self._constants = set()
+        self._constant_types = {}
+        for candidate in chunks:
+            declaration = " ".join(candidate.split())
+            const_field = re.match(
+                rf"^(?:(?:{'|'.join(self.MODIFIERS)})\s+)*const\s+([A-Za-z_][\w<>,\[\]\.\?]*)\s+"
+                r"([A-Za-z_]\w*)\s*=.*;\s*$", declaration)
+            if const_field:
+                const_type, const_name = const_field.group(1), const_field.group(2)
+                self._constants.add(const_name)
+                self._constant_types[const_name] = const_type
+                self.current_fields.discard(const_name)
+                self._static_fields.add(const_name)
         self._in_static_body = False
         chunks = self._prepare_overloads(chunks, name, lines)
 
@@ -601,6 +627,17 @@ class Translator:
                 self._emit_member(chunk, name, info, lines)
             except TranslateError as error:
                 self.unsupported.append(f"{name}: {error}")
+
+
+        if self._indexer_types:
+            lines.append("    def __getitem__(self, key):")
+            if "int" in self._indexer_types and "string" in self._indexer_types:
+                lines.append(f"        if isinstance(key, int): return self.{self._indexer_types['int']}(key)")
+                lines.append(f"        return self.{self._indexer_types['string']}(key)")
+            elif "int" in self._indexer_types:
+                lines.append(f"        return self.{self._indexer_types['int']}(key)")
+            else:
+                lines.append(f"        return self.{next(iter(self._indexer_types.values()))}(key)")
 
         ctor_fields = re.findall(r"this\.([A-Za-z_]\w*)\s*=", body)
         for field_name in ctor_fields:
@@ -671,7 +708,33 @@ class Translator:
         from any static body, exactly as the compiler allows).
         """
         names: set[str] = set()
+        # Only declarations at the direct type-body depth count. The same words occur in method
+        # bodies (`const ulong offset = ...`); misclassifying those locals as fields rewrites them to
+        # `SaveEnvelope.offset` and makes checksum execution fail at runtime.
+        depths = [0] * (len(body) + 1)
+        depth = 0
+        quote = None
+        escaped = False
+        for index, char in enumerate(body):
+            depths[index] = depth
+            if quote:
+                if escaped:
+                    escaped = False
+                elif char == "\\":
+                    escaped = True
+                elif char == quote:
+                    quote = None
+                continue
+            if char in ('"', "'"):
+                quote = char
+            elif char == "{":
+                depth += 1
+            elif char == "}":
+                depth = max(0, depth - 1)
+        depths[len(body)] = depth
         for match in re.finditer(r"\b(?:static|const)\s+(?:readonly\s+)?", body):
+            if depths[match.start()] != 0:
+                continue
             cursor = match.end()
             depth = 0
             # Skip the declared type: identifiers, dots and a balanced `<...>` argument list.
@@ -922,7 +985,7 @@ class Translator:
             chunks.append("".join(current))
         return chunks
 
-    MUTABLE_DEFAULT = re.compile(r"^(set\(\s*\)|\[\]|\{\}|CS_list\(.*\)|CS_dict\(.*\)|CS_array\(.*\))$")
+    MUTABLE_DEFAULT = re.compile(r"^(set\(\s*\)|dict\(.*\)|\[\]|\{\}|CS_list\(.*\)|CS_dict\(.*\)|CS_array\(.*\))$")
 
     def _split_mutable_defaults(self, lines: list[str]) -> list[str]:
         """Moves collection field initialisers into `__init__`.
@@ -934,8 +997,15 @@ class Translator:
         """
         moves: list[str] = []
         kept: list[str] = []
+        static_names = getattr(self, "_static_fields", set()) or set()
         for line in lines:
             match = re.match(r"^(\s{4})([A-Za-z_]\w*) = (.+)$", line)
+            # A `static readonly Dictionary<...> s_handlers = new ...` belongs to the *type*, not to each
+            # instance: moving it into `__init__` left the class attribute `None`, so every static call
+            # hit `'NoneType' object has no attribute 'get'`.
+            if match and match.group(2) in static_names:
+                kept.append(line)
+                continue
             if match and self.MUTABLE_DEFAULT.match(match.group(3).strip()):
                 moves.append(f"{match.group(1)}self.{match.group(2)} = {match.group(3).strip()}")
                 kept.append(f"{match.group(1)}{match.group(2)} = None")
@@ -1052,6 +1122,15 @@ class Translator:
             # assignment to `value` is the local, and `Id = id;` in a constructor is the parameter.
             self._shadowed_props = self._shadow_names(params)
             self._current_params = self._shadow_names(params) | self._param_names(params)
+            # `typeof(T)` inside a generic helper is the runtime type of the first argument; the
+            # expression layer needs to know which name that is.
+            first_params = [piece.strip() for piece in split_top_level(params, ",") if piece.strip()]
+            self._current_first_param = None
+            for piece in first_params:
+                bits = piece.split()
+                if len(bits) >= 2:
+                    self._current_first_param = bits[-1].replace("@", "")
+                    break
             if method_name == type_name:
                 inner_ctor = self._brace_body(text[method_match.end() - 1:]) if opener == "{" else None
 
@@ -1158,7 +1237,11 @@ class Translator:
             # `this[string key] => TryGet(key, out var value) ? value : Null()` — `value` here is the
             # out-parameter, so the setter's conventional name must not be treated as in scope.
             accessor_names = set()
-            inner_name = "__getitem__"
+            index_type_match = re.match(r"\s*([A-Za-z_]\w*)\s+", params)
+            index_type = index_type_match.group(1) if index_type_match else "object"
+            index_key = "int" if index_type in ("int", "long", "short", "byte") else "string" if index_type == "string" else index_type
+            inner_name = f"__getitem_{index_key}"
+            self._indexer_types[index_key] = inner_name
             lines.append(f"    def {inner_name}(self, {self._sig('', params)}):")
             if arrow_expr is not None:
                 saved = getattr(self, "_in_class_body", False)
@@ -1245,7 +1328,22 @@ class Translator:
             type_hint, field_name, initialiser = field_match.group(1), field_match.group(2), field_match.group(3)
             if type_hint in ("return", "new"):
                 return
-            value = self._expr(initialiser) if initialiser else self._default_for(type_hint)
+            # A field initialiser runs in *class* scope, where a sibling field is reachable by its bare
+            # name but `self` does not exist yet. Translating it in body scope qualified the reference
+            # (`version = CurrentVersion` -> `self.version = self.CurrentVersion`) and the class body
+            # then raised NameError on its own constant.
+            saved_class_body = getattr(self, "_in_class_body", False)
+            self._in_class_body = True
+            try:
+                if initialiser and initialiser.strip() in getattr(self, "_constants", ()):
+                    # `public int version = CurrentVersion;` is a class-scope read of a constant; done
+                    # through the body path it became `self.version = self.CurrentVersion` (a NameError
+                    # at class-execution time) because instance methods qualify the constant.
+                    value = initialiser.strip()
+                else:
+                    value = self._expr(initialiser) if initialiser else self._default_for(type_hint)
+            finally:
+                self._in_class_body = saved_class_body
             # A field initialiser may call a static method of its own type (`s_enabled =
             # CreateDefaults()`, or the qualified `GameLog.CreateDefaults()`), which does not exist yet
             # while the class body is still executing. Defer those until after the class statement.
@@ -1904,7 +2002,7 @@ class Translator:
         if subscription is not None:
             return [pad + subscription]
 
-        static_assign = re.match(r"^([A-Za-z_]\w*)\s*(\+|-|\*|/)?=\s*(?!=)(.+)$", raw)
+        static_assign = re.match(r"^([A-Za-z_]\w*)\s*(\+|-|\*|/|\^|&|\|)?=\s*(?!=)(.+)$", raw)
         if (static_assign and getattr(self, "_in_static_body", False)
                 and static_assign.group(1) in getattr(self, "_static_fields", ())):
             own = self._class_name
@@ -1913,7 +2011,7 @@ class Translator:
             value = self._expr(static_assign.group(3))
             return [pad + f"{own}.{name} {op}= {value}"]
 
-        assign = re.match(r"^([A-Za-z_]\w*)\s*(\+|-|\*|/)?=\s*(?!=)(.+)$", raw)
+        assign = re.match(r"^([A-Za-z_]\w*)\s*(\+|-|\*|/|\^|&|\|)?=\s*(?!=)(.+)$", raw)
         current_locals = getattr(self, "_locals", set())
         if (assign and assign.group(1) in getattr(self, "_class_props", {})
                 and assign.group(1) not in self.current_fields
@@ -1956,13 +2054,30 @@ class Translator:
             declared_type = declared.group(0).split(name)[0].strip()
             if declared_type == "var":
                 # `var ids = new HashSet<string>()`: the initialiser carries the real type.
-                guess = re.search(r"\bnew\s+([A-Z][\w]*)", declared.group(3) or "")
-                declared_type = guess.group(1) if guess else "var"
+                initializer = (declared.group(3) or "").strip()
+                guess = re.search(r"\bnew\s+([A-Z][\w]*)", initializer)
+                declared_type = (guess.group(1) if guess else
+                                 getattr(self, "_local_types", {}).get(
+                                     initializer, getattr(self, "_constant_types", {}).get(initializer, "var")))
             getattr(self, "_local_types", {}).setdefault(name, declared_type)
             if declared.group(3) is not None:
                 return [pad + f"{name} = {self._expr(declared.group(3).strip())}"]
             # multi declarator `int a = 1, b = 2` handled by caller split; bare declaration is a no-op
             return [pad + f"{name} = None"]
+
+        # C# unsigned arithmetic wraps at the declared width. Python integers do not, so preserve
+        # the observable 32/64-bit behavior for local uint/ulong accumulators (the save checksum uses
+        # unchecked FNV-1a multiplication).
+        if assign and assign.group(1) in current_locals:
+            unsigned_type = getattr(self, "_local_types", {}).get(assign.group(1))
+            bits = 64 if unsigned_type == "ulong" else 32 if unsigned_type == "uint" else 0
+            if bits:
+                name, op, rhs = assign.group(1), assign.group(2) or "", self._expr(assign.group(3))
+                if op:
+                    left = f"{name} {op} ({rhs})"
+                else:
+                    left = f"({rhs})"
+                return [pad + f"{name} = ({left}) & {(1 << bits) - 1}"]
 
         # compound assignment / increment
         if raw.endswith("++"):
@@ -2137,6 +2252,7 @@ class Translator:
         # casts like (float)x, (int)x, and reference casts like (GameSettingsData)x. A parenthesised
         # *type name* followed by an operand is a cast; anything else in parentheses is a subexpression.
         expr = re.sub(r"\((?:float|double|int|long|bool|char|byte|short|uint|ulong|decimal|string|object)\)\s*", "", expr)
+        expr = re.sub(r"\bunchecked\(([^()]*)\)", r"\1", expr)
         # Only a *prefix* position is a cast: `(Foo)x`, never `obj.Method(Language)` — the call
         # argument list there is a `(...)` that happens to look like a type name.
         # A delegate cast around a non-identifier: `((Action<T>)list[i]).Invoke(x)` -> `list[i].Invoke(x)`.
@@ -2147,6 +2263,20 @@ class Translator:
         expr = re.sub(r"\(\(\s*[A-Z][\w.]*\s*<[^<>()]*>\s*\)\s*([A-Za-z_][\w.\[\]]*)\s*\)",
                       r"\1", expr)
         expr = re.sub(r"(?<![\w.)\]])\(([A-Z][\w.]*)\)\s*(?=[A-Za-z_(\"'])", "", expr)
+
+        # `typeof(T)` is the *runtime type of the argument*, not a Python name: left alone it emitted a
+        # bare `T`, which reads as a variable and made `s_handlers.get(T)` a NameError. The harness
+        # models EventBus as a dictionary keyed by type, so `typeof(T)` maps to `type(argument)`.
+        # A one-letter all-caps name (`T`, `K`, `V`) is a *generic parameter*, so `typeof(T)` is the
+        # runtime type of the argument the method received. A real type name (`typeof(SettingsMenuModel)`)
+        # is itself the value, and lowercasing it produced `type(settingsmenumodel)` — a NameError that
+        # silently broke settings reflection.
+        # The argument comes from the method being translated, not from a scan of the statement: the
+        # first parameter of `def Subscribe(handler)` is `handler`, and using anything else produced
+        # `type(gameEvent)` inside a method that never mentions `gameEvent`.
+        argument = getattr(self, "_current_first_param", None) or "gameEvent"
+        expr = re.sub(r"\btypeof\s*\(\s*([A-Z])\s*\)", f"type({argument})", expr)
+        expr = re.sub(r"\btypeof\s*\(\s*([A-Za-z_][\w.]*)\s*\)", r"\1", expr)
 
         # A bare generic type parameter (`T.Name`) has no runtime type in Python; the harness model
         # only uses it for a log message, so keep the type name as a string.
@@ -2177,6 +2307,7 @@ class Translator:
         # `dict.TryGetValue(k, out v)` — a Python dict lookup: bind `v` and test for `None`. This must
         # run before the generic out-call rewrite, which would look for a sibling method.
         expr = self._dictionary_try_get(expr)
+        expr = self._numeric_try_parse(expr)
 
         # `X.M(a, out var v)` on a sibling method — the callee returns `(value, out)`; bind and unwrap.
         expr = self._out_arguments(expr)
@@ -2202,6 +2333,12 @@ class Translator:
         # Static string helpers have no Python equivalent on `str`.
         expr = re.sub(r"\bstring\.IsNullOrEmpty\(([^()]*)\)", r"CS_is_null_or_empty(\1)", expr)
         expr = re.sub(r"\bstring\.IsNullOrWhiteSpace\(([^()]*)\)", r"CS_is_null_or_whitespace(\1)", expr)
+        expr = re.sub(r"\bstr\.IsNullOrEmpty\(([^()]*)\)", r"CS_is_null_or_empty(\1)", expr)
+        expr = re.sub(r"\bstr\.IsNullOrWhiteSpace\(([^()]*)\)", r"CS_is_null_or_whitespace(\1)", expr)
+        expr = self._rewrite_member_call(expr, "IsNullOrEmpty",
+                                         lambda receiver, args: f"CS_is_null_or_empty({args})")
+        expr = self._rewrite_member_call(expr, "IsNullOrWhiteSpace",
+                                         lambda receiver, args: f"CS_is_null_or_whitespace({args})")
 
         # `float.IsNaN` / `double.Epsilon` are static helpers/constants, not Python float attributes.
         for numeric in ("float", "double"):
@@ -2247,6 +2384,17 @@ class Translator:
         expr = re.sub(r"\b(0[xX][0-9a-fA-F]+)(?:[uU][lL]?|[lL][uU]?)\b", r"\1", expr)
         expr = re.sub(r"(\d[\d_]*(?:\.\d+)?)(?:[uU][lL]|[lL][uU]|[uU]|[lL])(?![\w.])", r"\1", expr)
         expr = re.sub(r"(\d(?:\.\d+)?)[fFdDmM]\b", r"\1", expr)
+
+        # A `const` is class state in *any* body: an instance method has no `self.CurrentVersion`.
+        class_name = getattr(self, "_class_name", None)
+        if class_name:
+            skip_names = (getattr(self, "_locals", set()) | getattr(self, "_current_params", set())
+                          | getattr(self, "_class_props", {}).keys())
+            for const_name in getattr(self, "_constants", ()) or ():
+                if const_name in skip_names:
+                    continue
+                expr = re.sub(rf"(?<![\w.'\"]){re.escape(const_name)}\b(?!\s*[+\-*/]?=(?!=))",
+                              f"{class_name}.{const_name}", expr)
 
         if getattr(self, "_in_static_body", False) and getattr(self, "_class_name", None):
             own = self._class_name
@@ -2308,15 +2456,36 @@ class Translator:
         expr = re.sub(r"\b(?!self\.)([A-Za-z_][\w\.\[\]]*)\s*--(?![\w])",
                       lambda m: f"CS_post_local({m.group(1)!r}, {m.group(1)}, -1)", expr)
 
+        # Ordinal string API used by save-envelope parsing. The second StartsWith/EndsWith argument
+        # is a comparison mode, not Python's positional index; the harness exercises Ordinal only.
+        expr = re.sub(r"\b([A-Za-z_][\w\.]*)\.StartsWith\(([^,()]+),\s*StringComparison\.Ordinal\)",
+                      r"\1.startswith(\2)", expr)
+        expr = re.sub(r"\b([A-Za-z_][\w\.]*)\.EndsWith\(([^,()]+),\s*StringComparison\.Ordinal\)",
+                      r"\1.endswith(\2)", expr)
+        expr = re.sub(r"\b([A-Za-z_][\w\.]*)\.StartsWith\(([^()]*)\)", r"\1.startswith(\2)", expr)
+        expr = re.sub(r"\b([A-Za-z_][\w\.]*)\.EndsWith\(([^()]*)\)", r"\1.endswith(\2)", expr)
+        expr = re.sub(r"\b([A-Za-z_][\w\.]*)\.Split\(([^()]*)\)", r"\1.split(\2)", expr)
+        expr = re.sub(r"(\b[A-Za-z_]\w*\[[^\]]+\])\.Split\(([^()]*)\)", r"\1.split(\2)", expr)
+        # C# string replacement with literal/simple arguments maps directly to Python's replace.
+        expr = re.sub(r"\b([A-Za-z_][\w\.]*)\.Replace\(([^,()]*)\s*,\s*([^()]*)\)",
+                      r"\1.replace(\2, \3)", expr)
         # `string.Substring(a)` / `.Substring(a, len)` are Python slices.
         expr = re.sub(r"\b([A-Za-z_][\w\.]*)\.Substring\(([^(),]+),\s*([^(),]+)\)",
                       r"\1[\2:\2 + \3]", expr)
         expr = re.sub(r"\b([A-Za-z_][\w\.]*)\.Substring\(([^(),]+)\)", r"\1[\2:]", expr)
+        expr = re.sub(r"(\b[A-Za-z_]\w*\[[^\]]+\])\.Substring\(([^(),]+),\s*([^(),]+)\)",
+                      r"\1[\2:\2 + \3]", expr)
+        expr = re.sub(r"(\b[A-Za-z_]\w*\[[^\]]+\])\.Substring\(([^(),]+)\)", r"\1[\2:]", expr)
+        expr = self._substring_calls(expr)
+        # A substring expression can itself be the receiver (`text.Substring(...).Split(...)`),
+        # so resolve these after the Substring-to-slice rewrite as well.
+        expr = re.sub(r"(\b[A-Za-z_]\w*\[[^\]]+\])\.Split\(([^()]*)\)", r"\1.split(\2)", expr)
         # `StringAssert.Contains(needle, actual)` — NUnit takes the needle first.
         expr = re.sub(r"\bStringAssert\.Contains\(([^,()]+),\s*([^()]*)\)", r"(\1 in \2)", expr)
         expr = re.sub(r"\bStringAssert\.DoesNotContain\(([^,()]+),\s*([^()]*)\)", r"(\1 not in \2)", expr)
         # C# switch on enum for `Type.Member` comparisons done above; `.Length` → `CS_count(...)`
         expr = re.sub(r"([A-Za-z_][\w\.]*)\.Length\b", r"CS_count(\1)", expr)
+        expr = re.sub(r"(\b[A-Za-z_]\w*\[[^\]]+\])\.Length\b", r"CS_count(\1)", expr)
         # Zero-argument member calls map onto the runtime helpers (`x.ToString()` -> `str(x)`).
         # `x.ToString(...)` — with or without a format/provider argument — is `str(x)`.
         expr = self._to_string_calls(expr)
@@ -2335,6 +2504,11 @@ class Translator:
             replacement = f"({callee}({arguments}) if {callee} is not None else None)"
             expr = expr[:start] + replacement + expr[close_paren + 1:]
             search_from = start + len(replacement)
+
+        # String APIs can be chained off a call (`ReadAllText(path).Replace(...)`); use the
+        # balanced-receiver walker rather than a flat regex that only matches simple identifiers.
+        expr = self._rewrite_member_call(expr, "Replace",
+                                         lambda receiver, args: f"{receiver}.replace({args})")
 
         # `.IndexOf(x)` is a list search; `.Keys` / `.Values` on a dict are its views.
         expr = re.sub(r"\b([A-Za-z_][\w\.]*)\.IndexOf\(([^()]*)\)", r"(CS_index_of(\1, \2))", expr)
@@ -2512,6 +2686,80 @@ class Translator:
                     return index
         return -1
 
+    def _substring_calls(self, expr: str) -> str:
+        """Lower Substring calls whose receiver/arguments contain balanced brackets or calls."""
+        search_from = 0
+        while True:
+            match = re.search(r"\.Substring\s*\(", expr[search_from:])
+            if not match:
+                return expr
+            dot = search_from + match.start()
+            open_paren = search_from + match.end() - 1
+            close_paren = find_matching(expr, open_paren, "(", ")")
+            if close_paren < 0:
+                return expr
+            end = dot
+            start = end
+            if start > 0 and expr[start - 1] == "]":
+                depth = 0
+                k = start - 1
+                while k >= 0:
+                    if expr[k] == "]": depth += 1
+                    elif expr[k] == "[":
+                        depth -= 1
+                        if depth == 0:
+                            start = k
+                            break
+                    k -= 1
+            while start > 0 and (expr[start - 1].isalnum() or expr[start - 1] in "_."):
+                start -= 1
+            if start == end:
+                search_from = close_paren + 1
+                continue
+            args = split_top_level(expr[open_paren + 1:close_paren], ",")
+            if len(args) == 1:
+                replacement = f"{expr[start:end]}[{args[0].strip()}:]"
+            elif len(args) == 2:
+                begin, length = args[0].strip(), args[1].strip()
+                replacement = f"{expr[start:end]}[{begin}:{begin} + {length}]"
+            else:
+                search_from = close_paren + 1
+                continue
+            expr = expr[:start] + replacement + expr[close_paren + 1:]
+            search_from = start + len(replacement)
+
+    def _numeric_try_parse(self, expr: str) -> str:
+        """Lower BCL numeric TryParse calls with C# out parameters to a headless tuple helper."""
+        search_from = 0
+        while True:
+            match = re.search(r"\b(int|long|ulong|float|double)\s*\.\s*TryParse\s*\(", expr[search_from:])
+            if not match:
+                return expr
+            start = search_from + match.start()
+            open_paren = search_from + match.end() - 1
+            close_paren = find_matching(expr, open_paren, "(", ")")
+            if close_paren < 0:
+                return expr
+            args = split_top_level(expr[open_paren + 1:close_paren], ",")
+            if len(args) < 2:
+                search_from = close_paren + 1
+                continue
+            out_match = re.search(r"\b(?:out\s+)?(?:var|[A-Za-z_][\w<>\[\].]*\s+)?([A-Za-z_]\w*)\s*$",
+                                  args[-1].strip())
+            if not out_match:
+                search_from = close_paren + 1
+                continue
+            out_name = out_match.group(1)
+            kind = match.group(1)
+            radix = "16" if any("HexNumber" in arg for arg in args[1:-1]) else "10"
+            temp = f"__try_parse_{getattr(self, '_try_parse_index', 0)}"
+            self._try_parse_index = getattr(self, "_try_parse_index", 0) + 1
+            value = args[0].strip()
+            replacement = (f"(({temp} := CS_try_parse({value}, {kind!r}, {radix})), "
+                           f"({out_name} := {temp}[1]), {temp}[0])[2]")
+            expr = expr[:start] + replacement + expr[close_paren + 1:]
+            search_from = start + len(replacement)
+
     def _dictionary_try_get(self, expr: str) -> str:
         """`dict.TryGetValue(key, out v)` -> `((v := dict.get(key)), v is not None)[1]`.
 
@@ -2617,7 +2865,7 @@ class Translator:
         method's own return value as the expression's value.
         """
         # The trailing `_` alone is C#'s discard keyword: `Service(out _)`.
-        pattern = re.compile(r"\bout\s+(?:var|[A-Za-z_][\w<>\[\].]*)\s+([A-Za-z_]\w*)|\bout\s+(_)(?![\w])")
+        pattern = re.compile(r"\bout\s+(?:(?:var|[A-Za-z_][\w<>\[\].]*)\s+)?([A-Za-z_]\w*)|\bout\s+(_)(?![\w])")
         search_from = 0
         while True:
             match = pattern.search(expr, search_from)
@@ -2954,15 +3202,17 @@ class Translator:
                     else:
                         cond_start = i + 1
                         break
-                elif ch in "*/%&|" and masked[i:i + 2] not in ("&&", "||"):
+                elif ch in "*/%&|" and masked[i:i + 2] not in ("&&", "||") and masked[i - 1:i + 1] not in ("&&", "||"):
                     if i + 1 < len(masked) and masked[i + 1] in "*/%&|":
                         i -= 1
                         continue
                     cond_start = i + 1
                     break
                 elif masked[i:i + 2] in ("&&", "||"):
-                    cond_start = i
-                    break
+                    # Logical operators are part of the ternary condition; stopping at `&&` left
+                    # the left operand outside the conditional (`a && b ? x : y` became `a and (x if b else y)`).
+                    i -= 1
+                    continue
             i -= 1
         # 2. Walk forward to the matching colon.
         depth = 0

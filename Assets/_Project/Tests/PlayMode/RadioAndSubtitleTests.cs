@@ -31,7 +31,7 @@ namespace Chhalawa.Tests.PlayMode
         public void HookLineResolvesVerbatimInHinglish()
         {
             var table = TableWithHook();
-            Assert.AreEqual(HookLineHinglish, table.Resolve("radio.dhaba.warning", SubtitleLanguage.Hinglish));
+            Assert.AreEqual(RadioAndSubtitleTests.HookLineHinglish, table.Resolve("radio.dhaba.warning", SubtitleLanguage.Hinglish));
         }
 
         [Test]
@@ -44,7 +44,7 @@ namespace Chhalawa.Tests.PlayMode
             Assert.IsNotEmpty(english);
             Assert.IsNotEmpty(hindi);
             Assert.AreNotEqual(english, hindi, "Hindi must not fall back to the English string.");
-            StringAssert.Contains("Devpani", HookLineHinglish);
+            StringAssert.Contains("Devpani", RadioAndSubtitleTests.HookLineHinglish);
         }
 
         [Test]

@@ -1,11 +1,16 @@
 # CHHALAWA BARF KE NICHE — build progress
 
 **Generated:** 2026-12-11 · **Branch:** `arena/9ffb0bc0-chhalawa-barf-ke-niche` · **Overall gate:** GREEN
-**Completion estimate:** 77 / 100 (see §1b) · **G2 executing tests:** 48 / 58
+**Completion estimate:** 79 / 100 for the vertical slice (see §1b) · **G2 headless cases:** 58 / 58 pass
 
 A vertical-slice Unity 6 / URP project for *Chhalawa Barf Ke Niche* — a first-person
 snow-horror chapter set on the Devpani forest road — built headlessly, verified by executable
 gates, without a Unity Editor in the loop.
+
+> **Scope boundary:** 79/100 is the vertical-slice foundation only. The Phase 3 full-game world and
+> 4–5 GB production assets are **0% produced**; current `Assets/` is about 52 MB. No padding or dummy
+> files are used or planned. Android remains base APK + Addressables/Play Asset Delivery packs; Windows
+> remains a full native build.
 
 ---
 
@@ -33,13 +38,13 @@ GREEN  G1-static          7 pass / 0 fail
 GREEN  G1-symbols         3 pass / 0 fail / 1 warn
 GREEN  G1-assets          8 pass / 0 fail / 1 warn
 GREEN  G1-members         1 pass / 0 fail
-GREEN  G2-harness        48 pass / 0 fail / 10 deferred  (58 total)
+GREEN  G2-harness        58 pass / 0 fail / 0 deferred  (58 total)
 ```
 
-**G2 went 35 → 43 executing tests** this session: the whole `ClueFlowTests` suite (8 tests) now runs
-against the real `ClueService`/`ProgressionState` sources. The remaining 15 deferrals are the
-`SaveTests` cluster (real file IO, `SaveService` envelope) and a handful of types outside the
-harness' curated surface. Nothing is counted that was not run.
+The headless harness now executes all 58 discovered cases against translated production sources;
+none are deferred. This includes the complete in-memory save contract suite. These are **Python
+harness executions, not Unity Test Runner executions**, and do not prove C# compilation, Unity file
+I/O, rendering, physics, NavMesh, or Android packaging.
 
 Two of those 35 did not just pass — they caught product bugs. `ApplyLanguageAlsoSwitchesTheLocaleService`
 exposed that `Apply()` silently discarded a view's direct write into `Staging` (the controller only
@@ -49,7 +54,7 @@ the product, not worked around in the translator.
 
 ---
 
-## 1b. Completion estimate: **77 / 100**
+## 1b. Completion estimate: **79 / 100**
 
 This is an effort-weighted estimate of the whole vertical slice, not a line count. The weighting is
 deliberate: the parts a player actually touches carry the most weight, and "written but never run
@@ -58,23 +63,23 @@ inside Unity" is scored as partial, not done.
 | # | Area | Weight | Done | Points | Why not higher |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Project skeleton, 11 asmdefs, packages, layout | 5 | 100% | 5.0 | complete |
-| 2 | Core services (settings, JSON, localisation, logging, events) | 11 | 92% | 10.1 | JSON-DOM subset; save envelopes outside gate |
+| 2 | Core services (settings, JSON, localisation, logging, events) | 11 | 92% | 10.1 | JSON-DOM subset; actual Unity file I/O is not exercised |
 | 3 | Player movement kernel, gait, stamina, camera | 12 | 90% | 10.8 | 12 tests execute; no physics or collider play-test |
-| 4 | Save/load system, 4 slots, envelope `Save/2` | 8 | 90% | 7.2 | 15 tests now translate; 10 still hit a runtime gap in SaveService |
+| 4 | Save/load system, 4 slots, envelope `Save/2` | 8 | 98% | 7.8 | 15/15 SaveTests execute against the in-memory backend; Unity filesystem backend remains unverified |
 | 5 | UI: settings model + controller + uGUI view | 10 | 85% | 8.5 | view and installer built and member-gated; not rendered in Unity |
 | 6 | Interaction & evidence/clue flow | 8 | 80% | 6.4 | 8 clue-flow tests execute against the real service; scene wiring unplayed |
 | 7 | World composition z1–z4, streaming, zones | 9 | 60% | 5.4 | authored in data; nothing rendered or walked |
 | 8 | AI stalker & tension director | 6 | 65% | 3.9 | tuning in code; NavMesh + play behaviour unverified |
 | 9 | Narrative, dialogue, 123-key × 3-language content | 6 | 85% | 5.1 | table authored and tested; scene hookup partial |
 | 10 | Procedural art, 27 assets, materials, shaders, URP config | 7 | 85% | 6.0 | generated + statically gated; never rendered |
-| 11 | Test suite and verification gates | 9 | 89% | 8.0 | 48/58 execute; 10 defer to a residual harness gap |
+| 11 | Test suite and verification gates | 9 | 100% | 9.0 | 58/58 headless harness cases execute; Unity Test Runner is still pending |
 | 12 | Unity runtime verification (play, bake, build) | 9 | 10% | 0.9 | **no Unity Editor available in this environment** |
-| | **Total** | **100** | | **77** | |
+| | **Total** | **100** | | **79** | |
 
-**In one line:** the code and content are roughly 90% written and 48 of the 58 executable tests
-actually run against the real sources; what is missing is essentially all of the *running it in
-Unity* — which is why the honest number is 77, not 90. Row 12 is the single biggest gap and cannot
-close without an editor.
+**In one line:** the vertical-slice code/content estimate is 79/100; all 58 harness cases now run,
+but they execute translated Python rather than compiled C# in Unity. The full-game 4–5 GB content
+production has not started. Unity compilation/build verification is the largest remaining vertical-
+slice gap and cannot close here without an Editor/license-backed CI run.
 
 ---
 
@@ -86,12 +91,12 @@ close without an editor.
 * Every C# file parses; preprocessor conditionals balance; no type is declared twice; no
   `UnityEngine` member outside a curated surface is used; no runtime assembly leaks `UnityEditor`.
 * Every `using` resolves; every project type used is reachable through an assembly reference.
-* 48 pure-logic tests execute against the real sources and pass.
+* 58 headless harness cases execute against translated production sources and pass (not Unity-compiled tests).
 
 **Not proven — needs the Unity Editor:**
 * Actual C# compilation, rendering, physics, NavMesh, addressables, shader compilation,
   on-device performance.
-* Anything in the 10 deferred tests (see `Gates/report.md` for the per-test reasons).
+* Actual C# compilation, Unity Test Runner execution, and Unity filesystem backend behavior.
 
 ---
 
@@ -158,11 +163,9 @@ teaching the translator real C# semantics, not loosening the tests:
 
 ## 4. What is left
 
-**Harness (G2): 15 deferred, and they are one cluster.** They are `SaveTests` and a few types
-outside the harness' curated surface: they need a real
-file system and `SaveService`'s full pipeline, which the headless harness deliberately does not
-model (`targets.json` → `knownLimits`). Every other test in the project now executes: settings,
-movement, localisation, JSON and radio. There is no remaining "translator gap" bucket.
+**Harness (G2): all 58 cases execute headlessly (0 deferred).** The save tests use the in-memory
+backend and the radio/localisation cases run through the Python translator. This closes the known
+headless-translator gap; it does not substitute for Unity Test Runner or the real file-backed backend.
 
 **Product (in priority order):**
 1. NavMesh bake in the four scenes — blocks any believable stalker test.

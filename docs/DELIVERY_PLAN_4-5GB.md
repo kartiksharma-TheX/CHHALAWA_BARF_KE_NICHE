@@ -2,8 +2,8 @@
 
 **Status:** plan only. Phase 3 (world & asset production) has **not** started, because the rule set at
 the start of this project is *Phase 3+ does not begin until Phase 1–2 gates are 100% green*. The gate
-is green (0 failures) but G2 still has 10 deferred tests and no Unity Editor has ever compiled the
-project, so Phase 1–2 is not *100%* green yet. This document fixes the packaging strategy in place so
+is green (0 failures, 0 deferred in the headless harness), but no Unity Editor has ever compiled the
+project, so Phase 1–2 is not *Unity-verified* and Phase 3 stays blocked. This document fixes the packaging strategy in place so
 that Phase 3 does not have to re-litigate it.
 
 ---
@@ -52,8 +52,7 @@ Windows x64 stays a single native build of the full 4–5 GB — no split.
 
 ## 3. What must be true before Phase 3 starts
 
-1. `python3 Tools/gates/run_all.py` → **0 failures** (currently true) **and** G2 defers nothing that a
-   headless run could execute (currently 10 `SaveTests` still defer).
+1. `python3 Tools/gates/run_all.py` → **0 failures** (currently true); G2 executes all 58 discovered cases headlessly (0 deferred).
 2. A real Unity 6000.3 CI job compiles the project and produces a green Android APK. This has never
    happened: there is no editor in this environment, and no `.github/workflows` job has ever run.
    Phase 3 asset work against an uncompiled project would be guessing.

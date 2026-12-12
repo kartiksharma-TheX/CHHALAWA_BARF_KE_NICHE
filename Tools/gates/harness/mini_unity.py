@@ -579,8 +579,25 @@ def CS_post(obj, name, delta=1):
     return old
 
 
-def CS_index_of(collection, item):
-    """`List.IndexOf`: -1 when absent, like .NET."""
+def CS_try_parse(text, kind="int", radix=10):
+    """Headless numeric TryParse subset, returned as (success, value) for out-parameter lowering."""
+    try:
+        value = float(str(text)) if kind in ("float", "double") else int(str(text), radix)
+        if kind == "int" and not (-2147483648 <= value <= 2147483647):
+            return False, 0
+        if kind == "long" and not (-9223372036854775808 <= value <= 9223372036854775807):
+            return False, 0
+        if kind == "ulong" and not (0 <= value <= 18446744073709551615):
+            return False, 0
+        return True, value
+    except (TypeError, ValueError):
+        return False, 0
+
+
+def CS_index_of(collection, item, comparison=None):
+    """`List.IndexOf` / ordinal `string.IndexOf`: -1 when absent, like .NET."""
+    if isinstance(collection, str):
+        return collection.find(str(item))
     try:
         return collection.index(item)
     except ValueError:
@@ -616,7 +633,9 @@ def CS_hash_add(collection, item):
 
 
 def CS_remove(collection, item):
-    """`list.Remove`/`HashSet.Remove` return whether the item was there."""
+    """`list.Remove`/`HashSet.Remove` and `Dictionary.Remove` return whether the item was there."""
+    if isinstance(collection, dict):
+        return collection.pop(item, None) is not None
     try:
         collection.remove(item)
         return True
@@ -740,6 +759,47 @@ def CS_post_local(name, value, delta=1):
     return current
 
 
+class _Utf8Encoding:
+    @staticmethod
+    def GetBytes(value):
+        return ("" if value is None else str(value)).encode("utf-8")
+
+    @staticmethod
+    def GetByteCount(value):
+        return len(("" if value is None else str(value)).encode("utf-8"))
+
+
+class Encoding:
+    UTF8 = _Utf8Encoding()
+
+
+class _UtcClock:
+    @staticmethod
+    def ToUnixTimeSeconds():
+        import time
+        return int(time.time())
+
+    @staticmethod
+    def ToUnixTimeMilliseconds():
+        import time
+        return int(time.time() * 1000)
+
+
+class DateTimeOffset:
+    UtcNow = _UtcClock()
+
+
+class StringComparison:
+    # Ordinal is represented as zero because Python's startswith/endswith optional start index
+    # accepts the translated second argument. The harness only exercises ordinal comparisons.
+    CurrentCulture = 0
+    CurrentCultureIgnoreCase = 1
+    InvariantCulture = 2
+    InvariantCultureIgnoreCase = 3
+    Ordinal = 0
+    OrdinalIgnoreCase = 5
+
+
 RUNTIME = {
     "CS_throw": CS_throw,
     "CS_to_string": CS_to_string,
@@ -752,8 +812,17 @@ RUNTIME = {
     "CS_pair": CS_pair,
     "StringBuilder": CS_string_builder,
     "StringComparer": CS_string_comparer_static,
+    "Encoding": Encoding,
+    "StringComparison": StringComparison,
+    "DateTimeOffset": DateTimeOffset,
+    "FileNotFoundException": FileNotFoundError,
     "CS_type_name_of": CS_type_name_of,
     "CS_index_of": CS_index_of,
+    "CS_try_parse": CS_try_parse,
+    "string": str,
+    "double": float,
+    "long": int,
+    "ulong": int,
     "CS_post": CS_post,
     "CS_count": CS_count,
     "CS_event": CS_event,

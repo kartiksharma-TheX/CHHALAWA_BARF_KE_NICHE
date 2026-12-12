@@ -137,8 +137,17 @@ def rewrite_extension_calls(code: str, extensions: dict[str, str]) -> str:
     C# resolves sibling static calls through the enclosing type; the harness translates methods into
     instance/static methods of one class, so the qualifier has to go.
     """
-    for class_name in set(re.findall(r"^class ([A-Za-z_]\w*)", code, flags=re.MULTILINE)):
-        code = re.sub(rf"(?<![\w.]){re.escape(class_name)}\.(?=[A-Za-z_])", "", code)
+    # Only strip a class qualifier when it names a translated static method. Removing every
+    # `ClassName.Member` also erased genuine const/enum/data references (e.g. a test fixture's
+    # `RadioAndSubtitleTests.HookLineHinglish`) and made them unresolved module globals.
+    class_blocks = list(re.finditer(r"(?m)^class ([A-Za-z_]\w*):", code))
+    for index, match in enumerate(class_blocks):
+        class_name = match.group(1)
+        end = class_blocks[index + 1].start() if index + 1 < len(class_blocks) else len(code)
+        block = code[match.end():end]
+        static_methods = set(re.findall(r"(?m)^\s*@staticmethod\s*\n\s*def ([A-Za-z_]\w*)\s*\(", block))
+        for method in static_methods:
+            code = re.sub(rf"(?<![\w.]){re.escape(class_name)}\.{re.escape(method)}(?=\s*\()", method, code)
     return code
 
 
@@ -259,6 +268,11 @@ def build_namespace(production_files: list[Path], extensions: dict[str, str] | N
     code = "\n\n".join(module_lines)
     try:
         exec(compile(code, "<production>", "exec"), namespace)
+        # The expression rewriter maps collection Add calls to append. JsonValue is the one project
+        # object with its own chainable Add method, so keep that semantic surface on the headless type.
+        json_value = namespace.get("JsonValue")
+        if isinstance(json_value, type) and hasattr(json_value, "Add"):
+            json_value.append = json_value.Add
     except Exception as error:  # translation gaps are reported, not hidden
         namespace["__build_error__"] = f"{type(error).__name__}: {error}"
     namespace["__translator__"] = translator

@@ -188,7 +188,7 @@ namespace Chhalawa.Tests.EditMode
         {
             var service = Service(out var backend);
             service.Save(1, Sample(), "manual");
-            var raw = backend.ReadAllText("slot_1.sav").Replace("\"v\":1", "\"v\":99");
+            var raw = backend.ReadAllText("slot_1.sav").Replace("\nv=2\n", "\nv=99\n");
 
             backend.WriteAllTextAtomic("slot_1.sav", raw);
             backend.Delete("slot_1.sav.bak");

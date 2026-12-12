@@ -240,7 +240,7 @@ namespace Chhalawa.Save
             data.gameVersion = json.GetString("gameVersion");
             data.buildGuid = json.GetString("buildGuid");
             data.playtimeSeconds = json.GetFloat("playtime");
-            data.slotKind = (SaveSlotKind)json.GetInt("slotKind", (int)SlotKind);
+            data.slotKind = (SaveSlotKind)json.GetInt("slotKind", (int)SaveSlotKind.Manual);
             data.saveReason = json.GetString("reason", "load");
             data.player = PlayerSaveState.FromJson(json["player"]);
             data.narrative = NarrativeSaveState.FromJson(json["narrative"]);
