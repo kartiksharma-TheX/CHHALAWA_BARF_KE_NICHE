@@ -39,8 +39,11 @@ jobs:
       - name: Free disk space
         uses: jlumbroso/free-disk-space@v1.3.1
         with:
-          tool-cache: false
-          large-packages: false
+          tool-cache: true
+          large-packages: true
+          android: true
+          dotnet: true
+          haskell: true
           docker-images: true
           swap-storage: true
 
@@ -65,7 +68,8 @@ jobs:
           manualExit: 'true' # our build method calls EditorApplication.Exit itself
           # Keep Unity's log inside the mounted workspace so the failure
           # handler below can read it after the container exits.
-          customParameters: '-logFile Build-ci.log'
+          # Absolute path: the container workdir is not necessarily /project.
+          customParameters: '-logFile /project/Build-ci.log'
 
       # Job logs and artifacts are not fetchable from the sandbox (blocked
       # hosts), so turn failures into check-run annotations, which are.
@@ -78,7 +82,27 @@ jobs:
             echo "::error::--- last 15 log lines ---"
             tail -15 Build-ci.log | sed 's/^/::error::Tail: /'
           elif [ -d Library ]; then
-            echo "::error::Unity imported the project (Library/ exists) but Build-ci.log was not captured - likely logFile override. Check the job log."
+            echo "::error::Build-ci.log not captured (game-ci likely overrode -logFile). Re-running the build in a raw container (Library cache warm) to capture the real error..."
+            IMG=$(docker images -q 'unityci/editor' | head -1)
+            if [ -n "$IMG" ]; then
+              docker run --rm -v "$PWD":/project -w /project -e UNITY_EMAIL -e UNITY_PASSWORD "$IMG" bash -c '
+                set -u
+                BIN=$(find / -name Unity.Licensing.Client -type f 2>/dev/null | head -1)
+                trap "$BIN --deactivate-all >/dev/null 2>&1 || true" EXIT
+                "$BIN" --activate-all --include-personal --username "$UNITY_EMAIL" --password "$UNITY_PASSWORD" 2>&1 | tail -3
+                unity-editor -batchmode -nographics -quit -projectPath /project -executeMethod Chhalawa.EditorTools.AndroidBuild.PerformBuild -logFile /project/Build-ci.log
+              ' 2>&1 | tail -5
+              if [ -f Build-ci.log ]; then
+                echo "::error::Key lines from probe Build-ci.log:"
+                grep -nE "error CS[0-9]+|No space left|Exception|Aborting batchmode|Fatal|Assertion failed|Licensing" Build-ci.log | tail -30 | sed 's/^/::error::UnityLog: /'
+                echo "::error::--- last 15 log lines ---"
+                tail -15 Build-ci.log | sed 's/^/::error::Tail: /'
+              else
+                echo "::error::Probe produced no Build-ci.log either. Check the job log."
+              fi
+            else
+              echo "::error::unityci/editor image not found locally - cannot probe."
+            fi
           else
             echo "::error::No Build-ci.log and no Library/ - Unity probably never started: license activation is the prime suspect. Probing the licensing client..."
             IMG=$(docker images -q 'unityci/editor' | head -1)
