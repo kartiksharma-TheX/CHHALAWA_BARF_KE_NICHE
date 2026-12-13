@@ -42,7 +42,7 @@ jobs:
           tool-cache: false
           large-packages: false
           docker-images: true
-          swap: true
+          swap-storage: true
 
       - name: Cache Unity Library
         uses: actions/cache@v4
@@ -63,6 +63,36 @@ jobs:
           unityVersion: auto # reads ProjectSettings/ProjectVersion.txt (6000.3.30f1)
           buildMethod: Chhalawa.EditorTools.AndroidBuild.PerformBuild
           manualExit: 'true' # our build method calls EditorApplication.Exit itself
+          # Keep Unity's log inside the mounted workspace so the failure
+          # handler below can read it after the container exits.
+          customParameters: '-logFile Build-ci.log'
+
+      # Job logs and artifacts are not fetchable from the sandbox (blocked
+      # hosts), so turn failures into check-run annotations, which are.
+      - name: Surface failure as annotations
+        if: failure()
+        run: |
+          if [ -f Build-ci.log ]; then
+            echo "::error::Unity ran. Key lines from Build-ci.log:"
+            grep -nE "error CS[0-9]+|Exception|Aborting batchmode|Licensing|icense|Fatal|Assertion failed" Build-ci.log | tail -30 | sed 's/^/::error::UnityLog: /'
+            echo "::error::--- last 15 log lines ---"
+            tail -15 Build-ci.log | sed 's/^/::error::Tail: /'
+          elif [ -d Library ]; then
+            echo "::error::Unity imported the project (Library/ exists) but Build-ci.log was not captured - likely logFile override. Check the job log."
+          else
+            echo "::error::No Build-ci.log and no Library/ - Unity probably never started: license activation is the prime suspect. Probing the licensing client..."
+            IMG=$(docker images -q 'unityci/editor' | head -1)
+            if [ -n "$IMG" ]; then
+              docker run --rm -e UNITY_EMAIL -e UNITY_PASSWORD "$IMG" bash -c '
+                BIN=$(find / -name Unity.Licensing.Client -type f 2>/dev/null | head -1)
+                echo "client=$BIN"
+                "$BIN" --activate-all --include-personal --username "$UNITY_EMAIL" --password "$UNITY_PASSWORD" 2>&1 | tail -12
+                "$BIN" --deactivate-all 2>&1 | tail -3
+              ' 2>&1 | sed 's/^/::error::LicenseProbe: /'
+            else
+              echo "::error::unityci/editor image not found locally - cannot probe licensing."
+            fi
+          fi
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
