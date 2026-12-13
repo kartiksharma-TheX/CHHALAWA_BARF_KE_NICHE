@@ -17,11 +17,15 @@ PlayerSettings:
     iPhone: com.chhalawa.barfkeniche
   overrideDefaultApplicationIdentifier: 1
   AndroidBundleVersionCode: 1
-  AndroidMinSdkVersion: 22
+  AndroidMinSdkVersion: 29
   AndroidTargetSdkVersion: 0
-  AndroidTargetArchitectures: 1
+  AndroidTargetArchitectures: 3
   AndroidIsGame: 1
   stripEngineCode: 1
+  scriptingBackend:
+    AndroidPlayer: 1
+  managedStrippingLevel:
+    AndroidPlayer: 0
   scriptingRuntimeVersion: 1
   gcIncremental: 1
   useDeterministicCompilation: 1

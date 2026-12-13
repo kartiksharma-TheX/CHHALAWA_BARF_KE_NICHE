@@ -418,6 +418,53 @@ def check_urp_budgets(report: Report) -> None:
         report.passed("urp-budgets", "Android 0.85x/2x MSAA and Windows 1.0x/4x MSAA with SRP batcher on.")
 
 
+def check_android_config(report: Report) -> None:
+    """The APK floor: Android 10+ (API 29), ARM64-capable IL2CPP, zone scenes buildable.
+
+    These are the PlayerSettings/build-list facts an installable slice APK depends on; they
+    live in text, so the gate locks them instead of trusting whoever last opened the editor.
+    """
+    problems: list[str] = []
+    settings = REPO / "ProjectSettings/PlayerSettings.asset"
+    build_settings = REPO / "ProjectSettings/EditorBuildSettings.asset"
+
+    ps = settings.read_text(encoding="utf-8") if settings.exists() else ""
+    if not ps:
+        problems.append("ProjectSettings/PlayerSettings.asset is missing")
+    else:
+        min_sdk = re.search(r"AndroidMinSdkVersion: (\d+)", ps)
+        if not min_sdk or int(min_sdk.group(1)) < 29:
+            problems.append(f"AndroidMinSdkVersion is {min_sdk.group(1) if min_sdk else 'unset'}, "
+                            "expected >= 29 (Android 10)")
+        arch = re.search(r"AndroidTargetArchitectures: (\d+)", ps)
+        if not arch or not (int(arch.group(1)) & 2):  # AndroidArchitecture.ARM64
+            problems.append("AndroidTargetArchitectures does not include ARM64")
+        if not re.search(r"scriptingBackend:\s*\n\s*AndroidPlayer: 1", ps):
+            problems.append("Android scripting backend is not IL2CPP (ARM64 requires it)")
+
+    ebs = build_settings.read_text(encoding="utf-8") if build_settings.exists() else ""
+    zone_scenes = re.findall(r"path: (Assets/_Project/Scenes/Ch01/\S+\.unity)", ebs)
+    if len(zone_scenes) != 4:
+        problems.append(f"EditorBuildSettings lists {len(zone_scenes)} zone scenes, expected 4")
+    for scene in zone_scenes:
+        if not (REPO / scene).exists():
+            problems.append(f"build list references missing scene {scene}")
+
+    android_urp = ASSETS / "_Project/Settings/URP/URP_Chhalawa_Android.asset"
+    if not android_urp.exists():
+        problems.append("URP_Chhalawa_Android.asset is missing")
+    elif "m_Script:" not in android_urp.read_text(encoding="utf-8"):
+        problems.append("URP_Chhalawa_Android.asset has no m_Script binding")
+
+    if problems:
+        for problem in problems:
+            report.failed("android-config", problem)
+    else:
+        report.passed("android-config",
+                      "Android 10+ (API 29), ARMv7+ARM64 IL2CPP, 4 zone scenes in the build "
+                      "list, Android URP asset bound.")
+
+
 def check_no_placeholders(report: Report) -> None:
     banned = ("graybox", "greybox", "placeholder", "primitive", "temp_", "blockout")
     hits = []
@@ -443,6 +490,7 @@ def main() -> Report:
     check_content(report)
     check_material_references(report)
     check_urp_budgets(report)
+    check_android_config(report)
     check_no_placeholders(report)
     report.metrics["metaFiles"] = len(list(ASSETS.rglob("*.meta")))
     report.metrics["prefabs"] = len(list((ASSETS / "_Project/Prefabs/World").glob("*.prefab")))
