@@ -50,6 +50,7 @@ Unity 6000.3 editor only to execute:
 
 | Item | How |
 | --- | --- |
+| **Android APK (10+, API 29)** | `Chhalawa/Build/Android APK` menu, or `Unity -batchmode -quit -projectPath . -executeMethod Chhalawa.EditorTools.AndroidBuild.PerformBuild` → `Builds/chhalawa-barf-ke-niche.apk` |
 | NavMesh bake (4 zone scenes) | `Chhalawa/World/Bake NavMesh Surfaces` menu, or `Unity -batchmode -executeMethod Chhalawa.EditorTools.NavMeshBaker.BakeBatch` |
 | Full editor validation | `Chhalawa/Validation/Run Full Validation` (`BuildValidation.RunBatch` for CI) |
 | Addressables group setup | pending — the validation reports it instead of crashing |
@@ -57,7 +58,15 @@ Unity 6000.3 editor only to execute:
 
 `ProjectSettings/` ships with the four zone scenes in the build list, the authored layer
 names, the generated URP asset as the default pipeline, Linear colour space and both input
-handlers.
+handlers. The APK configuration is locked by the `G1-assets/android-config` gate: **minSdk 29
+(Android 10+)**, ARMv7+ARM64, IL2CPP, managed stripping disabled (the settings copy uses
+reflection), landscape, and the Android URP asset (0.85x scale, 2x MSAA) selected at build
+time. The editor build needs Unity **6000.3.30f1** with *Android Build Support* (IL2CPP +
+SDK/NDK/JDK open via *Unity Hub → Install Modules*); the signed `.apk` lands in `Builds/`.
+
+Building the APK requires the Unity Editor itself — it cannot be produced inside the
+headless gate sandbox (no Unity download/license there). Everything else about the build is
+verified headlessly.
 
 ## Status
 

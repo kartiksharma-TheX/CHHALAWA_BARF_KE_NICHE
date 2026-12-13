@@ -32,7 +32,7 @@ gates, without a Unity Editor in the loop.
 GREEN  G1-architecture    7 pass / 0 fail / 0 warn / 0 skip
 GREEN  G1-static          7 pass / 0 fail / 0 warn / 0 skip
 GREEN  G1-symbols         3 pass / 0 fail / 1 warn  / 0 skip
-GREEN  G1-assets          9 pass / 0 fail / 1 warn  / 0 skip
+GREEN  G1-assets         10 pass / 0 fail / 1 warn  / 0 skip
 GREEN  G1-members         1 pass / 0 fail / 0 warn  / 0 skip
 GREEN  G2-translator     10 pass / 0 fail / 0 warn  / 0 skip
 GREEN  G2-harness        50 pass / 0 fail / 0 warn  / 0 skip
@@ -177,6 +177,11 @@ GitHub). Four defect classes were real and are now fixed:
 ## 5. What is left
 
 **Product (all Unity-side — needs a licensed Unity 6000.3 editor):**
+* **Android APK:** `Chhalawa/Build/Android APK` (or the `-executeMethod
+  Chhalawa.EditorTools.AndroidBuild.PerformBuild` batch entry) produces
+  `Builds/chhalawa-barf-ke-niche.apk` — minSdk 29 (Android 10+), ARMv7+ARM64, IL2CPP,
+  landscape, Android URP asset; locked by `G1-assets/android-config`. Needs Unity 6000.3.30f1
+  with Android Build Support — the binary itself cannot be produced in the headless sandbox.
 * Open the project once and run `Chhalawa/World/Bake NavMesh Surfaces` (or the batch entry
   point), then `Chhalawa/Validation/Run Full Validation` — the bake and the Addressables
   group setup are the two checks that intentionally still fail until done in the editor.
