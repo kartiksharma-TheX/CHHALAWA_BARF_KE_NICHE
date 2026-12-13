@@ -14,7 +14,7 @@
     "Chhalawa.UI",
     "Unity.Addressables",
     "Unity.ResourceManager",
-    "Unity.AI.Navigation",
+    "guid:8c4dd21966739024fbd72155091d199e",
     "Unity.RenderPipelines.Universal.Runtime",
     "Unity.InputSystem"
   ],
