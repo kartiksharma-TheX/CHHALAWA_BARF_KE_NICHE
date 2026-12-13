@@ -2,7 +2,6 @@
 // World owns the trigger vocabulary; AI owns behaviour. This bridge keeps the dependency one-way.
 using System;
 using Chhalawa.Core;
-using Chhalawa.Core.Save;
 using Chhalawa.Core.Progression;
 using UnityEngine;
 using Chhalawa.Save;
