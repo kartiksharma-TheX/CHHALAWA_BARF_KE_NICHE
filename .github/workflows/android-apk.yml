@@ -143,12 +143,17 @@ jobs:
             echo "::error::Build-ci.log ($(wc -l < Build-ci.log) lines). Last 40 lines:"
             tail -40 Build-ci.log | tr '\n' '|' | cut -c1-3500 | sed 's/^/::error::/'
             echo "::error::First fatal-looking lines:"
-            grep -nE "error CS[0-9]+|No space left|Exception|Aborting batchmode|Fatal error|Assertion failed|Unable to activate|LICENSE" Build-ci.log | head -15 | tr '\n' '|' | cut -c1-3500 | sed 's/^/::error::/'
-          elif [ -f licensing-activate.log ]; then
-            echo "::error::No Build-ci.log - Unity never started. Activation log ($(wc -l < licensing-activate.log) lines):"
-            tail -25 licensing-activate.log | tr '\n' '|' | cut -c1-3500 | sed 's/^/::error::/'
+            grep -nE "error CS[0-9]+|No space left|Exception|Aborting batchmode|Fatal error|Assertion failed|Unable to activate|LICENSE|Unable to resolve" Build-ci.log | head -15 | tr '\n' '|' | cut -c1-3500 | sed 's/^/::error::/'
           else
-            echo "::error::No Build-ci.log and no licensing-activate.log - container failed before any script ran."
+            echo "::error::No Build-ci.log was produced. Package diagnostics:"
+            echo "::error::PackageCache nav: $(ls Library/PackageCache 2>/dev/null | grep -i 'ai.nav' | tr '\n' ' ' | cut -c1-300)"
+            echo "::error::packages-lock ai.nav: $(grep -A3 'ai.navigation' Packages/packages-lock.json 2>/dev/null | tr '\n' ' ' | cut -c1-400)"
+            RSP=$(ls Library/Bee/artifacts/*/dag/Chhalawa.EditorTools.rsp 2>/dev/null | head -1)
+            echo "::error::EditorTools rsp: ${RSP:-none}; AI.Nav refs: $(grep -oE 'r:[^ ]*AI.Navigation[^ ]*' $RSP 2>/dev/null | tr '\n' ' ' | cut -c1-300)"
+            if [ -f licensing-activate.log ]; then
+              echo "::error::Activation log tail:"
+              tail -15 licensing-activate.log | tr '\n' '|' | cut -c1-2000 | sed 's/^/::error::/'
+            fi
           fi
 
       - name: Upload diagnostics
