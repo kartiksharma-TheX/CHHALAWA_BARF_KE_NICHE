@@ -92,7 +92,8 @@ namespace Chhalawa.World.Streaming
         void SpawnObject(PlacedObject placed, Transform root)
         {
             GameObject prefab = null;
-            if (registry != null && registry.TryGet(placed.Asset, out var entry) && entry.lodPrefabs.Length > 0)
+            ZoneAssetRegistry.Entry entry = null;
+            if (registry != null && registry.TryGet(placed.Asset, out entry) && entry.lodPrefabs.Length > 0)
                 prefab = entry.lodPrefabs[0];
 
             if (prefab == null)

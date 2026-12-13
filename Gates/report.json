@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T21:20:04Z",
+  "generatedAt": "2026-12-13T21:33:28Z",
   "overall": "GREEN",
   "gates": [
     {
@@ -128,7 +128,7 @@
       "failedChecks": [],
       "warnings": [],
       "log": [
-        "PASS G1-members/members: All 738 static and 232 instance member accesses resolve across 176 types.",
+        "PASS G1-members/members: All 737 static and 232 instance member accesses resolve across 176 types.",
         "  metric projectTypes = 176",
         "G1-members: GREEN \u2014 1 pass, 0 fail, 0 warn, 0 skip"
       ]
