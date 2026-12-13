@@ -52,9 +52,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: Library
-          key: Library-android-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
-          restore-keys: |
-            Library-android-
+          # v2 salt + no restore-keys: a stale restored Library/Bee state was
+          # suspected of dropping the Unity.AI.Navigation reference; force clean.
+          key: Library-android-v2-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
 
       # Raw container instead of game-ci/unity-builder: full control of
       # -logFile (job logs are unreachable from the sandbox, so the log must
@@ -139,6 +139,14 @@ jobs:
       - name: Surface failure as annotations
         if: failure()
         run: |
+          echo "::error::PackageCache nav: $(ls Library/PackageCache 2>/dev/null | grep -i 'ai.nav' | tr '\n' ' ' | cut -c1-300)"
+          RSP=$(ls Library/Bee/artifacts/*.dag/Chhalawa.EditorTools.rsp 2>/dev/null | head -1)
+          echo "::error::EditorTools rsp: ${RSP:-none}"
+          if [ -n "$RSP" ]; then
+            echo "::error::AI.Nav refs in rsp: $(grep -oE '\-r:[^ ]*AI.Navigation[^ ]*' $RSP | tr '\n' ' ' | cut -c1-300)"
+            echo "::error::total -r refs: $(grep -cE '\-r:' $RSP)"
+            grep -oE '\-r:[^ ]+' $RSP | grep -iE 'Addressable|InputSystem|World' | head -4 | sed 's/^/::error::sample ref: /'
+          fi
           if [ -f Build-ci.log ]; then
             echo "::error::Build-ci.log ($(wc -l < Build-ci.log) lines). Last 40 lines:"
             tail -40 Build-ci.log | tr '\n' '|' | cut -c1-3500 | sed 's/^/::error::/'

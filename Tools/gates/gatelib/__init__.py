@@ -45,6 +45,7 @@ KNOWN_UNITY_ASSEMBLIES = {
     "Unity.InputSystem": "com.unity.inputsystem",
     "Unity.Animation.Rigging": "com.unity.animation.rigging",
     "Unity.AI.Navigation": "com.unity.ai.navigation",
+    "guid:8c4dd21966739024fbd72155091d199e": "com.unity.ai.navigation",
     "Unity.Addressables": "com.unity.addressables",
     "Unity.ResourceManager": "com.unity.addressables",
     "Unity.TextMeshPro": "com.unity.ugui",
