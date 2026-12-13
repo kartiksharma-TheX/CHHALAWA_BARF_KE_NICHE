@@ -32,7 +32,7 @@ MEMBER_RE = re.compile(
 
 PROPERTY_RE = re.compile(
     r"\bpublic(?:\s+(?:static|virtual|override|abstract|sealed|new|required))*\s+"
-    r"[A-Za-z_][\w<>,\[\]\.\?]*\s+([A-Za-z_]\w*)\s*\{")
+    r"[A-Za-z_][\w<>,\[\]\.\?]*\s+([A-Za-z_]\w*)\s*(?:\{|=>)")
 FIELD_RE = re.compile(
     r"\bpublic(?:\s+(?:static|readonly|const|new))*\s+[A-Za-z_][\w<>,\[\]\.\?]*\s+([A-Za-z_]\w*)\s*(?:=|;)")
 METHOD_RE = re.compile(

@@ -114,6 +114,7 @@ jobs:
               fi
               grep -E "Seat ID|ASSIGN_SEAT|Status:" "$ACT" | tail -4
               unity-editor -batchmode -nographics -quit \
+                -buildTarget android \
                 -projectPath /project \
                 -executeMethod Chhalawa.EditorTools.AndroidBuild.PerformBuild \
                 -logFile /project/Build-ci.log
@@ -139,19 +140,11 @@ jobs:
       - name: Surface failure as annotations
         if: failure()
         run: |
-          echo "::error::PackageCache nav: $(ls Library/PackageCache 2>/dev/null | grep -i 'ai.nav' | tr '\n' ' ' | cut -c1-300)"
-          RSP=$(ls Library/Bee/artifacts/*.dag/Chhalawa.EditorTools.rsp 2>/dev/null | head -1)
-          echo "::error::EditorTools rsp: ${RSP:-none}"
-          if [ -n "$RSP" ]; then
-            echo "::error::AI.Nav refs in rsp: $(grep -oE '\-r:[^ ]*AI.Navigation[^ ]*' $RSP | tr '\n' ' ' | cut -c1-300)"
-            echo "::error::total -r refs: $(grep -cE '\-r:' $RSP)"
-            grep -oE '\-r:[^ ]+' $RSP | grep -iE 'Addressable|InputSystem|World' | head -4 | sed 's/^/::error::sample ref: /'
-          fi
           if [ -f Build-ci.log ]; then
-            echo "::error::Build-ci.log ($(wc -l < Build-ci.log) lines). Last 40 lines:"
-            tail -40 Build-ci.log | tr '\n' '|' | cut -c1-3500 | sed 's/^/::error::/'
-            echo "::error::First fatal-looking lines:"
-            grep -nE "error CS[0-9]+|No space left|Exception|Aborting batchmode|Fatal error|Assertion failed|Unable to activate|LICENSE|Unable to resolve" Build-ci.log | head -15 | tr '\n' '|' | cut -c1-3500 | sed 's/^/::error::/'
+            echo "::error::Build-ci.log ($(wc -l < Build-ci.log) lines); error-CS count: $(grep -c 'error CS' Build-ci.log || true)"
+            echo "::error::phases: $(grep -nE 'Compilation|Building Player|BuildPlayer|IL2CPP|BuildReport|Exiting batchmode|Unhandled|\[Build\]|Aborting|Reloading assemblies' Build-ci.log | tail -10 | tr '\n' '|' | cut -c1-1800)"
+            tail -30 Build-ci.log | tr -cd '\11\12\15\40-\176' | tr '\n' '|' | cut -c1-3400 | sed 's/^/::error::log-tail: /'
+            echo "::error::disk: $(df -h / | tail -1 | tr -s ' ') | mem: $(free -m | sed -n 2p | tr -s ' ')"
           else
             echo "::error::No Build-ci.log was produced. Package diagnostics:"
             echo "::error::PackageCache nav: $(ls Library/PackageCache 2>/dev/null | grep -i 'ai.nav' | tr '\n' ' ' | cut -c1-300)"
