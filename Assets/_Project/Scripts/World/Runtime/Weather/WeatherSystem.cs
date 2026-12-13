@@ -234,9 +234,11 @@ namespace Chhalawa.World.Weather
                 _ => particlesHigh
             };
 
+            // MainModule is a write-through wrapper: assigning properties on it
+            // mutates the particle system directly; ParticleSystem.main itself
+            // is get-only (CS0200).
             var main = snowfall.main;
             main.maxParticles = Mathf.RoundToInt(target * Mathf.Clamp01(data.snowDensity == 0f ? 1f : data.snowDensity));
-            snowfall.main = main;
         }
 
         /// <summary>Snow accumulation amount used by the snow shader's global mask.</summary>

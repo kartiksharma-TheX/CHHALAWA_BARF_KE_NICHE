@@ -30,7 +30,7 @@ namespace Chhalawa.World.Snow
         [Header("Material")]
         [SerializeField] Material snowMaterial;
 
-        readonly Queue<StampJob> _pending = new Queue<Stamp>(32);
+        readonly Queue<StampJob> _pending = new Queue<StampJob>(32);
         RenderTexture _target;
         Material _composite;
         Texture2D _stampTexture;

@@ -7,7 +7,7 @@ namespace Chhalawa.World
     public sealed class ZoneRuntime : MonoBehaviour
     {
         [SerializeField] ZoneDefinition definition;
-        [SerializeField] ZoneId fallbackId = ZoneId.HighwayBusStop;
+        [SerializeField] global::Chhalawa.World.ZoneId fallbackId = global::Chhalawa.World.ZoneId.HighwayBusStop;
 
         public ZoneDefinition Definition => definition;
         public string ZoneId => definition != null ? definition.ZoneKey : fallbackId.ToString();
