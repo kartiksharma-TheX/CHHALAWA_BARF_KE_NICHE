@@ -15,7 +15,7 @@ namespace Chhalawa.World.Streaming
             public string assetId;
             public GameObject[] lodPrefabs = Array.Empty<GameObject>();
             public float[] lodScreenHeights = Array.Empty<float>();
-            public PhysicMaterial physicsMaterial;
+            public PhysicsMaterial physicsMaterial;
         }
 
         [SerializeField] Entry[] entries = Array.Empty<Entry>();

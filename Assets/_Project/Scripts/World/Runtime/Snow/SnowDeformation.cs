@@ -30,14 +30,14 @@ namespace Chhalawa.World.Snow
         [Header("Material")]
         [SerializeField] Material snowMaterial;
 
-        readonly Queue<Stamp> _pending = new Queue<Stamp>(32);
+        readonly Queue<StampJob> _pending = new Queue<Stamp>(32);
         RenderTexture _target;
         Material _composite;
         Texture2D _stampTexture;
         Camera _stampCamera;
         int _frameStamps;
 
-        struct Stamp
+        struct StampJob
         {
             public Vector3 worldPosition;
             public float radius;
@@ -135,7 +135,7 @@ namespace Chhalawa.World.Snow
         public void Stamp(Vector3 worldPosition, float radiusScale = 1f, float darknessScale = 1f)
         {
             if (_target == null) return;
-            _pending.Enqueue(new Stamp
+            _pending.Enqueue(new StampJob
             {
                 worldPosition = worldPosition,
                 radius = footprintRadius * radiusScale,
@@ -156,7 +156,7 @@ namespace Chhalawa.World.Snow
             }
         }
 
-        void DrawStamp(Stamp stamp)
+        void DrawStamp(StampJob stamp)
         {
             var local = stamp.worldPosition - coverageCenter;
             if (Mathf.Abs(local.x) > coverageSize * 0.5f || Mathf.Abs(local.z) > coverageSize * 0.5f) return;
