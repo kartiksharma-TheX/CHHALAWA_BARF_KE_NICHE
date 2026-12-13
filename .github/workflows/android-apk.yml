@@ -60,6 +60,9 @@ jobs:
       # -logFile (job logs are unreachable from the sandbox, so the log must
       # land in the workspace for the failure handler) and of the exit code.
       - name: Build APK
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         run: |
           IMG=unityci/editor:ubuntu-6000.3.30f1-android-4.0.0
           echo "Pulling $IMG ..."
