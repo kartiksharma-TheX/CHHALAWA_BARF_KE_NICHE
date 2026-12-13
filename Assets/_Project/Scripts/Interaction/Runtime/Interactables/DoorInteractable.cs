@@ -111,21 +111,19 @@ namespace Chhalawa.Interaction.Interactables
             _joint.angularXMotion = ConfigurableJointMotion.Locked;
             _joint.angularYMotion = ConfigurableJointMotion.Limited;
             _joint.angularZMotion = ConfigurableJointMotion.Locked;
-            _joint.linearXMotion = ConfigurableJointMotion.Locked;
-            _joint.linearYMotion = ConfigurableJointMotion.Locked;
-            _joint.linearZMotion = ConfigurableJointMotion.Locked;
+            _joint.xMotion = ConfigurableJointMotion.Locked;
+            _joint.yMotion = ConfigurableJointMotion.Locked;
+            _joint.zMotion = ConfigurableJointMotion.Locked;
 
-            _joint.lowAngularYLimit = 0f;
-            _joint.highAngularYLimit = openAngleDegrees;
             _joint.angularYLimit = new SoftJointLimit { limit = openAngleDegrees, bounciness = 0f, contactDistance = 0.02f };
-            _joint.angularYDrive = new JointDrive
+            _joint.angularYZDrive = new JointDrive
             {
                 positionSpring = 900f,
                 positionDamper = 45f,
                 maximumForce = 4000f
             };
             _joint.targetAngularVelocity = Vector3.zero;
-            _joint.rotationDriveMode = RotationDriveMode.YDrive;
+            _joint.rotationDriveMode = RotationDriveMode.YZOnly;
         }
 
         public InteractionPrompt GetPrompt(InteractionContext context)
