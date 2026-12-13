@@ -66,15 +66,41 @@ jobs:
             -e UNITY_EMAIL -e UNITY_PASSWORD \
             "$IMG" bash -c '
               set -u
-              BIN=$(find / -name Unity.Licensing.Client -type f 2>/dev/null | head -1)
-              trap "$BIN --deactivate-all >/dev/null 2>&1 || true" EXIT
-              echo "licensing-client=$BIN"
-              "$BIN" --activate-all --include-personal --username "$UNITY_EMAIL" --password "$UNITY_PASSWORD" 2>&1 | tail -3
+              CLIENT=/opt/unity/Editor/Data/Resources/Licensing/Client/Unity.Licensing.Client
+              if [ ! -x "$CLIENT" ]; then
+                CLIENT=$(find / -name Unity.Licensing.Client -type f 2>/dev/null | head -1 || true)
+              fi
+              echo "licensing-client=$CLIENT"
+              [ -n "$CLIENT" ] || exit 196
+              # game-ci activate.sh logic: personal activation is flaky on the
+              # first attempt ("0 entitlement groups", "Access token is
+              # unavailable" are known-transient) - retry with backoff, and a
+              # 0 exit without a seat ("No seat available") is a failure.
+              trap "\"$CLIENT\" --return-ulf >/dev/null 2>&1 || true" EXIT
+              ACT=/project/licensing-activate.log
+              ACT_OK=1
+              for i in 1 2 3 4 5; do
+                "$CLIENT" --activate-all --include-personal \
+                  --username "$UNITY_EMAIL" --password "$UNITY_PASSWORD" > "$ACT" 2>&1
+                RC=$?
+                if [ "$RC" -eq 0 ] && ! grep -qiE "No seat available|No license activation found for this computer" "$ACT"; then
+                  ACT_OK=0
+                  echo "activation OK on attempt $i"
+                  break
+                fi
+                echo "activation attempt $i failed (rc=$RC): $(tail -1 "$ACT")"
+                sleep $((i * 5))
+              done
+              if [ "$ACT_OK" -ne 0 ]; then
+                echo "ACTIVATION_FAILED - seat not acquired (2FA on the account? wrong password? seat already in use?)"
+                exit 197
+              fi
+              grep -E "Seat ID|ASSIGN_SEAT|Status:" "$ACT" | tail -4
               unity-editor -batchmode -nographics -quit \
                 -projectPath /project \
                 -executeMethod Chhalawa.EditorTools.AndroidBuild.PerformBuild \
                 -logFile /project/Build-ci.log
-            ' 2>&1 | tail -40 | sed 's/^/::notice::docker: /'
+            ' 2>&1 | tail -60 | sed 's/^/::notice::docker: /'
           RC=${PIPESTATUS[0]}
           echo "Docker/Unity exit code: $RC"
           if [ -f Build-ci.log ]; then
@@ -92,8 +118,11 @@ jobs:
             tail -40 Build-ci.log | tr '\n' '|' | cut -c1-3500 | sed 's/^/::error::/'
             echo "::error::First fatal-looking lines:"
             grep -nE "error CS[0-9]+|No space left|Exception|Aborting batchmode|Fatal error|Assertion failed|Unable to activate|LICENSE" Build-ci.log | head -15 | tr '\n' '|' | cut -c1-3500 | sed 's/^/::error::/'
+          elif [ -f licensing-activate.log ]; then
+            echo "::error::No Build-ci.log - Unity never started. Activation log ($(wc -l < licensing-activate.log) lines):"
+            tail -25 licensing-activate.log | tr '\n' '|' | cut -c1-3500 | sed 's/^/::error::/'
           else
-            echo "::error::No Build-ci.log was produced - Unity never started (licensing/container failure)."
+            echo "::error::No Build-ci.log and no licensing-activate.log - container failed before any script ran."
           fi
 
       - name: Upload diagnostics
@@ -101,7 +130,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: build-diagnostics
-          path: Build-ci.log
+          path: |
+            Build-ci.log
+            licensing-activate.log
           if-no-files-found: ignore
 
       - name: Upload APK artifact
