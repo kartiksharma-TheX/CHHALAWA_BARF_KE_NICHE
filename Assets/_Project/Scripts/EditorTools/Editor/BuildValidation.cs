@@ -210,7 +210,7 @@ namespace Chhalawa.EditorTools
             {
                 var scene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Additive);
                 var volumes = scene.GetRootGameObjects()
-                    .SelectMany(root => root.GetComponentsInChildren<UnityEngine.AI.NavMeshSurface>(true))
+                    .SelectMany(root => root.GetComponentsInChildren<Unity.AI.Navigation.NavMeshSurface>(true))
                     .ToList();
 
                 if (volumes.Count == 0)

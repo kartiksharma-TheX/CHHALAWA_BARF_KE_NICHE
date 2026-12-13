@@ -10,7 +10,7 @@ using System.Linq;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
-using UnityEngine.AI;
+using Unity.AI.Navigation;
 
 namespace Chhalawa.EditorTools
 {
