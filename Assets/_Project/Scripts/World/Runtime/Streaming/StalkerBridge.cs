@@ -5,6 +5,7 @@ using Chhalawa.Core;
 using Chhalawa.Core.Save;
 using Chhalawa.Core.Progression;
 using UnityEngine;
+using Chhalawa.Save;
 
 namespace Chhalawa.World.Streaming
 {

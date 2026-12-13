@@ -2,6 +2,7 @@
 using System;
 using Chhalawa.Core.Events;
 using UnityEngine;
+using Chhalawa.Core;
 
 namespace Chhalawa.Player.Vitals
 {
