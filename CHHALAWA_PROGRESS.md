@@ -180,6 +180,10 @@ GitHub). Four defect classes were real and are now fixed:
 * **Android APK:** `Chhalawa/Build/Android APK` (or the `-executeMethod
   Chhalawa.EditorTools.AndroidBuild.PerformBuild` batch entry) produces
   `Builds/chhalawa-barf-ke-niche.apk` — minSdk 29 (Android 10+), ARMv7+ARM64, IL2CPP,
+  **phone-only CI path:** `.github/workflows/android-apk.yml` (Actions → Build Android APK)
+  needs only the `UNITY_EMAIL` + `UNITY_PASSWORD` repo secrets (free Unity account, no 2FA) —
+  game-ci personal licensing via the licensing client, no .ulf file (Unity removed manual
+  Personal activation) — and uploads `chhalawa-barf-ke-niche-apk` as an artifact.
   landscape, Android URP asset; locked by `G1-assets/android-config`. Needs Unity 6000.3.30f1
   with Android Build Support — the binary itself cannot be produced in the headless sandbox.
 * Open the project once and run `Chhalawa/World/Bake NavMesh Surfaces` (or the batch entry
