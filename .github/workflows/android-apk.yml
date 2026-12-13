@@ -74,6 +74,8 @@ jobs:
             tail -8 pull.log | tr '\n' '|' | cut -c1-2500 | sed 's/^/::error::pull: /'
             exit 1
           fi
+          echo "::notice::checkpoint: docker run starting"
+          set +e
           docker run --rm -v "$PWD":/project -w /project \
             -e UNITY_EMAIL -e UNITY_PASSWORD \
             "$IMG" bash -c '
@@ -114,12 +116,14 @@ jobs:
                 -logFile /project/Build-ci.log
             ' > docker-out.log 2> docker-err.log
           RC=$?
-          head -5 docker-out.log | sed 's/^/::notice::out: /'
+          set -e
+          echo "::notice::checkpoint: docker run rc=$RC"
+          head -5 docker-out.log 2>/dev/null | sed 's/^/::notice::out: /' || true
           if [ "$RC" -ne 0 ]; then
-            echo "::error::docker run failed (rc=$RC). Container stdout tail:"
-            tail -8 docker-out.log | tr '\n' '|' | cut -c1-2500 | sed 's/^/::error::out: /'
-            echo "::error::Container stderr tail:"
-            tail -8 docker-err.log | tr '\n' '|' | cut -c1-2500 | sed 's/^/::error::err: /'
+            echo "::error::docker run failed (rc=$RC). Container stderr tail:"
+            tail -8 docker-err.log 2>/dev/null | tr '\n' '|' | cut -c1-2500 | sed 's/^/::error::err: /' || true
+            echo "::error::Container stdout tail:"
+            tail -8 docker-out.log 2>/dev/null | tr '\n' '|' | cut -c1-2500 | sed 's/^/::error::out: /' || true
           else
             echo "Build succeeded. Builds/ contents:"
             ls -la Builds/ 2>/dev/null | tail -5 || true
