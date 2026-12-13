@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Chhalawa gate tooling — shared utilities.
 
-Everything here is dependency-light and deterministic so `Tools/gates/run_gates.py`
+Everything here is dependency-light and deterministic so `Tools/gates/run_all.py`
 can be executed on CI, on the art machine and in this sandbox with identical results.
 """
 from __future__ import annotations

@@ -28,8 +28,13 @@ GATES = [
     ("G1-symbols", [sys.executable, "check_symbols.py"]),
     ("G1-assets", [sys.executable, "check_assets.py"]),
     ("G1-members", [sys.executable, "check_members.py"]),
+    ("G2-translator", [sys.executable, "harness/selftest.py"]),
     ("G2-harness", [sys.executable, "harness/runner.py"]),
 ]
+
+# Floor for the headless suite. RAISE ONLY: every newly-executable test raises this number, so
+# a silently deferring or dropping test turns the gate red. Never lower it to make a run green.
+MIN_HEADLESS_PASSES = 50
 
 SUMMARY_RE = re.compile(
     r"^(G[12][\w-]*):\s+"
@@ -112,19 +117,43 @@ SCOPE = [
     "**G1-architecture** proves the 11 assemblies form an acyclic dependency graph that matches the GDD layering, "
     "and that every assembly reference resolves to a declared asmdef or package.",
     "**G1-static** proves every C# file parses, preprocessor conditionals balance, no type is declared twice, "
-    "no UnityEngine member outside the curated surface is used, and no runtime assembly leaks UnityEditor.",
+    "no UnityEngine member outside the curated surface is used, no runtime assembly leaks UnityEditor, and no "
+    "NotImplemented placeholders ship.",
     "**G1-symbols** proves every `using` resolves, every project type used is reachable through an assembly "
     "reference, and every declared base type/interface exists.",
-    "**G2-harness** executes the pure-logic NUnit tests (movement kernel, gait, dead zone, stamina) headlessly "
-    "against the real production sources. Tests that need Unity are reported as deferred, never as passing.",
+    "**G1-assets** proves every asset on disk has its `.meta` with the path-derived GUID, every reference in "
+    "the generated YAML resolves, and the chapter's trilingual text table and dialogue graph are complete.",
+    "**G1-members** proves every member the runtime surface exposes is declared, so an API drift fails here "
+    "rather than in the Unity Editor.",
+    "**G2-translator** locks the C# -> Python translator's historically fragile shapes (loop steps, dual "
+    "indexers, reflection rewrites, `out` parsing) with exact-output regression cases.",
+    "**G2-harness** executes every EditMode NUnit test headlessly against the real production sources. "
+    f"Tests that need Unity are reported as deferred, never as passing; at least {MIN_HEADLESS_PASSES} tests "
+    "must pass (a raise-only floor).",
     "**Not proven here:** actual Unity compilation, rendering, physics, NavMesh, addressables, shader compilation "
     "and on-device performance. Those require the Unity Editor and are listed as remaining work.",
 ]
 
 
+def apply_headless_floor(gates: list[dict]) -> None:
+    """Enforce MIN_HEADLESS_PASSES on G2-harness (raise-only — see the constant)."""
+    for gate in gates:
+        if gate["name"] != "G2-harness":
+            continue
+        summary = gate.get("summary") or {}
+        if summary.get("pass", 0) < MIN_HEADLESS_PASSES:
+            gate["summary"] = {**summary, "status": "RED"}
+            gate["failedChecks"] = list(gate.get("failedChecks") or []) + [
+                f"headless passes {summary.get('pass', 0)} < MIN_HEADLESS_PASSES "
+                f"{MIN_HEADLESS_PASSES} (raise-only floor)"
+            ]
+            gate["exitCode"] = max(gate.get("exitCode", 0), 1)
+
+
 def main() -> int:
     OUT_DIR.mkdir(exist_ok=True)
     gates = [run_gate(name, command) for name, command in GATES]
+    apply_headless_floor(gates)
 
     green = all(gate["exitCode"] == 0 and (gate["summary"] or {}).get("status") == "GREEN"
                 for gate in gates)

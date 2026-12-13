@@ -6,7 +6,7 @@ Everything here is hand-written fiction, not generated prose. The generator exis
   * the three shipping languages are always authored together (Hinglish and Hindi are first-class,
     never machine fallbacks) — a missing language is a hard failure, not a silent `[key]`;
   * every localisation key referenced by C# code, a layout or a dialogue node is present, which is
-    what the G1-content gate verifies;
+    what the G1-assets gate verifies;
   * the dialogue graph is a graph: nodes link forward and by choice, and the validator walks it.
 
 Outputs (idempotent, sorted, UTF-8, no BOM):

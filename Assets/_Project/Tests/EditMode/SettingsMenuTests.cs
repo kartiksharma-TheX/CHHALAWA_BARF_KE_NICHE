@@ -174,8 +174,13 @@ namespace Chhalawa.Tests.EditMode
             Assert.AreEqual("graphics.fpsCap", controller.FocusedRow.Id);
 
             controller.SetPage(SettingsPage.Graphics);
-            var fov = Row("graphics.fov");
-            fov.SetValue(controller.Staging, before + 6f);
+            // Stage through the controller: focus the fov row and edit it there so the change
+            // is flagged. A bare SettingRow.SetValue writes the staging data, but the row has
+            // no back-reference to the controller, so it cannot set the dirty flag this test
+            // (and Apply) depend on.
+            Row("graphics.fov");
+            controller.MoveRow(1); // graphics.fpsCap -> graphics.fov
+            controller.SetFocusedValue(before + 6f);
             Assert.IsTrue(controller.HasUnsavedChanges, "A staged edit must be flagged.");
             Assert.AreEqual(before, service.Current.fieldOfView, 1e-3f, "Staged edits never reach live settings.");
 
@@ -245,7 +250,13 @@ namespace Chhalawa.Tests.EditMode
             controller.SetPage(SettingsPage.Accessibility);
             controller.SetPage(SettingsPage.Accessibility);
 
-            Row("a11y.language").SetValue(controller.Staging, (float)SubtitleLanguage.Hindi);
+            // Stage through the controller: after SetPage the focus sits on the first
+            // Accessibility row (a11y.subtitles), so one MoveRow lands on a11y.language and a
+            // single StepFocused cycles the shipped default Hinglish -> Hindi — flagging the
+            // edit so Apply actually commits it (a bare SettingRow.SetValue would leave Apply
+            // as a no-op).
+            controller.MoveRow(1);
+            controller.StepFocused(1);
             controller.Apply();
 
             Assert.AreEqual(SubtitleLanguage.Hindi, service.Current.subtitleLanguage);

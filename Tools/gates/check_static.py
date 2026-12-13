@@ -10,6 +10,9 @@ Unity itself is the only real compiler, so this gate does what it can determinis
      (catches typos like `light.shadowSoftness`, which Unity would reject)
   5. un-guarded `UnityEditor` usage outside the editor assembly
   6. deterministic namespace/assembly ownership
+  7. concrete MonoBehaviour/ScriptableObject classes live in a file of the same name (Unity
+     binds those classes by file name; a mismatch cannot be attached or serialized — a created
+     asset's Script field reads `None (Mono Script)`)
 
 Exit code is 1 when any check fails.
 """
@@ -225,19 +228,57 @@ def check_editor_leaks(report: Report) -> None:
 
 def check_todo_markers(report: Report) -> None:
     """Release-blocking markers. Tolerated only as authored design notes in comments with NOT-YET."""
-    blocked = 0
+    todos = 0    # tolerated as authored design notes, but surfaced as WARN
+    blocked = 0  # release-blocking placeholders (NotImplemented)
     for path in iter_files(SCRIPTS, [".cs"]):
         text = read_text(path)
         for number, line in enumerate(text.splitlines(), start=1):
             lowered = line.lower()
             if "todo" in lowered and "not-yet" not in lowered:
-                blocked += 1
+                todos += 1
                 report.warn("markers", "TODO marker found in shipped code.", file=rel(path), line=number)
             if "not implemented" in lowered or "notimplementedexception" in lowered:
                 blocked += 1
                 report.failed("markers", "NotImplemented placeholder in shipped code.", file=rel(path), line=number)
-    if blocked == 0:
+    if blocked == 0 and todos == 0:
         report.passed("markers", "No placeholder implementations in gameplay code.")
+    elif blocked == 0:
+        report.passed("markers",
+                      f"No NotImplemented placeholders ({todos} TODO marker(s) surfaced as warnings).")
+
+
+def check_script_filenames(report: Report) -> None:
+    """Unity binds MonoBehaviour/ScriptableObject classes by file name.
+
+    A concrete class whose name doesn't match its file still compiles and can be AddComponent'd
+    at runtime, but the editor cannot serialize it: components become missing scripts and a
+    ScriptableObject asset created from it shows `None (Mono Script)` after reimport (Unity
+    issue tracker — by design). Abstract classes are exempt: they are never attached. Classes
+    nested inside another type (indent >= 8: namespace at 4, class body at 8) are exempt too.
+    """
+    decl = re.compile(
+        r"^([ \t]*)(?:public |internal )?(?:sealed |static )*class ([A-Za-z_]\w*)\s*:\s*([^{{\n]+)",
+        re.MULTILINE)
+    offenders = 0
+    for path in iter_files(SCRIPTS, [".cs"]):
+        text = read_text(path)
+        for m in decl.finditer(text):
+            indent, cls, bases = m.group(1), m.group(2), m.group(3)
+            if len(indent.replace("\t", "    ")) > 4:
+                continue  # nested inside a class
+            base_names = [b.strip().split(".")[-1].split("<")[0] for b in bases.split(",")]
+            if not any(b in ("MonoBehaviour", "ScriptableObject") for b in base_names):
+                continue
+            if cls != path.stem:
+                offenders += 1
+                report.failed(
+                    "script-filenames",
+                    f"class {cls} derives from a Unity serializable base but lives in "
+                    f"{path.name}; Unity can only bind it from {cls}.cs.",
+                    file=rel(path))
+    if offenders == 0:
+        report.passed("script-filenames",
+                      "Every concrete MonoBehaviour/ScriptableObject class matches its file name.")
 
 
 def main() -> Report:
@@ -248,6 +289,7 @@ def main() -> Report:
     check_unity_api(report)
     check_editor_leaks(report)
     check_todo_markers(report)
+    check_script_filenames(report)
     report.metrics["sourceFiles"] = len(list(iter_files(SCRIPTS, [".cs"])))
     return report
 

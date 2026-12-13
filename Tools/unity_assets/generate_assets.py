@@ -38,6 +38,22 @@ SCENES = REPO / "Assets/_Project/Scenes/Ch01"
 MANIFEST = ART / "asset_manifest.json"
 CHAPTERS = REPO / "Assets/_Project/Content/Chapters"
 
+# Package script GUIDs — read from Unity's own packages (Unity-Technologies/Graphics @ master).
+# A ScriptableObject/MonoBehaviour YAML doc without m_Script loads as a missing script, so every
+# generated URP/volume asset carries the real package MonoScript reference.
+URP_PIPELINE_SCRIPT_GUID = "bf2edee5c58d82540a51f03df9d42094"   # UniversalRenderPipelineAsset.cs
+URP_RENDERER_SCRIPT_GUID = "de640fe3d0db1804a85f9fc8f5cadab6"   # UniversalRendererData.cs
+VOLUME_PROFILE_SCRIPT_GUID = "d7fd9488000d3734a9e00ee676215985" # VolumeProfile.cs
+VOLUME_SCRIPT_GUID = "172515602e62fb746b5d573b38a5fe58"         # Volume.cs
+VOLUME_COMPONENT_GUIDS = {
+    "Bloom": "0b2db86121404754db890f4c8dfe81b2",
+    "Vignette": "899c54efeace73346a0a16faa3afe726",
+    "WhiteBalance": "221518ef91623a7438a71fef23660601",
+    "Tonemapping": "97c23e3b12dc18c42a140437e53d3951",
+    "ColorAdjustments": "66f335fb1ffd8684294ad653bf1c7564",
+    "FilmGrain": "29fa0085f50d5e54f8144f766051a691",
+}
+
 # Unity's built-in shader GUIDs (stable across Unity versions).
 SHADER_URP_LIT = "933532a4fcc9baf4fa0491de14d08ed7"
 SHADER_URP_UNLIT = "650dd9526735d5b46b79224bc6e94025"
@@ -340,6 +356,10 @@ def urp_pipeline_asset(name: str, *, android: bool) -> str:
   m_CorrespondingSourceObject: {{fileID: 0}}
   m_PrefabInstance: {{fileID: 0}}
   m_PrefabAsset: {{fileID: 0}}
+  m_GameObject: {{fileID: 0}}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {{fileID: 11500000, guid: {URP_PIPELINE_SCRIPT_GUID}, type: 3}}
   m_Name: {name}
   m_EditorClassIdentifier: 
   k_AssetVersion: 12
@@ -431,6 +451,10 @@ def urp_renderer_asset(name: str) -> str:
   m_CorrespondingSourceObject: {{fileID: 0}}
   m_PrefabInstance: {{fileID: 0}}
   m_PrefabAsset: {{fileID: 0}}
+  m_GameObject: {{fileID: 0}}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {{fileID: 11500000, guid: {URP_RENDERER_SCRIPT_GUID}, type: 3}}
   m_Name: {name}
   m_EditorClassIdentifier: 
   debugShaders:
@@ -456,103 +480,107 @@ def urp_renderer_asset(name: str) -> str:
 
 
 def volume_profile(name: str, *, snow: bool) -> str:
-    """Volume profile with the slice's authored look: cold fog, bloom, vignette, snow tint."""
+    """A real Unity VolumeProfile: one ScriptableObject doc listing component docs.
+
+    Each component is its own MonoBehaviour doc with the package MonoScript guid and *every*
+    parameter field in declaration order (an override carries m_OverrideState: 1; the rest keep
+    the C# default with m_OverrideState: 0). Parameter names/orders come from Unity's own
+    `Runtime/Overrides/*.cs` sources. Scene fog lives in RenderSettings, not here.
+    """
     temperature = -12.0 if snow else -4.0
-    body = f"""  m_ObjectHideFlags: 0
+    tint = 4.0
+
+    # name -> (guid, [(field, override_state, yaml_value), ...]) — declaration order matters.
+    components = [
+        ("WhiteBalance", [
+            ("temperature", 1, f"{temperature:g}"),
+            ("tint", 1, f"{tint:g}"),
+        ]),
+        ("Tonemapping", [
+            ("mode", 1, "2"),  # TonemappingMode.ACES
+            ("neutralHDRRangeReductionMode", 0, "0"),
+            ("acesPreset", 0, "0"),
+            ("agxContrast", 0, "1.193"),
+            ("agxMidGrey", 0, "0.18"),
+            ("hueShiftAmount", 0, "0"),
+            ("detectPaperWhite", 0, "0"),
+            ("paperWhite", 0, "300"),
+            ("detectBrightnessLimits", 0, "1"),
+            ("minNits", 0, "0.005"),
+            ("maxNits", 0, "1000"),
+        ]),
+        ("Bloom", [
+            ("threshold", 1, "1.05"),
+            ("intensity", 1, "0.55"),
+            ("scatter", 1, "0.72"),
+            ("clamp", 0, "65472"),
+            ("tint", 1, "{r: 0.85, g: 0.9, b: 1, a: 1}"),
+            ("highQualityFiltering", 0, "0"),
+            ("filter", 0, "0"),
+            ("downscale", 0, "0"),
+            ("maxIterations", 0, "6"),
+            ("dirtTexture", 0, "{fileID: 0}"),
+            ("dirtIntensity", 0, "0"),
+        ]),
+        ("Vignette", [
+            ("color", 1, "{r: 0.02, g: 0.03, b: 0.05, a: 1}"),
+            ("center", 1, "{x: 0.5, y: 0.5}"),
+            ("intensity", 1, "0.34"),
+            ("smoothness", 1, "0.45"),
+            ("rounded", 0, "0"),
+        ]),
+        ("FilmGrain", [
+            ("type", 1, "1"),
+            ("intensity", 1, "0.22"),
+            ("response", 1, "0.8"),
+            ("texture", 0, "{fileID: 0}"),
+        ]),
+        ("ColorAdjustments", [
+            ("postExposure", 1, "0.15"),
+            ("contrast", 1, "12"),
+            ("colorFilter", 0, "{r: 1, g: 1, b: 1, a: 1}"),
+            ("hueShift", 0, "0"),
+            ("saturation", 1, "-14"),
+        ]),
+    ]
+
+    comp_ids = [11410000 + i for i in range(len(components))]
+    lines = [f"  components:"]
+    lines += [f"  - {{fileID: {cid}}}" for cid in comp_ids]
+    profile_body = f"""  m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {{fileID: 0}}
   m_PrefabInstance: {{fileID: 0}}
   m_PrefabAsset: {{fileID: 0}}
+  m_GameObject: {{fileID: 0}}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {{fileID: 11500000, guid: {VOLUME_PROFILE_SCRIPT_GUID}, type: 3}}
   m_Name: {name}
   m_EditorClassIdentifier: 
-  components: []
-  m_Comment:
-    m_OverrideState: 1
-    m_Value: "Chhalawa Phase-2 look: {abs(temperature):.0f}K cold white balance, lifted toe, soft vignette."
-  m_Tonemapping:
-    active: 1
-    m_OverrideState: 1
-    m_Mode:
-      m_OverrideState: 1
-      m_Value: 2
-  m_WhiteBalance:
-    active: 1
-    m_OverrideState: 1
-    m_Temperature:
-      m_OverrideState: 1
-      m_Value: {temperature}
-    m_Tint:
-      m_OverrideState: 1
-      m_Value: 4
-  m_Bloom:
-    active: 1
-    m_OverrideState: 1
-    m_Threshold:
-      m_OverrideState: 1
-      m_Value: 1.05
-    m_Intensity:
-      m_OverrideState: 1
-      m_Value: 0.55
-    m_Scatter:
-      m_OverrideState: 1
-      m_Value: 0.72
-    m_Tint:
-      m_OverrideState: 1
-      m_Value: {{r: 0.85, g: 0.9, b: 1, a: 1}}
-  m_Vignette:
-    active: 1
-    m_OverrideState: 1
-    m_Color:
-      m_OverrideState: 1
-      m_Value: {{r: 0.02, g: 0.03, b: 0.05, a: 1}}
-    m_Center:
-      m_OverrideState: 1
-      m_Value: {{x: 0.5, y: 0.5}}
-    m_Intensity:
-      m_OverrideState: 1
-      m_Value: 0.34
-    m_Smoothness:
-      m_OverrideState: 1
-      m_Value: 0.45
-  m_FilmGrain:
-    active: 1
-    m_OverrideState: 1
-    m_Type:
-      m_OverrideState: 1
-      m_Value: 1
-    m_Intensity:
-      m_OverrideState: 1
-      m_Value: 0.22
-    m_Response:
-      m_OverrideState: 1
-      m_Value: 0.8
-  m_ColorAdjustments:
-    active: 1
-    m_OverrideState: 1
-    m_PostExposure:
-      m_OverrideState: 1
-      m_Value: 0.15
-    m_Contrast:
-      m_OverrideState: 1
-      m_Value: 12
-    m_Saturation:
-      m_OverrideState: 1
-      m_Value: -14
-  m_Fog:
-    active: 1
-    m_OverrideState: 1
-    m_Color:
-      m_OverrideState: 1
-      m_Value: {{r: 0.68, g: 0.74, b: 0.82, a: 1}}
-    m_Mode:
-      m_OverrideState: 1
-      m_Value: 1
-    m_Density:
-      m_OverrideState: 1
-      m_Value: {0.045 if snow else 0.018}
-    m_MaxDensity:
-      m_OverrideState: 1
-      m_Value: 0.25"""
-    return header() + doc(CLASS_MONO_BEHAVIOUR, 11400000, body)
+{chr(10).join(lines)}
+"""
+    docs = [doc(CLASS_MONO_BEHAVIOUR, 11400000, profile_body)]
+
+    for cid, (comp_name, params) in zip(comp_ids, components):
+        param_yaml = "\n".join(
+            f"  {field}:\n    m_OverrideState: {state}\n    m_Value: {value}"
+            for field, state, value in params)
+        comp_body = f"""  m_ObjectHideFlags: 3
+  m_CorrespondingSourceObject: {{fileID: 0}}
+  m_PrefabInstance: {{fileID: 0}}
+  m_PrefabAsset: {{fileID: 0}}
+  m_GameObject: {{fileID: 0}}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {{fileID: 11500000, guid: {VOLUME_COMPONENT_GUIDS[comp_name]}, type: 3}}
+  m_Name: {comp_name}
+  m_EditorClassIdentifier: 
+  active: 1
+{param_yaml}
+"""
+        docs.append(doc(CLASS_MONO_BEHAVIOUR, cid, comp_body))
+
+    return header() + "\n".join(docs)
 
 
 # ── scenes ────────────────────────────────────────────────────────────────────────────────
@@ -567,9 +595,10 @@ def zone_scene(layout: dict, registry_guid: str, builder_script_guid: str, trigg
         next_id += value
         return next_id
 
-    # Root + ZoneRoot + Content
+    # Root + ZoneRoot + Content + the global volume host
     root_go, root_tf = new(), new()
     content_go, content_tf = new(), new()
+    volume_go, volume_tf, volume_comp = new(), new(), new()
     docs.append(doc(CLASS_GAMEOBJECT, root_go, f"""  m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {{fileID: 0}}
   m_PrefabInstance: {{fileID: 0}}
@@ -599,6 +628,7 @@ def zone_scene(layout: dict, registry_guid: str, builder_script_guid: str, trigg
   m_ConstrainProportionsScale: 0
   m_Children:
   - {{fileID: {content_tf}}}
+  - {{fileID: {volume_tf}}}
   m_Father: {{fileID: 0}}
   m_LocalEulerAnglesHint: {{x: 0, y: 0, z: 0}}"""))
     docs.append(doc(CLASS_TRANSFORM, content_tf, f"""  m_ObjectHideFlags: 0
@@ -778,6 +808,51 @@ def zone_scene(layout: dict, registry_guid: str, builder_script_guid: str, trigg
   m_ShadowRadius: 0
   m_ShadowAngle: 0"""))
 
+    # Global volume: binds the scene to the authored profile (ExteriorSnow / DhabaInterior).
+    docs.append(doc(CLASS_GAMEOBJECT, volume_go, f"""  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {{fileID: 0}}
+  m_PrefabInstance: {{fileID: 0}}
+  m_PrefabAsset: {{fileID: 0}}
+  serializedVersion: 6
+  m_Component:
+  - component: {{fileID: {volume_tf}}}
+  - component: {{fileID: {volume_comp}}}
+  m_Layer: 0
+  m_Name: Volume_Global
+  m_TagString: Untagged
+  m_Icon: {{fileID: 0}}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1"""))
+    docs.append(doc(CLASS_TRANSFORM, volume_tf, f"""  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {{fileID: 0}}
+  m_PrefabInstance: {{fileID: 0}}
+  m_PrefabAsset: {{fileID: 0}}
+  m_GameObject: {{fileID: {volume_go}}}
+  serializedVersion: 2
+  m_LocalRotation: {{x: 0, y: 0, z: 0, w: 1}}
+  m_LocalPosition: {{x: 0, y: 0, z: 0}}
+  m_LocalScale: {{x: 1, y: 1, z: 1}}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {{fileID: {root_tf}}}
+  m_LocalEulerAnglesHint: {{x: 0, y: 0, z: 0}}"""))
+    docs.append(doc(CLASS_MONO_BEHAVIOUR, volume_comp, f"""  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {{fileID: 0}}
+  m_PrefabInstance: {{fileID: 0}}
+  m_PrefabAsset: {{fileID: 0}}
+  m_GameObject: {{fileID: {volume_go}}}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {{fileID: 11500000, guid: {VOLUME_SCRIPT_GUID}, type: 3}}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  sharedProfile: {{fileID: 11400000, guid: {profile_guid}, type: 3}}
+  isGlobal: 1
+  priority: 0
+  blendDistance: 1
+  weight: 1"""))
+
     # Scene settings docs so the scene loads with the slice look and no baked data.
     docs.append(doc(104, 1, f"""  m_ObjectHideFlags: 0
   serializedVersion: 10
@@ -808,6 +883,63 @@ def zone_scene(layout: dict, registry_guid: str, builder_script_guid: str, trigg
   m_UseRadianceAmbientProbe: 0"""))
 
     return header() + "\n".join(docs)
+
+
+# ── registry ──────────────────────────────────────────────────────────────────────────────
+
+
+def generate_registry(dry_run: bool) -> list[str]:
+    """Writes ZoneAssetRegistry.asset — the asset every generated zone scene references.
+
+    Mirrors the editor-side bridge (`ZoneAssetRegistryBuilder.Rebuild`): one entry per prefab
+    index row, `lodPrefabs` pointing at the LOD prefab when the row has one (root GameObject
+    fileID 1000) with the shipped screen heights, otherwise at the plain prefab with no
+    heights, and no physics material. The asset GUID is path-derived (see `guid_for`), so the
+    placeholder `.meta` the scenes already reference is the same GUID.
+    """
+    index_path = PREFABS / "prefab_index.json"
+    if not index_path.exists():
+        return []
+    index = json.loads(index_path.read_text(encoding="utf-8"))
+    script_guid = guid_for("Assets/_Project/Scripts/World/Runtime/Streaming/ZoneAssetRegistry.cs")
+
+    entries = []
+    for item in sorted(index["prefabs"], key=lambda row: row["assetId"]):
+        use_lod = bool(item.get("lodPrefab"))
+        prefab_guid = guid_for(item["lodPrefab"] if use_lod else item["prefab"])
+        if use_lod:
+            heights = "\n".join(f"    - {h}" for h in (item.get("screenHeights") or [0.55, 0.18, 0.02]))
+            heights_yaml = f"\n{heights}"
+        else:
+            heights_yaml = " []"
+        entries.append(
+            f"  - assetId: {item['assetId']}\n"
+            f"    lodPrefabs:\n"
+            f"    - {file_ref(prefab_guid, 1000)}\n"
+            f"    lodScreenHeights:{heights_yaml}\n"
+            f"    physicsMaterial: {{fileID: 0}}"
+        )
+
+    body = f"""  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {{fileID: 0}}
+  m_PrefabInstance: {{fileID: 0}}
+  m_PrefabAsset: {{fileID: 0}}
+  m_GameObject: {{fileID: 0}}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {{fileID: 11500000, guid: {script_guid}, type: 3}}
+  m_Name: ZoneAssetRegistry
+  m_EditorClassIdentifier: 
+  entries:
+{chr(10).join(entries)}
+"""
+    path = PREFABS / "ZoneAssetRegistry.asset"
+    written = [rel(path)]
+    if not dry_run:
+        path.write_text(header() + doc(CLASS_MONO_BEHAVIOUR, 11400000, body), encoding="utf-8")
+    return written
+
+
 
 
 # ── driver ────────────────────────────────────────────────────────────────────────────────
@@ -939,13 +1071,17 @@ def generate_scenes(dry_run: bool) -> list[str]:
     written = []
     SCENES.mkdir(parents=True, exist_ok=True)
     registry_guid = guid_for("Assets/_Project/Prefabs/World/ZoneAssetRegistry.asset")
+    profiles = {
+        "Ch01_Dhaba": "VP_Chhalawa_DhabaInterior",
+    }
+    default_profile = "VP_Chhalawa_ExteriorSnow"
     # Script references: the .cs files' GUIDs are derived from their repo-relative paths.
     builder_guid = guid_for("Assets/_Project/Scripts/World/Runtime/Streaming/LevelBuilder.cs")
     trigger_guid = guid_for("Assets/_Project/Scripts/World/Runtime/Streaming/ZoneTrigger.cs")
-    profile_guid = guid_for("Assets/_Project/Settings/URP/VP_Chhalawa_ExteriorSnow.asset")
-
     for layout_path in sorted(CHAPTERS.glob("Ch01_*.layout.json")):
         layout = json.loads(layout_path.read_text(encoding="utf-8"))
+        profile_name = profiles.get(layout["scene"], default_profile)
+        profile_guid = guid_for(f"Assets/_Project/Settings/URP/{profile_name}.asset")
         scene_path = SCENES / f"{layout['scene']}.unity"
         written.append(rel(scene_path))
         if not dry_run:
@@ -975,19 +1111,34 @@ def ensure_referenced_metas(dry_run: bool) -> list[str]:
             write_meta(placeholder, "ScriptableObjectImporter")
     targets = (
         [(p, "MonoScript") for p in (REPO / "Assets/_Project/Scripts").rglob("*.cs")]
+        + [(p, "MonoScript") for p in (REPO / "Assets/_Project/Tests").rglob("*.cs")]
+        + [(p, "AssemblyDefinitionImporter") for p in (REPO / "Assets/_Project").rglob("*.asmdef")]
         + [(p, "TextScriptImporter") for p in (REPO / "Assets/_Project/Content").rglob("*.json")]
+        + [(p, "TextScriptImporter") for p in (REPO / "Assets/_Project/Art").rglob("*.json")]
         + [(p, "DefaultImporter") for p in (REPO / "Assets/_Project/Art/Materials").glob("*.mat")]
         + [(p, "DefaultImporter") for p in (REPO / "Assets/_Project/Art").rglob("*.obj")]
         + [(p, "DefaultImporter") for p in (REPO / "Assets/_Project/Art/Textures").rglob("*.png")]
         + [(p, "DefaultImporter") for p in (REPO / "Assets/_Project/Art/VFX/Shaders").rglob("*.shader")]
     )
+    # Folder metas live *beside* the directory (`X.meta`), never inside it as `X/.meta`.
+    for folder in sorted((REPO / "Assets").rglob("*")):
+        if folder.is_dir():
+            targets.append((folder, "Folder"))
     for path, importer in targets:
-        meta = Path(str(path) + ".meta")
+        if importer == "Folder":
+            meta = path.parent / (path.name + ".meta")
+            meta_rel = rel(meta)
+        else:
+            meta = Path(str(path) + ".meta")
+            meta_rel = rel(meta)
         if meta.exists():
             continue
-        written.append(rel(meta))
+        written.append(meta_rel)
         if not dry_run:
-            write_meta(rel(path), importer)
+            if importer == "Folder":
+                write_meta(path.as_posix(), "Folder")
+            else:
+                write_meta(rel(path), importer)
     return written
 
 
@@ -998,6 +1149,7 @@ def main() -> int:
 
     written: list[str] = []
     written += generate_prefabs(args.dry_run)
+    written += generate_registry(args.dry_run)
     written += generate_settings(args.dry_run)
     written += generate_scenes(args.dry_run)
     written += ensure_referenced_metas(args.dry_run)

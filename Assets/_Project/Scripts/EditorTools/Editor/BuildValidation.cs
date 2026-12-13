@@ -154,6 +154,10 @@ namespace Chhalawa.EditorTools
 
         static CheckResult CheckAddressableGroups()
         {
+            if (!Directory.Exists("Assets/_Project/Addressables"))
+                return Fail("addressables", "Assets/_Project/Addressables does not exist yet; "
+                            + "the Addressables group setup is pending editor-side work.");
+
             var groups = Directory.GetFiles("Assets/_Project/Addressables", "*.asset", SearchOption.AllDirectories);
             if (groups.Length == 0)
                 return Fail("addressables", "No addressable group assets found under Assets/_Project/Addressables.");

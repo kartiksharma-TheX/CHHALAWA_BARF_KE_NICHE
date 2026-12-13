@@ -84,6 +84,60 @@ def collect_guids() -> dict[str, str]:
     return guids
 
 
+def check_script_bindings(report: Report) -> None:
+    """Every MonoBehaviour doc (!u!114) must carry m_Script.
+
+    A generated ScriptableObject without m_Script loads as a missing script in the editor —
+    the URP pipeline asset, the volume profiles and the registry all hit this once. The YAML
+    still parses, so this is a binding check, not a syntax one.
+    """
+    problems = 0
+    checked = 0
+    for directory in GENERATED_DIRS:
+        if not directory.exists():
+            continue
+        for path in directory.iterdir():
+            if path.suffix not in {".unity", ".prefab", ".asset"}:
+                continue
+            text = path.read_text(encoding="utf-8")
+            docs = re.split(r"^--- !u!\d+", text, flags=re.MULTILINE)[1:]
+            for index, body in enumerate(docs, start=1):
+                # the split consumed the `--- !u!<class>` prefix; what is left starts with
+                # the fileID line followed by the MonoBehaviour mapping.
+                if not re.match(r"\s*&\S+\s*\nMonoBehaviour:", body):
+                    continue
+                checked += 1
+                if "m_Script:" not in body.split("---")[0]:
+                    problems += 1
+                    report.failed(
+                        "script-bindings",
+                        f"MonoBehaviour document #{index} has no m_Script; Unity will load it "
+                        f"as a missing script.",
+                        file=rel(path))
+    if checked == 0:
+        report.failed("script-bindings", "No MonoBehaviour documents found to check.")
+    elif problems == 0:
+        report.passed("script-bindings",
+                      f"All {checked} MonoBehaviour documents carry their m_Script binding.")
+
+
+# MonoScript guids that live in Unity's own packages (verified against Unity-Technologies/Graphics
+# and needle-mirror/com.unity.ai.navigation on GitHub) — they have no .meta in this repo, but a
+# generated asset referencing them is exactly right.
+PACKAGE_SCRIPT_GUIDS = {
+    "bf2edee5c58d82540a51f03df9d42094",  # UniversalRenderPipelineAsset.cs
+    "de640fe3d0db1804a85f9fc8f5cadab6",  # UniversalRendererData.cs
+    "d7fd9488000d3734a9e00ee676215985",  # VolumeProfile.cs
+    "172515602e62fb746b5d573b38a5fe58",  # Volume.cs
+    "0b2db86121404754db890f4c8dfe81b2",  # Bloom.cs
+    "899c54efeace73346a0a16faa3afe726",  # Vignette.cs
+    "221518ef91623a7438a71fef23660601",  # WhiteBalance.cs
+    "97c23e3b12dc18c42a140437e53d3951",  # Tonemapping.cs
+    "66f335fb1ffd8684294ad653bf1c7564",  # ColorAdjustments.cs
+    "29fa0085f50d5e54f8144f766051a691",  # FilmGrain.cs
+}
+
+
 def check_guid_integrity(report: Report) -> None:
     guids = collect_guids()
     duplicates = defaultdict(list)
@@ -108,7 +162,7 @@ def check_guid_integrity(report: Report) -> None:
             if path.suffix not in {".unity", ".prefab", ".asset"}:
                 continue
             for guid in re.findall(r"guid: ([0-9a-f]{32})", path.read_text(encoding="utf-8")):
-                if guid not in guids and guid not in builtin:
+                if guid not in guids and guid not in builtin and guid not in PACKAGE_SCRIPT_GUIDS:
                     unresolved.append((rel(path), guid))
 
     for path, guid in unresolved[:10]:
@@ -382,6 +436,7 @@ def check_no_placeholders(report: Report) -> None:
 def main() -> Report:
     report = Report("G1-assets")
     check_yaml(report)
+    check_script_bindings(report)
     check_guid_integrity(report)
     check_layout_coverage(report)
     check_interaction_coverage(report)

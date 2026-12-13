@@ -1,0 +1,109 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6fc170d1ad3f230d492abd3341fb6560, type: 3}
+  m_Name: ZoneAssetRegistry
+  m_EditorClassIdentifier: 
+  entries:
+  - assetId: SM_Bus
+    lodPrefabs:
+    - {fileID: 1000, guid: c290a3d00372325318532174104f5fc4, type: 3}
+    lodScreenHeights: []
+    physicsMaterial: {fileID: 0}
+  - assetId: SM_Deodar_Himalayan_LOD0
+    lodPrefabs:
+    - {fileID: 1000, guid: b56d6d1f634fc0aab12f4e50755fdca4, type: 3}
+    lodScreenHeights:
+    - 0.55
+    - 0.18
+    - 0.02
+    physicsMaterial: {fileID: 0}
+  - assetId: SM_Deodar_Himalayan_LOD1
+    lodPrefabs:
+    - {fileID: 1000, guid: b56d6d1f634fc0aab12f4e50755fdca4, type: 3}
+    lodScreenHeights:
+    - 0.55
+    - 0.18
+    - 0.02
+    physicsMaterial: {fileID: 0}
+  - assetId: SM_Deodar_Himalayan_LOD2
+    lodPrefabs:
+    - {fileID: 1000, guid: b56d6d1f634fc0aab12f4e50755fdca4, type: 3}
+    lodScreenHeights:
+    - 0.55
+    - 0.18
+    - 0.02
+    physicsMaterial: {fileID: 0}
+  - assetId: SM_Dhaba
+    lodPrefabs:
+    - {fileID: 1000, guid: b7926d839f5b198e5626a652d4e86f76, type: 3}
+    lodScreenHeights: []
+    physicsMaterial: {fileID: 0}
+  - assetId: SM_Mansion
+    lodPrefabs:
+    - {fileID: 1000, guid: 35f8e5116992b8734bb880e716d48630, type: 3}
+    lodScreenHeights: []
+    physicsMaterial: {fileID: 0}
+  - assetId: SM_PropBukhari
+    lodPrefabs:
+    - {fileID: 1000, guid: 9f6402e54bc0976989063fb3920868ff, type: 3}
+    lodScreenHeights: []
+    physicsMaterial: {fileID: 0}
+  - assetId: SM_PropCrate
+    lodPrefabs:
+    - {fileID: 1000, guid: ba997a28e6d30a889aadb6987a287581, type: 3}
+    lodScreenHeights: []
+    physicsMaterial: {fileID: 0}
+  - assetId: SM_PropDiya
+    lodPrefabs:
+    - {fileID: 1000, guid: 8d24053fb0719a4e7503f753b7fe7bb6, type: 3}
+    lodScreenHeights: []
+    physicsMaterial: {fileID: 0}
+  - assetId: SM_PropFootprint
+    lodPrefabs:
+    - {fileID: 1000, guid: 3b69230f833d9c011c53160ac550836c, type: 3}
+    lodScreenHeights: []
+    physicsMaterial: {fileID: 0}
+  - assetId: SM_PropIcicles
+    lodPrefabs:
+    - {fileID: 1000, guid: 8bcaa89a69b41a752dfe61540cabbd14, type: 3}
+    lodScreenHeights: []
+    physicsMaterial: {fileID: 0}
+  - assetId: SM_PropLantern
+    lodPrefabs:
+    - {fileID: 1000, guid: 5c283b66d7292b0c560608363b35c423, type: 3}
+    lodScreenHeights: []
+    physicsMaterial: {fileID: 0}
+  - assetId: SM_PropPocketRadio
+    lodPrefabs:
+    - {fileID: 1000, guid: 0e9f8ffa0128e463974e0227bba8adb7, type: 3}
+    lodScreenHeights: []
+    physicsMaterial: {fileID: 0}
+  - assetId: SM_PropShrine
+    lodPrefabs:
+    - {fileID: 1000, guid: 22acf9fb2428a78ee3334cbacc731e0b, type: 3}
+    lodScreenHeights: []
+    physicsMaterial: {fileID: 0}
+  - assetId: SM_PropSnowbank
+    lodPrefabs:
+    - {fileID: 1000, guid: b88b19c12a73e3ff1a57c8a61bbef897, type: 3}
+    lodScreenHeights: []
+    physicsMaterial: {fileID: 0}
+  - assetId: SM_PropTrunk
+    lodPrefabs:
+    - {fileID: 1000, guid: 13099739c4d908887f5325276f283583, type: 3}
+    lodScreenHeights: []
+    physicsMaterial: {fileID: 0}
+  - assetId: SM_Roadblock
+    lodPrefabs:
+    - {fileID: 1000, guid: d012ef9b157c6ceaa096bb1cf7b54ed3, type: 3}
+    lodScreenHeights: []
+    physicsMaterial: {fileID: 0}

@@ -140,15 +140,6 @@ namespace Chhalawa.Audio
         }
     }
 
-    /// <summary>Marks a collider's surface identity for footsteps, snow deformation and reverb choice.</summary>
-    public sealed class SurfaceTag : MonoBehaviour
-    {
-        [SerializeField] SurfaceKind surface = SurfaceKind.Snow;
-        public SurfaceKind Surface => surface;
-
-        public void SetSurface(SurfaceKind kind) => surface = kind;
-    }
-
     /// <summary>Central layer indices. Must stay in sync with ProjectSettings/TagManager.asset.</summary>
     public static class LayerIds
     {
