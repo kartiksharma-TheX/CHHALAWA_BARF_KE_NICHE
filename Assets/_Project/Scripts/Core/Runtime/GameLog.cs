@@ -3,6 +3,8 @@
 using System;
 using System.Diagnostics;
 using UnityEngine;
+// System.Diagnostics also ships a Debug class - pin the Unity one (CS0104).
+using Debug = UnityEngine.Debug;
 
 namespace Chhalawa.Core
 {
