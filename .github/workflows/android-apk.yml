@@ -1,0 +1,72 @@
+name: Build Android APK
+
+# Phone-only path: no computer or local Unity needed. Everything runs on a
+# GitHub-hosted runner. Requires two repo secrets (Settings -> Secrets and
+# variables -> Actions): UNITY_EMAIL + UNITY_PASSWORD of a free Unity account.
+# Personal licensing uses game-ci's licensing-client strategy (game-ci/cli#246):
+# no .ulf license file is needed (Unity removed manual Personal activation).
+on:
+  workflow_dispatch:
+
+# One Unity Personal seat per account - serialize builds, never cancel mid-run
+# (cancelling risks leaking the seat until it times out).
+concurrency:
+  group: unity-android-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build APK (Unity 6, Android 10+)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Preflight - license secrets present?
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          if [ -z "$UNITY_EMAIL" ] || [ -z "$UNITY_PASSWORD" ]; then
+            echo "::error::UNITY_EMAIL / UNITY_PASSWORD secrets are not set. In the repo: Settings -> Secrets and variables -> Actions -> New repository secret (free Unity account email + password)."
+            exit 1
+          fi
+          echo "License secrets found."
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # The Unity 6 Android editor image is ~9 GB compressed; the runner only
+      # has ~14 GB free by default. GameCI recommends this for Android builds.
+      - name: Free disk space
+        uses: jlumbroso/free-disk-space@v1
+        with:
+          tool-cache: false
+          large-packages: false
+          docker-images: true
+          swap: true
+
+      - name: Cache Unity Library
+        uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-android-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: |
+            Library-android-
+
+      - name: Build APK (Chhalawa.EditorTools.AndroidBuild.PerformBuild)
+        uses: game-ci/unity-builder@v6
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          targetPlatform: Android
+          unityVersion: auto # reads ProjectSettings/ProjectVersion.txt (6000.3.30f1)
+          buildMethod: Chhalawa.EditorTools.AndroidBuild.PerformBuild
+          manualExit: 'true' # our build method calls EditorApplication.Exit itself
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: chhalawa-barf-ke-niche-apk
+          path: Builds/*.apk
+          if-no-files-found: error

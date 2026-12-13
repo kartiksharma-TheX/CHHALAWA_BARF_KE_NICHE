@@ -51,6 +51,7 @@ Unity 6000.3 editor only to execute:
 | Item | How |
 | --- | --- |
 | **Android APK (10+, API 29)** | `Chhalawa/Build/Android APK` menu, or `Unity -batchmode -quit -projectPath . -executeMethod Chhalawa.EditorTools.AndroidBuild.PerformBuild` → `Builds/chhalawa-barf-ke-niche.apk` |
+| **Android APK from your phone** (no computer) | Actions → **Build Android APK** → run the workflow → download the `chhalawa-barf-ke-niche-apk` artifact |
 | NavMesh bake (4 zone scenes) | `Chhalawa/World/Bake NavMesh Surfaces` menu, or `Unity -batchmode -executeMethod Chhalawa.EditorTools.NavMeshBaker.BakeBatch` |
 | Full editor validation | `Chhalawa/Validation/Run Full Validation` (`BuildValidation.RunBatch` for CI) |
 | Addressables group setup | pending — the validation reports it instead of crashing |
@@ -66,7 +67,35 @@ SDK/NDK/JDK open via *Unity Hub → Install Modules*); the signed `.apk` lands i
 
 Building the APK requires the Unity Editor itself — it cannot be produced inside the
 headless gate sandbox (no Unity download/license there). Everything else about the build is
-verified headlessly.
+verified headlessly. If you have **no computer at all**, use the CI path below: a
+GitHub-hosted runner runs the real Unity editor and hands you the APK.
+
+### No computer? Build the APK from your phone
+
+The **Build Android APK** workflow builds the exact same APK (same
+`AndroidBuild.PerformBuild` method) on a GitHub-hosted runner — only a phone browser is
+needed. One-time setup:
+
+1. Create a **free Unity account** at [id.unity.com](https://id.unity.com) (email + password).
+   Do **not** enable two-factor authentication on it — headless CI activation cannot answer 2FA.
+2. In this repo: **Settings → Secrets and variables → Actions → New repository secret**, add both:
+   - `UNITY_EMAIL` — the Unity account email
+   - `UNITY_PASSWORD` — the Unity account password
+3. Make sure the workflow file is on `main` (GitHub only lists workflows from the default
+   branch).
+
+Then, for every build:
+
+1. **Actions → Build Android APK → Run workflow** (branch `main`) → **Run workflow**.
+2. Wait (~20–40 min the first time — it pulls a ~9 GB Unity editor image; later runs are
+   faster thanks to the `Library` cache).
+3. Open the finished run → **Artifacts → `chhalawa-barf-ke-niche-apk`** → download the zip →
+   open it → tap `chhalawa-barf-ke-niche.apk` → **Install** (allow "Install unknown apps"
+   for your browser/Files when asked).
+
+Notes: builds run one at a time so the single free Unity Personal seat is never
+double-booked, and the seat is released automatically when the run ends. The APK is
+debug-signed and targets Android 10+ (API 29), ARMv7+ARM64.
 
 ## Status
 
