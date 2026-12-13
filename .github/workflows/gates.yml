@@ -1,0 +1,25 @@
+name: gates
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install gate dependencies
+        run: pip install -r requirements.txt
+      - name: Run every gate
+        run: python3 Tools/gates/run_all.py
+      - name: Upload the committed report shape as an artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gates-report
+          path: Gates/

@@ -59,7 +59,11 @@ namespace Chhalawa.Core.Localization
             if (!JsonValue.TryParse(json, out var root, out var parseError))
             {
                 error = parseError;
-                return Empty();
+                // Invalid JSON yields null (not an empty table): callers distinguish "unreadable
+                // input" from "valid table with no entries" — see BrokenJsonFailsWithAnErrorMessage
+                // versus CorruptTextTableFallsBackToEmptyAndReportsAnError. TryLoadFromJson checks
+                // `error` before touching the table, so it never dereferences this null.
+                return null;
             }
 
             var keys = root["keys"];

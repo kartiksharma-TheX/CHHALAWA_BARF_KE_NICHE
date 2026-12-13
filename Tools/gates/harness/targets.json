@@ -34,12 +34,27 @@
     "JsonSerializer",
     "JsonParser",
     "JsonParseException",
-    "GameLog"
+    "GameLog",
+    "SaveService",
+    "SaveGameData",
+    "SaveFileBackend",
+    "InMemorySaveBackend",
+    "ISaveBackend",
+    "SaveEnvelope",
+    "SaveOutcome",
+    "LoadOutcome",
+    "SaveSlotKind",
+    "SaveResult",
+    "LoadResult",
+    "SaveSlotInfo",
+    "EventBus",
+    "SaveCompletedEvent",
+    "CheckpointReachedEvent"
   ],
   "knownLimits": [
     "No colliders, scenes, transforms or MonoBehaviour lifecycle: those tests are Unity Test Runner only.",
     "No Input System: input rebinding and touch mirroring tests are deferred.",
-    "Save/load suites need the file system and are deferred to Unity Test Runner.",
-    "JSON-DOM translation covers the subset the settings/text tables use; save-game envelopes are deferred."
+    "Save/load runs headlessly against InMemorySaveBackend; only FileSaveBackend's disk I/O (FileStream, File.Replace) is Unity/platform territory.",
+    "JSON-DOM translation covers the subset the settings/text tables and save-game envelopes use."
   ]
 }

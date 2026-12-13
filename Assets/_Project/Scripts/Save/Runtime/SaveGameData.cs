@@ -240,7 +240,10 @@ namespace Chhalawa.Save
             data.gameVersion = json.GetString("gameVersion");
             data.buildGuid = json.GetString("buildGuid");
             data.playtimeSeconds = json.GetFloat("playtime");
-            data.slotKind = (SaveSlotKind)json.GetInt("slotKind", (int)SlotKind);
+            // The fallback mirrors the field initialiser (`slotKind = SaveSlotKind.Manual`): a save
+            // written before the key existed loads as a manual slot. The bare `SlotKind` this
+            // replaced does not resolve anywhere in the project and would not compile.
+            data.slotKind = (SaveSlotKind)json.GetInt("slotKind", (int)SaveSlotKind.Manual);
             data.saveReason = json.GetString("reason", "load");
             data.player = PlayerSaveState.FromJson(json["player"]);
             data.narrative = NarrativeSaveState.FromJson(json["narrative"]);

@@ -8,6 +8,7 @@ scenes, rendering or Input System are marked [UnityOnly] and are executed by Uni
 from __future__ import annotations
 
 import math
+from datetime import datetime, timezone
 
 
 class Vector3:
@@ -245,7 +246,7 @@ class Mathf:
     def Min(*args): return min(args)
 
     @staticmethod
-    def Sign(v): return 1.0 if v >= 0 else -1.0
+    def Sign(v): return (v > 0) - (v < 0)  # C# Math.Sign: -1/0/1, int-typed
 
     @staticmethod
     def Sqrt(v): return math.sqrt(max(0.0, v))
@@ -374,14 +375,10 @@ def CS_new_object(cls, *args, **kwargs):
     if len(args) == 1 and isinstance(args[0], dict) and not kwargs:
         kwargs, args = args[0], ()
     if not args and getattr(cls, "_CS_STRUCT", False):
-        import copy
-        instance = cls.__new__(cls)
-        for field in getattr(cls, "_CS_FIELDS", []):
-            default = getattr(cls, field, None)
-            if isinstance(default, (int, float, bool, str, type(None))):
-                setattr(instance, field, default)
-            else:
-                setattr(instance, field, copy.copy(default))
+        # Field initialisers live in __init__ (they used to be class attributes, which is what
+        # this function copied from). Running the parameterless constructor is now both the
+        # correct and the simpler way to produce a zeroed/initialised struct.
+        instance = cls()
     else:
         instance = cls(*args) if args else cls()
     for key, value in kwargs.items():
@@ -515,7 +512,12 @@ def CS_hash_add(collection, item):
 
 
 def CS_remove(collection, item):
-    """`list.Remove`/`HashSet.Remove` return whether the item was there."""
+    """`list.Remove`/`HashSet.Remove`/`Dictionary.Remove` return whether the item was there."""
+    if isinstance(collection, dict):
+        if item in collection:
+            del collection[item]
+            return True
+        return False
     try:
         collection.remove(item)
         return True
@@ -529,15 +531,146 @@ def CS_set(target, attribute, value):
     return value
 
 
-def CS_to_string(value):
-    """C# `value.ToString()`: invariant, and `None` for a null reference is not reachable."""
+def CS_to_string(value, fmt=None):
+    """C# `value.ToString([format, culture])`: invariant, None -> empty string.
+
+    `fmt` covers the subset the project uses: hex with width (`x16`, `x4`), roundtrip `R`,
+    and decimal `0.###` / `0.#` (the number of `#` after the dot is the precision).
+    """
     if value is None:
         return ""
     if isinstance(value, bool):
         return "True" if value else "False"
-    if isinstance(value, float) and value == int(value):
-        return str(int(value))
+    if fmt is None:
+        if isinstance(value, float) and value == int(value):
+            return str(int(value))
+        return str(value)
+    fmt = fmt.strip()
+    if fmt[:1] in ("x", "X") and fmt[1:].isdigit():
+        width = int(fmt[1:])
+        digits = int(value)
+        return f"{digits:0{width}{'X' if fmt[0] == 'X' else 'x'}}"
+    if fmt == "R":
+        if isinstance(value, float):
+            return repr(int(value)) if value == int(value) else repr(value)
+        return str(value)
+    if fmt.startswith("0."):
+        precision = fmt.count("#")
+        if isinstance(value, float):
+            return f"{value:.{precision}f}".rstrip("0").rstrip(".") if precision else f"{value:.0f}"
+        return str(value)
     return str(value)
+
+
+# ── BCL shims used by the save/settings paths ────────────────────────────────────────────────
+
+class _NumberStyles:
+    """`System.Globalization.NumberStyles`: only identity matters to the shims below."""
+    Integer = "integer"
+    Float = "float"
+    HexNumber = "hex"
+    Number = "number"
+    Any = "any"
+
+
+NumberStyles = _NumberStyles()
+
+
+class _CultureInfo:
+    """`System.Globalization.CultureInfo`: only the invariant member is referenced."""
+    InvariantCulture = "invariant"
+
+
+CultureInfo = _CultureInfo()
+
+
+def CS_try_parse_int(s, styles=None, culture=None):
+    """C# `int/long/... .TryParse(s, [styles, culture], out v)` -> (ok, value)."""
+    if s is None:
+        return False, 0
+    try:
+        text = str(s).strip()
+        if not text:
+            return False, 0
+        base = 16 if styles == NumberStyles.HexNumber else 10
+        return True, int(text, base)
+    except (ValueError, OverflowError):
+        return False, 0
+
+
+def CS_try_parse_float(s, styles=None, culture=None):
+    """C# `float/double .TryParse(s, [styles, culture], out v)` -> (ok, value)."""
+    if s is None:
+        return False, 0.0
+    try:
+        text = str(s).strip()
+        if not text:
+            return False, 0.0
+        return True, float(text)
+    except (ValueError, OverflowError):
+        return False, 0.0
+
+
+class _Utf8Encoding:
+    """`Encoding.UTF8`: byte counts and bytes for the save envelope's length/checksum header."""
+    def GetBytes(self, s):
+        return (s or "").encode("utf-8")
+
+    def GetByteCount(self, s):
+        return len((s or "").encode("utf-8"))
+
+
+class _Encoding:
+    UTF8 = _Utf8Encoding()
+
+
+Encoding = _Encoding()
+
+
+class UTF8Encoding:
+    """`new UTF8Encoding(false)` in the disk backend: same UTF-8 behaviour, no BOM."""
+    def __init__(self, encoder_should_emit_utf8_identifier=True):
+        pass
+
+    def GetBytes(self, s):
+        return (s or "").encode("utf-8")
+
+    def GetByteCount(self, s):
+        return len((s or "").encode("utf-8"))
+
+
+class _FieldInfo:
+    """`FieldInfo` for `typeof(T).GetFields(...)` — Name/GetValue/SetValue over a public field."""
+
+    def __init__(self, name):
+        self.Name = name
+
+    def GetValue(self, obj):
+        return getattr(obj, self.Name, None)
+
+    def SetValue(self, obj, value):
+        setattr(obj, self.Name, value)
+
+
+def CS_ref_equals(a, b):
+    """`object.ReferenceEquals` — the same reference test as Python's `is`."""
+    return a is b
+
+
+def CS_get_fields(cls):
+    """The public instance fields of a translated type, as FieldInfo descriptors."""
+    return [_FieldInfo(name) for name in getattr(cls, "_CS_FIELDS", [])]
+
+
+class _UtcNow:
+    """`DateTimeOffset.UtcNow.ToUnixTimeSeconds()` — the save clock's wall time."""
+
+    def ToUnixTimeSeconds(self):
+        return int(datetime.now(timezone.utc).timestamp())
+
+
+class DateTimeOffset:
+    UtcNow = _UtcNow()
 
 
 def CS_throw(error):
@@ -552,6 +685,9 @@ def CS_throw(error):
 
 RUNTIME = {
     "CS_throw": CS_throw,
+    "DateTimeOffset": DateTimeOffset,
+    "CS_get_fields": CS_get_fields,
+    "CS_ref_equals": CS_ref_equals,
     "CS_to_string": CS_to_string,
     "CS_set": CS_set,
     "CS_remove": CS_remove,
@@ -573,4 +709,10 @@ RUNTIME = {
     "Vector3": Vector3, "Vector2": Vector2, "Color": Color, "Quaternion": Quaternion,
     "Mathf": Mathf, "Time": Time, "Debug": Debug,
     "CS_new_object": CS_new_object,
+    "CS_try_parse_int": CS_try_parse_int,
+    "CS_try_parse_float": CS_try_parse_float,
+    "NumberStyles": NumberStyles,
+    "CultureInfo": CultureInfo,
+    "Encoding": Encoding,
+    "UTF8Encoding": UTF8Encoding,
 }

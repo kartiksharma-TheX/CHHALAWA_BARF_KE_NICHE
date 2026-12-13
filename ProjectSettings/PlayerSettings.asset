@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!129 &1
+PlayerSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 26
+  productGUID: 55fd5dc316068a954a12a6128456c69a
+  companyName: Chhalawa
+  productName: Chhalawa Barf Ke Niche
+  defaultScreenWidth: 1920
+  defaultScreenHeight: 1080
+  m_ActiveColorSpace: 1
+  bundleVersion: 0.1.0
+  applicationIdentifier:
+    Standalone: com.chhalawa.barfkeniche
+    Android: com.chhalawa.barfkeniche
+    iPhone: com.chhalawa.barfkeniche
+  overrideDefaultApplicationIdentifier: 1
+  AndroidBundleVersionCode: 1
+  AndroidMinSdkVersion: 22
+  AndroidTargetSdkVersion: 0
+  AndroidTargetArchitectures: 1
+  AndroidIsGame: 1
+  stripEngineCode: 1
+  scriptingRuntimeVersion: 1
+  gcIncremental: 1
+  useDeterministicCompilation: 1
+  suppressCommonWarnings: 1
+  allowUnsafeCode: 0
+  apiCompatibilityLevel: 6
+  activeInputHandler: 2

@@ -268,9 +268,6 @@ def build_namespace(production_files: list[Path], extensions: dict[str, str] | N
 # ── assertions ────────────────────────────────────────────────────────────────────────────
 
 class AssertionLibrary:
-    def __init__(self):
-        self.failures: list[str] = []
-
     def _fail(self, message: str):
         raise AssertionError(message)
 
@@ -432,7 +429,6 @@ def run_case(case: TestCase, namespace: dict, assertions: AssertionLibrary,
         return Result(display, "unity-only", f"harness limit: {module.get('__build_error__', 'no class')}",
                       str(case.source_path))
 
-    assertions.failures.clear()
     try:
         instance = module[class_name]()
         method = getattr(instance, case.name)
@@ -469,6 +465,14 @@ def main() -> int:
     if "__build_error__" in namespace:
         print(f"WARN G2-harness: production translation incomplete ({namespace['__build_error__']})")
 
+    # Constructs the translator could not express surface as a WARN (with the skip site), so a
+    # silent `unsupported` append can never hide a behavioural gap behind a green run.
+    unsupported = namespace["__translator__"].unsupported
+    if unsupported:
+        shown = "; ".join(unsupported[:8])
+        more = f" (+{len(unsupported) - 8} more)" if len(unsupported) > 8 else ""
+        print(f"WARN G2-harness: translator.unsupported ({len(unsupported)}): {shown}{more}")
+
     modules: dict[Path, tuple[dict, str | None]] = {}
     for path in {case.source_path for case in cases}:
         code, class_name = translate_test_file(path, extensions)
@@ -483,7 +487,6 @@ def main() -> int:
             "Debug": Debug,
             "Color": Color,
             "Quaternion": Quaternion,
-            "Math": __import__("math"),
         })
         try:
             exec(compile(code, f"<tests:{path.name}>", "exec"), module_ns)

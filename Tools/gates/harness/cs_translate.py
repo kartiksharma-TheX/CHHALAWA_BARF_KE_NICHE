@@ -19,6 +19,22 @@ class TranslateError(Exception):
     pass
 
 
+# `out` parameters/arguments: `out var x`, `out Type x` and the untyped `out x` that refers to an
+# already-declared local. The optional type is greedy so `out SaveGameData data` binds `data`,
+# while `out data` backtracks to the untyped form. `_` (discard) matches the name group.
+OUT_PARAM_RE = r"\bout\s+(?:var\s+)?(?:[A-Za-z_][\w<>\[\].]*\s+)?([A-Za-z_]\w*)"
+
+# C# identifiers that are legal in C# but reserved in Python (`var from = ...` compiles in C#
+# and is a SyntaxError in Python). `and`/`or`/`not`/`raise`/`pass`/`lambda` are deliberately
+# absent: the translator *emits* those as Python operators/keywords, so renaming them would
+# corrupt generated code. Renames apply to declarations and to expression references alike.
+PY_RESERVED = {"from", "import", "global", "del", "assert", "with", "yield"}
+
+
+def py_safe(name: str) -> str:
+    return name + "_" if name in PY_RESERVED else name
+
+
 CS_PRIMITIVES = {
     "int": "int", "long": "int", "short": "int", "byte": "int", "sbyte": "int",
     "uint": "int", "ulong": "int", "ushort": "int",
@@ -364,8 +380,10 @@ class Translator:
         text = strip_attributes(text)
         text = self._fix_using_static(text)
 
-        # Drop using/namespace directives, keep the bodies.
-        text = re.sub(r"^\s*using\s+[^;]+;\s*$", "", text, flags=re.MULTILINE)
+        # Drop using/namespace directives, keep the bodies. The pattern must stay on one line and
+        # namespace-shaped: `using\s+[^;]+;\s*$` with MULTILINE also matches a *using statement*
+        # (`using (var s = ...) { ... stream.Write(...); }`) and silently deletes real code.
+        text = re.sub(r"^\s*using\s+(?:static\s+)?[A-Za-z_][\w.]*\s*;\s*$", "", text, flags=re.MULTILINE)
         ns_match = re.search(r"^\s*namespace\s+([\w.]+)", text, flags=re.MULTILINE)
         namespace = ns_match.group(1) if ns_match else namespace_hint
         text = re.sub(r"^\s*namespace\s+[\w.]+\s*", "", text, flags=re.MULTILINE)
@@ -434,7 +452,10 @@ class Translator:
 
         lines = [f"class {name}:", "    _CS_ENUM = True"]
         for member, value in members:
-            lines.append(f"    {member} = {value}")
+            # `None = 0` / `True = 1` are SyntaxErrors as class attributes; the `_` suffix is
+            # mirrored by the `.None` -> `.None_` expression rewrite so both sides agree.
+            attribute = member if member not in ("None", "True", "False") else member + "_"
+            lines.append(f"    {attribute} = {value}")
         name_map = ", ".join(f"{v}: '{m}'" for m, v in members)
         lines.append(f"    _NAMES = {{ {name_map} }}")
         # `Enum.GetValues(typeof(T)).Length` needs the member count, as in .NET.
@@ -453,27 +474,47 @@ class Translator:
         info = TranslatedType(kind, name, namespace)
         self.current_fields = set()
         self._class_name = name
+        self._nested_types: list[tuple[str, str, str]] = []
         self._pending_fields: list[str] = []
-        lines = [f"class {name}:"]
+        # Base types from the header (`class JsonParseException : Exception`): keep the ones the
+        # harness can actually subclass (runtime shims and builtin exceptions) so `super().__init__`
+        # and `except ShimType` behave. Project interfaces are duck-typed and dropped; a base that
+        # is neither a shim nor a builtin would NameError at class creation.
+        bases: list[str] = []
+        if ":" in header:
+            for base in re.findall(r"[A-Za-z_][\w.]*", header.split(":", 1)[1]):
+                short = base.split(".")[-1]
+                if short != name and short not in bases and (
+                        short in self.runtime_names
+                        or short in ("Exception", "SystemException", "ApplicationException")):
+                    bases.append(short)
+        lines = [f"class {name}({', '.join(bases)}):" if bases else f"class {name}:"]
 
         # A field initialiser may call another member of the same type (`s_enabled = CreateDefaults()`),
         # which does not exist yet while the class body is executing. Defer those after the class.
         self._deferred_fields: list[tuple[str, str]] = []
+        self._instance_init: list[tuple[str, str]] = []
 
+        # C# allows `this[int]` and `this[string]` side by side; both translate to __getitem__,
+        # and Python keeps only the last def. When a type has both, the emission below merges
+        # them into one dispatching method (see the indexer branch in _emit_member).
+        self._dual_indexers = (bool(re.search(r"this\[\s*int", body))
+                               and bool(re.search(r"this\[\s*string", body)))
+        self._stored_indexer: tuple[str, list[str]] | None = None
         chunks = self._top_level_chunks(body)
         self._prescan_fields(chunks)
         self._prescan_properties(chunks, name)
         self._method_names = {m.group(1)
-                              for m in re.finditer(r"\b([A-Za-z_]\w*)\s*\([^;{}]*\)\s*(?:\{|=>)", body)}
+                              for m in re.finditer(r"\b([A-Za-z_]\w*)(?:\s*<[^<>{}()]*>)?\s*\([^;{}]*\)\s*(?:\{|=>)", body)}
         # `static void MovePage(int d)` -> MovePage; the capture must be the *name*, after the return type.
         # `static void MovePage(int d)` -> MovePage; the capture must be the *name*, after the return type.
         self._static_method_names = {m.group(2) for m in re.finditer(
-            rf"\bstatic\s+(?:readonly\s+)?([A-Za-z_][\w<>,\[\]\.\?]*)\s+([A-Za-z_]\w*)\s*\(", body)}
+            rf"\bstatic\s+(?:readonly\s+)?([A-Za-z_][\w<>,\[\]\.\?]*)\s+([A-Za-z_]\w*)(?:\s*<[^<>{{}}()]*>)?\s*\(", body)}
         self._instance_method_names = {m.group(2)
                                        for m in re.finditer(
                                            rf"(?:(?:public|private|protected|internal|static|virtual|override|"
                                            rf"async|sealed)\s+)*([A-Za-z_][\w<>,\[\]\.\?]*)\s+"
-                                           rf"([A-Za-z_]\w*)\s*\([^;{{}}]*\)\s*(?:\{{|=>)", body)
+                                           rf"([A-Za-z_]\w*)(?:\s*<[^<>{{}}()]*>)?\s*\([^;{{}}]*\)\s*(?:\{{|=>)", body)
                                        if not re.search(
                                            rf"\bstatic\b[^;{{}}]*\b{re.escape(m.group(2))}\s*\(", body)}
         self._static_fields = self._scan_static_fields(body)
@@ -491,8 +532,26 @@ class Translator:
 
         ctor_fields = re.findall(r"this\.([A-Za-z_]\w*)\s*=", body)
         for field_name in ctor_fields:
-            if not any(line.strip().startswith(f"{field_name} =") for line in lines):
+            if not any(f"{field_name} =" in line for line in lines):
                 self._pending_fields.append(f"    {field_name} = None")
+        # Instance field initialisers belong in the constructor (C# order: initialisers, then
+        # ctor body). A class without a ctor gets one; an existing ctor gets the lines first.
+        if getattr(self, "_instance_init", None):
+            init_lines = [f"        self.{fname} = {value}"
+                          for fname, value in self._instance_init]
+            init_at = next((i for i, line in enumerate(lines)
+                            if line.startswith("    def __init__(")), None)
+            if init_at is None:
+                lines.append("    def __init__(self):")
+                lines.extend(init_lines)
+            else:
+                # A member is one element even when it spans many source lines: splice the
+                # initialisers between the `def` line and the rest of the body.
+                head, _sep, tail = lines[init_at].partition("\n")
+                lines[init_at] = (head + "\n" + "\n".join(init_lines)
+                                  + ("\n" + tail if tail else ""))
+            self._instance_init = []
+
         if kind == "struct":
             lines.insert(1, "    _CS_STRUCT = True")
         if self.current_fields:
@@ -507,6 +566,21 @@ class Translator:
         for field_name, value in self._deferred_fields:
             self.out_lines.append(f"{name}.{field_name} = {name}.{value}")
         self._deferred_fields = []
+        # Nested types (`public static class Channel { ... }` inside GameLog) are emitted as
+        # sibling top-level classes and then aliased onto the enclosing type, so existing
+        # `Outer.Inner.Member` call sites keep working. Skipping them (the old behaviour) left
+        # `Outer.Inner` as a property returning None and every use raised AttributeError.
+        for nested_kind, nested_name, nested_text in self._nested_types:
+            open_at = nested_text.find("{")
+            if open_at < 0:
+                continue
+            close_at = find_matching(nested_text, open_at)
+            header = nested_text[nested_text.find(nested_kind) + len(nested_kind):open_at]
+            saved_fields, saved_class = self.current_fields, self._class_name
+            self._translate_type(nested_kind, nested_name, namespace,
+                                 nested_text[open_at + 1:close_at], header)
+            self.current_fields, self._class_name = saved_fields, saved_class
+            self.out_lines.append(f"{name}.{nested_name} = {nested_name}")
         self.types[name] = info
 
     MODIFIERS = ("public", "private", "protected", "internal", "static", "readonly", "const",
@@ -639,15 +713,23 @@ class Translator:
         return chunks
 
     def _prescan_fields(self, chunks: list[str]) -> None:
-        """Registers declared field names before any member is emitted (order-independent)."""
+        """Registers declared field and event names before any member is emitted (order-independent)."""
         pattern = re.compile(
             rf"^(?:(?:{'|'.join(self.MODIFIERS)})\s+)*([A-Za-z_][\w<>,\[\]\.\?]*)\s+([A-Za-z_]\w*)\s*(?:=[^;]*)?;\s*$",
             re.DOTALL)
+        # `public event Action SettingsChanged;` may be declared BELOW the methods that raise it,
+        # so it needs the same order-independent registration as fields.
+        event_pattern = re.compile(
+            rf"^(?:(?:{'|'.join(self.MODIFIERS)})\s+)*event\s+[A-Za-z_][\w<>,.\[\]\? ]*?\s+"
+            r"([A-Za-z_]\w*)\s*;$")
         for chunk in chunks:
             text = " ".join(chunk.split())
             match = pattern.match(text)
             if match and match.group(1) not in ("return", "new"):
                 self.current_fields.add(match.group(2))
+            event_match = event_pattern.match(text)
+            if event_match:
+                self.current_fields.add(event_match.group(1))
 
     def _param_names(self, params: str) -> set[str]:
         names = set()
@@ -673,7 +755,10 @@ class Translator:
         self._class_props: dict[str, bool] = {}
         pattern = re.compile(
             rf"^(?:(?:{'|'.join(self.MODIFIERS)})\s+)*([A-Za-z_][\w<>,\[\]\.\?\s]*?)\s+"
-            r"([A-Za-z_]\w*)\s*\{([^{}]*)\}\s*$", re.DOTALL)
+            # `(.*)` rather than `([^{}]*)`: a block-bodied property (`FocusedRow\n{ get
+            # { ... } }`) nests braces, and the chunk is exactly one member so greedy-to-last
+            # brace is the whole accessor list.
+            r"([A-Za-z_]\w*)\s*\{(.*)\}\s*$", re.DOTALL)
         for chunk in chunks:
             text = " ".join(mask_char_literals(chunk).split())
             match = pattern.match(text)
@@ -775,8 +860,17 @@ class Translator:
         text = " ".join(mask_char_literals(chunk).split())
         if not text or text == ";":
             return
-        # Skip nested types and directives; they are handled by the parent walker.
-        if re.match(r"^(?:public|private|protected|internal|\s)*(?:class|struct|interface|enum|delegate)\b", text):
+        # `where T : IGameEvent` constraints: C# allows them on any member; Python has no syntax
+        # for them. Strip before any member regex runs (never inside a string literal, never across
+        # a body brace, and never swallowing the `=>` of an expression-bodied member).
+        text = apply_outside_strings(text, r"\s+where\s+[^{};]*?(?=\s*(?:\{|=>|;))", "")
+        # Skip nested types and directives; they are emitted after the enclosing type by
+        # _translate_type (see _nested_types) so `Outer.Inner` references still resolve.
+        nested = re.match(
+            r"^(?:(?:public|private|protected|internal|static|sealed|abstract|partial)\s+)*"
+            r"(class|struct|interface|enum)\s+([A-Za-z_]\w*)\b", text)
+        if nested:
+            self._nested_types.append((nested.group(1), nested.group(2), text))
             return
 
         modifiers = ("public", "private", "protected", "internal", "static", "readonly", "const",
@@ -801,7 +895,7 @@ class Translator:
 
         # Method or constructor: has a parameter list before the body.
         method_match = re.match(
-            rf"^((?:(?:{'|'.join(modifiers)})\s+)*)([A-Za-z_][\w<>,\[\]\.\?]*)\s+([A-Za-z_]\w*)\s*\(([^)]*)\)\s*(\{{|=>)",
+            rf"^((?:(?:{'|'.join(modifiers)})\s+)*)([A-Za-z_][\w<>,\[\]\.\?]*)\s+([A-Za-z_]\w*(?:\s*<[^>(){{}}]*>)?)\s*\(([^)]*)\)\s*(\{{|=>)",
             text)
         if method_match:
             # Inside a member body, not a class body: expression-bodied members never pass through
@@ -814,10 +908,15 @@ class Translator:
         if method_match:
             return_type, method_name, params, opener = (method_match.group(2), method_match.group(3),
                                                         method_match.group(4), method_match.group(5))
+            raw_method_name = method_name
+            method_name = method_name.split("<", 1)[0].strip()  # `Publish<T>` -> `Publish`
+            type_params = []
+            if "<" in raw_method_name:
+                type_params = [t.strip() for t in
+                               raw_method_name.split("<", 1)[1].rstrip(">").split(",") if t.strip()]
             self_arg = "" if is_static else "self"
             # An `out` parameter is the method's second return value: bind it for the body emitter.
-            out_params = [m.group(1) for m in re.finditer(
-                r"\bout\s+(?:var|[A-Za-z_][\w<>\[\].]*)\s+([A-Za-z_]\w*)", params)]
+            out_params = [m.group(1) for m in re.finditer(OUT_PARAM_RE, params)]
             self._current_out = out_params or None
             self._out_callers = set() if out_params else self._out_callers
             self._forwarded_out_names = None
@@ -833,7 +932,8 @@ class Translator:
             self.current_fields = set() if is_static else saved_fields
             self._in_static_body = is_static
             if opener == "=>":
-                expr = text[method_match.end():].rstrip(";").strip()
+                expr = self._reify_typeof(text[method_match.end():].rstrip(";").strip(),
+                                          type_params, params)
                 if is_static:
                     lines.append("    @staticmethod")
                 lines.append(f"    def {method_name}({self._sig(self_arg, params)}):")
@@ -850,6 +950,7 @@ class Translator:
                 return
             body_text = text[method_match.end() - 1:]
             inner = self._brace_body(body_text)
+            inner = self._reify_typeof(inner, type_params, params)
             if is_static:
                 lines.append("    @staticmethod")
             # The tuple shape is produced by the `return` handler in _simple_statement, which knows the
@@ -862,6 +963,17 @@ class Translator:
             self._current_out = None
             self._out_callers = None
             self._forwarded_out_names = None
+            return
+
+        # Expression-bodied constructor: `public GamePauseChangedEvent(bool isPaused) => IsPaused = isPaused;`
+        ctor_arrow = re.match(
+            rf"^(?:(?:{'|'.join(modifiers)})\s+)*{re.escape(type_name)}\s*\(([^)]*)\)\s*=>\s*(.+);$",
+            text)
+        if ctor_arrow:
+            self._in_class_body = False
+            lines.append(f"    def __init__({self._sig('self', ctor_arrow.group(1))}):")
+            statement = self._simple_statement(ctor_arrow.group(2).strip(), 8)
+            lines.extend(statement if statement else [" " * 8 + "pass"])
             return
 
         # Constructor with a base-type chain: `public Foo(string m) : base(m) { }`.
@@ -929,12 +1041,13 @@ class Translator:
             # out-parameter, so the setter's conventional name must not be treated as in scope.
             accessor_names = set()
             inner_name = "__getitem__"
-            lines.append(f"    def {inner_name}(self, {self._sig('', params)}):")
+            # Translate this indexer's body into its own line list (indent 8, as a class member).
+            body_lines: list[str] = []
             if arrow_expr is not None:
                 saved = getattr(self, "_in_class_body", False)
                 self._in_class_body = False
                 try:
-                    lines.append(f"        return {self._expr(arrow_expr)}")
+                    body_lines.append(f"        return {self._expr(arrow_expr)}")
                 finally:
                     self._in_class_body = saved
             else:
@@ -943,7 +1056,37 @@ class Translator:
                 close_idx = find_matching(accessors, open_idx)
                 self._locals = set()
                 inner = self._statements(accessors[open_idx + 1:close_idx], 8, set())
-                lines.extend(inner if inner else [" " * 8 + "pass"])
+                body_lines.extend(inner if inner else [" " * 8 + "pass"])
+
+            param_name = (re.search(r"([A-Za-z_]\w*)\s*$", params.strip() or "key")
+                          or re.match(r"([A-Za-z_]\w*)", "key")).group(1)
+            is_int_indexer = not params.strip().startswith("string")
+
+            if getattr(self, "_dual_indexers", False):
+                stored = getattr(self, "_stored_indexer", None)
+                if stored is None:
+                    # First of the pair: hold it until its sibling arrives.
+                    self._stored_indexer = (param_name, body_lines, is_int_indexer)
+                    return
+                # Second of the pair: emit ONE __getitem__ that dispatches on the argument type.
+                stored_param, stored_lines, stored_is_int = stored
+                unified = param_name
+                if stored_param != unified:
+                    stored_lines = [re.sub(rf"\b{stored_param}\b", unified, line)
+                                    for line in stored_lines]
+                if is_int_indexer:
+                    int_lines, str_lines = body_lines, stored_lines
+                else:
+                    int_lines, str_lines = stored_lines, body_lines
+                lines.append(f"    def __getitem__(self, {unified}=None):")
+                lines.append(f"        if isinstance({unified}, int):")
+                lines.extend("    " + line for line in int_lines)
+                lines.append("        else:")
+                lines.extend("    " + line for line in str_lines)
+                self._stored_indexer = None
+                return
+            lines.append(f"    def {inner_name}(self, {self._sig('', params)}):")
+            lines.extend(body_lines)
             return
 
         # Accessor-bodied property: `Type Name { get { ... } set { ... } }`.
@@ -994,7 +1137,7 @@ class Translator:
 
         # Arrow member whose type contains commas or `>>` (IReadOnlyList<KeyValuePair<K, V>>).
         arrow = self._split_arrow_member(text)
-        if arrow and "(" not in arrow[0]:
+        if arrow and "(" not in arrow[0] and ")" not in arrow[0]:
             prop_name, expr = arrow
             lines.append("    @property")
             lines.append(f"    def {prop_name}(self):")
@@ -1021,6 +1164,21 @@ class Translator:
                 lines.append(f"    {field_name} = {self._default_for(type_hint)}")
                 self._deferred_fields.append((field_name, value))
                 return
+            if field_name not in getattr(self, "_static_fields", set()):
+                # Instance field: C# runs the initialiser in EVERY constructor. Emitting it as a
+                # class attribute made mutable containers (`_files = dict()`) shared state that
+                # leaked between instances — and between tests in the same process. A static
+                # member the initialiser reads (`version = CurrentVersion`) was resolvable in the
+                # class body but not in a method, so qualify it now.
+                own = self._class_name
+                for static_name in sorted(getattr(self, "_static_fields", set()),
+                                          key=len, reverse=True):
+                    value = re.sub(
+                        rf"(?<![\w.'\"]){re.escape(static_name)}\b(?!\s*[+\-*/]?=(?!=))",
+                        f"{own}.{static_name}", value)
+                self._instance_init.append((field_name, value))
+                self.current_fields.add(field_name)
+                return
             lines.append(f"    {field_name} = {value}")
             self.current_fields.add(field_name)
             return
@@ -1029,20 +1187,13 @@ class Translator:
 
     @staticmethod
     def _brace_body(text: str) -> str:
+        # find_matching skips string/char literals; a raw depth walk does not, so a method whose
+        # body contains an unbalanced brace inside a string (`Parse("{ not json")`) used to fail
+        # here and the whole method was silently dropped from the translation.
         start = text.find("{")
         if start < 0:
             raise TranslateError("missing body")
-        depth = 0
-        i = start
-        while i < len(text):
-            if text[i] == "{":
-                depth += 1
-            elif text[i] == "}":
-                depth -= 1
-                if depth == 0:
-                    return text[start + 1:i]
-            i += 1
-        raise TranslateError("unbalanced body")
+        return text[start + 1:find_matching(text, start)]
 
     def _default_for(self, type_name: str) -> str:
         base = type_name.rstrip("?").strip()
@@ -1062,8 +1213,7 @@ class Translator:
     # ── methods ───────────────────────────────────────────────────────────────────────────
 
     def _translate_method(self, return_type, method_name, params, body, body_start, opener) -> str:
-        out_names = [m.group(1) for m in re.finditer(
-            r"\bout\s+(?:var|[A-Za-z_][\w<>\[\].]*)\s+([A-Za-z_]\w*)", params)]
+        out_names = [m.group(1) for m in re.finditer(OUT_PARAM_RE, params)]
         self._current_out = out_names[0] if out_names else None
         self._out_callers = set() if out_names else None
         py_params = self._translate_params(params)
@@ -1304,7 +1454,7 @@ class Translator:
     def _try_block(self, text: str, i: int, indent: int):
         if text.startswith("try", i) and (i + 3 >= len(text) or not (text[i + 3].isalnum() or text[i + 3] == "_")):
             return self._translate_try(text, i, indent)
-        for keyword in ("if", "for", "while", "foreach", "switch", "lock"):
+        for keyword in ("if", "for", "while", "foreach", "switch", "lock", "using"):
             if text.startswith(keyword + " ", i) or text.startswith(keyword + "(", i):
                 return self._translate_control(text, i, keyword, indent)
         return None
@@ -1471,9 +1621,12 @@ class Translator:
             inner = self._statements(body, indent + 4, self._locals)
             if any(line.strip() == "continue" for line in inner):
                 # A `continue` in the C# body still runs the `for` step; emitting the step after the body
-                # would skip it and spin forever.
+                # would skip it and spin forever. The step therefore goes in front of every `continue`
+                # AND at the end of the body — without the trailing copy, the path that falls through
+                # the last statement never steps and the loop spins forever.
                 inner = self._hoist_step_before_continues(inner, step_expr, indent + 4)
                 produced.extend(inner if inner else [" " * (indent + 4) + "pass"])
+                produced.append(step_line)
             else:
                 produced.extend(inner if inner else [" " * (indent + 4) + "pass"])
                 produced.append(step_line)
@@ -1490,11 +1643,31 @@ class Translator:
             m = re.match(r"(?:var|[\w<>,\[\]\.]+)\s+(\w+)\s+in\s+(.+)", header.strip())
             if not m:
                 raise TranslateError("foreach shape")
-            var, collection = m.group(1), self._expr(m.group(2))
+            var, collection = py_safe(m.group(1)), self._expr(m.group(2))
             body, i2 = self._take_body(text, close + 1)
             produced = [" " * indent + f"for {var} in ({collection}):"]
             inner = self._statements(body, indent + 4, self._locals)
             produced.extend(inner if inner else [" " * (indent + 4) + "pass"])
+            return i2, produced
+
+        if keyword == "using":
+            # `using (var stream = expr) { body }` -> bind, run the body, dispose afterwards.
+            # C# guarantees Dispose on every exit path; a try/finally mirrors that. The object
+            # is a platform type the pure-logic tests never construct, so Dispose stays a plain
+            # method call that would fail loudly if this path were ever executed headlessly.
+            declared = re.match(
+                r"(?:var\s+)?[\w<>,\[\]\.?]+\s+([A-Za-z_]\w*)\s*=\s*(.+)$",
+                header.strip(), re.DOTALL)
+            if not declared:
+                raise TranslateError("using declaration shape")
+            var, value = declared.group(1), declared.group(2)
+            body, i2 = self._take_body(text, close + 1)
+            produced = [pad + f"{var} = {self._expr(value)}", pad + "try:"]
+            inner = self._statements(body, indent + 4, self._locals)
+            produced.extend(inner if inner else [" " * (indent + 4) + "pass"])
+            produced.append(pad + "finally:")
+            produced.append(pad + f"    if {var} is not None:")
+            produced.append(pad + f"        {var}.Dispose()")
             return i2, produced
 
         if keyword == "switch":
@@ -1517,6 +1690,34 @@ class Translator:
             out.append(line)
         return out
 
+    @staticmethod
+    def _find_statement_end(text: str, pos: int) -> int:
+        """Index of the first `;` that terminates the statement at `pos`, skipping literals.
+
+        `text.find(";")` is not enough: a single-statement body such as
+        `if (c) GameLog.Warn($"... bytes; expected ...");` has a `;` inside the string literal,
+        and cutting there truncates the statement mid-string.
+        """
+        in_str = False
+        i = pos
+        while i < len(text):
+            ch = text[i]
+            if in_str:
+                if ch == "\\":
+                    i += 2
+                    continue
+                if ch == '"':
+                    in_str = False
+            elif ch == "'" and _is_char_literal_start(text, i):
+                i += 4 if text[i + 1] == "\\" else 3
+                continue
+            elif ch == '"':
+                in_str = True
+            elif ch == ";":
+                return i
+            i += 1
+        return -1
+
     def _take_body_for(self, text: str, pos: int):
         """Body of a `for`, whose unbraced form may itself be a nested unbraced statement.
 
@@ -1538,10 +1739,10 @@ class Translator:
                 close = find_matching(text, paren, "(", ")")
                 inner_body, end = self._take_body_for(text, close + 1)
                 return text[pos:end], end
-        end = text.find(";", pos)
+        end = self._find_statement_end(text, pos)
         if end < 0:
             raise TranslateError("body without terminator")
-        return text[pos:end], end + 1
+        return text[pos:end + 1], end + 1
 
     def _take_body(self, text: str, pos: int):
         while pos < len(text) and text[pos] in " \t\n\r":
@@ -1549,11 +1750,35 @@ class Translator:
         if pos < len(text) and text[pos] == "{":
             close = find_matching(text, pos)
             return text[pos + 1:close], close + 1
-        # single statement body
-        end = text.find(";", pos)
+        # single statement body: keep the `;` inside the returned body so a nested unbraced
+        # statement (`if (c) x();`) still has a terminator to scan.
+        end = self._find_statement_end(text, pos)
         if end < 0:
             raise TranslateError("body without terminator")
-        return text[pos:end], end + 1
+        return text[pos:end + 1], end + 1
+
+    @staticmethod
+    def _reify_typeof(body: str, type_params: list[str], params: str) -> str:
+        """`typeof(T)` inside a generic method -> `type(valueParam)`.
+
+        Python erases type parameters, so `typeof(T)` has no name to look up. When the method
+        takes a value parameter whose declared type *is* the type parameter (`Publish<T>(T
+        gameEvent)`), `type(gameEvent)` is exactly C#'s `typeof(T)` for a struct event. With no
+        such parameter the expression is left alone: it fails loudly if ever executed rather
+        than silently collapsing every event type onto one key.
+        """
+        if not type_params:
+            return body
+        value_params = []
+        for raw in split_top_level(params, ","):
+            bits = raw.strip().split()
+            if len(bits) >= 2 and bits[-2] in type_params:
+                value_params.append(bits[-1])
+        for tp, vp in zip(type_params, value_params):
+            body = re.sub(rf"\btypeof\(\s*{re.escape(tp)}\s*\)\s*\.Name\b",
+                          f"type({vp}).__name__", body)
+            body = re.sub(rf"\btypeof\(\s*{re.escape(tp)}\s*\)", f"type({vp})", body)
+        return body
 
     def _simple_statement(self, raw: str, indent: int) -> list[str]:
         pad = " " * indent
@@ -1638,17 +1863,33 @@ class Translator:
         elif call and call.group(1).startswith("__"):
             pass
 
+        # `const`/`readonly` locals: a declaration like `var`, never a raw line (the emitted
+        # `const ulong offset = ...` is a SyntaxError in Python).
+        const_local = re.match(
+            r"^(?:const|readonly)\s+[\w<>,\[\]\.?]+\s+([A-Za-z_]\w*)\s*(?:=\s*(.+))?$",
+            raw, re.DOTALL)
+        if const_local:
+            c_name, c_value = const_local.group(1), const_local.group(2)
+            getattr(self, "_locals", set()).add(c_name)
+            return [pad + f"{c_name} = {self._expr(c_value.strip())}" if c_value
+                    else pad + f"{c_name} = None"]
+
         # local declaration with assignment
         declared = re.match(
             r"(?:var|int|long|float|double|bool|string|char|byte|short|uint|ulong|[A-Z][\w<>,\[\]\.\?]*)\s+"
             r"([A-Za-z_]\w*)\s*(=\s*(.+))?$", raw, re.DOTALL)
         if declared and "=>" not in raw:
-            name = declared.group(1)
+            name = py_safe(declared.group(1))
             getattr(self, "_locals", set()).add(name)
             declared_type = declared.group(0).split(name)[0].strip()
             if declared_type == "var":
                 # `var ids = new HashSet<string>()`: the initialiser carries the real type.
                 guess = re.search(r"\bnew\s+([A-Z][\w]*)", declared.group(3) or "")
+                if not guess:
+                    # `var array = JsonValue.NewArray()` — no `new`, but the qualifier of the
+                    # factory call names the type. Knowing it is a JsonValue (not a Python list)
+                    # keeps `.Add(...)` from being rewritten to `.append(...)`.
+                    guess = re.match(r"\s*([A-Z][\w]*)\s*\.", declared.group(3) or "")
                 declared_type = guess.group(1) if guess else "var"
             getattr(self, "_local_types", {}).setdefault(name, declared_type)
             if declared.group(3) is not None:
@@ -1695,6 +1936,11 @@ class Translator:
             inner = self._expr(expr[7:].strip().rstrip(";"))
             return f"return {inner}"
 
+
+        # C# identifiers that Python reserves: rename before interpolation so the literal parts
+        # of a `$"..."` (which may contain the English word "from") are never touched.
+        expr = apply_outside_strings(
+            expr, r"\b(" + "|".join(sorted(PY_RESERVED)) + r")\b", lambda m: m.group(1) + "_")
 
         # string interpolation: $"text {expr}"
         expr = self._string_interpolation(expr)
@@ -1797,6 +2043,19 @@ class Translator:
         # Only a *prefix* position is a cast: `(Foo)x`, never `obj.Method(Language)` — the call
         # argument list there is a `(...)` that happens to look like a type name.
         expr = re.sub(r"(?<![\w.)\]])\(([A-Z][\w.]*)\)\s*(?=[A-Za-z_(\"'])", "", expr)
+        # generic reference casts: `(Action<T>)invocationList[i]`
+        expr = re.sub(r"(?<![\w.)\]])\(([A-Z][\w.]*(?:<[^()<>]*>)?)\)\s*(?=[A-Za-z_(\"'])", "", expr)
+
+        # enum members named like Python keywords: `FileShare.None` is not valid attribute syntax.
+        expr = re.sub(r"\.(None|True|False)\b", r".\1_", expr)
+
+        # declaration pattern: `value is UnityEngine.Object unityObject` -> an isinstance test.
+        # The pattern variable is dropped (it stays a bare name, which compiles; it is only read
+        # on a path the pure-logic tests never take), and the C# `is` keeps its type-test meaning.
+        expr = re.sub(
+            r"\b([A-Za-z_][\w\.\[\]]*)\s+is\s+(?!not\b)([A-Z][\w\.]*)\s+"
+            r"(?!(?:or|and|not)\b)([A-Za-z_]\w*)\b",
+            r"isinstance(\1, \2)", expr)
 
         # enum-ish `Type.Member` where Type is a CS enum wrapper
         expr = self._enum_member(expr)
@@ -1818,13 +2077,18 @@ class Translator:
 
         # `out var x` / `out Foo x`: Python has no out parameters. The argument is dropped and the
         # statement layer pre-declares `x` as a local, so the call reads the same as the C# one.
-        expr = re.sub(r",\s*out\s+(?:var|[A-Za-z_][\w<>\[\].]*)\s+([A-Za-z_]\w*)", "", expr)
-        expr = re.sub(r"\(\s*out\s+(?:var|[A-Za-z_][\w<>\[\].]*)\s+([A-Za-z_]\w*)\s*\)", "()", expr)
+        # String-aware: prose such as `"row out of range"` must not lose words.
+        expr = apply_outside_strings(
+            expr, r",\s*out\s+(?:var|[A-Za-z_][\w<>\[\].]*)\s+([A-Za-z_]\w*)", "")
+        expr = apply_outside_strings(
+            expr, r"\(\s*out\s+(?:var|[A-Za-z_][\w<>\[\].]*)\s+([A-Za-z_]\w*)\s*\)", "()")
         # ref/out arguments: the harness models structs as mutable objects, so the modifiers drop away.
         # `in` also appears in prose inside string literals, hence the string-aware application.
         expr = apply_outside_strings(expr, r"\b(?:ref|out|in)\s+(?=[A-Za-z_])", "")
         for pattern, replacement in self._SIMPLE_REPLACEMENTS:
-            expr = re.sub(pattern, replacement, expr)
+            # Outside string literals only: `"true"` is the JSON literal the parser expects to
+            # find verbatim, and `Expect("True")` would never match the text `true`.
+            expr = apply_outside_strings(expr, pattern, replacement)
 
         # `MemberwiseClone()` is a shallow copy of the receiver: the object's own fields on a new instance.
         expr = re.sub(r"\bMemberwiseClone\(\)", "CS_memberwise_clone(self)", expr)
@@ -1832,9 +2096,40 @@ class Translator:
         expr = re.sub(r"\b([A-Za-z_][\w\.]*)\.Message\b", r"CS_message(\1)", expr)
 
         # Static string helpers have no Python equivalent on `str`.
-        expr = re.sub(r"\bstring\.IsNullOrEmpty\(([^()]*)\)", r"CS_is_null_or_empty(\1)", expr)
-        expr = re.sub(r"\bstring\.IsNullOrWhiteSpace\(([^()]*)\)", r"CS_is_null_or_whitespace(\1)", expr)
+        # Callee renames (not whole-call rewrites): the argument routinely contains calls
+        # (`string.IsNullOrEmpty(CS_message(result))`), which a `[^()]*` pattern cannot span.
+        expr = re.sub(r"\bstring\.IsNullOrEmpty\(", "CS_is_null_or_empty(", expr)
+        # `string.CompareOrdinal(strA, indexA, strB, indexB, length) != 0` (MatchLiteral in the
+        # JSON parser): compare the two slices; the surrounding `!= 0` then reads a bool the same
+        # way it read the C# int (nonzero == different).
+        expr = re.sub(
+            r"\bstring\.CompareOrdinal\(([^(),]+),\s*([^(),]+),\s*([^(),]+),\s*([^(),]+),\s*([^(),]+)\)",
+            r"(((\1)[\2:\2+(\5)]) != ((\3)[\4:\4+(\5)]))", expr)
+        expr = re.sub(r"\bstring\.IsNullOrWhiteSpace\(", "CS_is_null_or_whitespace(", expr)
+        # `Array.Empty<string>()` -> `[]`.
+        expr = re.sub(r"\bArray\.Empty\s*<[^>]*>\s*\(\)", "[]", expr)
+        # `string.Empty` -> `""`.
+        expr = re.sub(r"\bstring\.Empty\b", '""', expr)
 
+        # Primitive `TryParse(s, [styles, culture], out v)` -> shim returning (ok, value):
+        # `_out_arguments` then binds `v` from index 1 exactly like a real out parameter.
+        expr = re.sub(r"\b(?:int|long|short|byte|uint|ulong|char)\.TryParse\b", "CS_try_parse_int", expr)
+        expr = re.sub(r"\b(?:float|double|decimal)\.TryParse\b", "CS_try_parse_float", expr)
+        # `using` directives are stripped, so fully-qualified BCL namespaces must go too.
+        # The lookbehind keeps `SettingsPage.System` (an enum member) untouched, and the
+        # `Collections.Generic.` prefixes are removed whole so `Dictionary<,>(...)` -> `dict(...)`
+        # does not end up as `Collections.Generic.dict(...)`.
+        expr = re.sub(r"(?<![\w.])(?:System\.)?Collections\.Generic\.", "", expr)
+        expr = re.sub(r"(?<![\w.])(?:System\.)?Collections\.", "", expr)
+        expr = re.sub(r"(?<![\w.])System\.", "", expr)
+        # `System.Globalization.X` lost its `System.` above; drop the namespace too so the bare
+        # shim names (`CultureInfo`, `NumberStyles`) are what remains.
+        expr = re.sub(r"(?<![\w.])Globalization\.", "", expr)
+        # `new Dictionary<K, V>(StringComparer.Ordinal)` -> `dict(...)`: Python dicts take no
+        # comparer/capacity argument.
+        expr = re.sub(r"\bdict\(\s*[A-Za-z_][\w\.]*\s*\)", "dict()", expr)
+        # `unchecked(x)` / `checked(x)` are identity in the harness subset.
+        expr = re.sub(r"\b(?:unchecked|checked)\s*\(", "(", expr)
         # `float.IsNaN` / `double.Epsilon` are static helpers/constants, not Python float attributes.
         for numeric in ("float", "double"):
             expr = re.sub(rf"\b{numeric}\.IsNaN\(([^()]*)\)", r"CS_is_nan(\1)", expr)
@@ -1842,6 +2137,11 @@ class Translator:
         expr = re.sub(r"\bdouble\.Epsilon\b", "CS_DOUBLE_EPSILON", expr)
 
         # `System.Math` -> the Mathf shim, which carries the same static surface the logic uses.
+        # `Math.Round(x, MidpointRounding.AwayFromZero)` — the rounding *mode* argument has no
+        # Python equivalent (Mathf.Round already rounds half away from zero); drop it before the
+        # name map so the enum name never reaches the emitted code.
+        expr = re.sub(r"\b(?:System\.)?Math\.Round\(([^(),]+),\s*MidpointRounding\.\w+\)",
+                      r"Mathf.Round(\1)", expr)
         expr = re.sub(r"\b(?:System\.)?Math\.(Round|Abs|Sign|Clamp|Max|Min|Floor|Ceil|Sqrt|Pow|Approximately)\b",
                       r"Mathf.\1", expr)
 
@@ -1853,12 +2153,19 @@ class Translator:
         expr = self._ternary(expr)
         expr = expr.replace("&&", " and ").replace("||", " or ")
 
-        # numeric suffixes: 1f, 1.5f, 2d, 3m
+        # numeric suffixes: 1f, 1.5f, 2d, 3m, 123L, 10u, ...UL
         expr = re.sub(r"(\d(?:\.\d+)?)[fFdDmM]\b", r"\1", expr)
+        expr = re.sub(r"\b(\d[\d_]*)[uUlL]+\b", r"\1", expr)
 
         if getattr(self, "_in_static_body", False) and getattr(self, "_class_name", None):
             own = self._class_name
+            # A local (including a `const` local) shadows a static field of the same name — do
+            # not qualify it with the type (`var hash = offset;` where `offset` is a const local).
+            skip_fields = (getattr(self, "_locals", set())
+                           | getattr(self, "_current_params", set()))
             for field in getattr(self, "_static_fields", ()):
+                if field in skip_fields:
+                    continue
                 expr = re.sub(rf"(?<![\w.'\"]){re.escape(field)}\b(?!\s*[+\-*/]?=(?!=))",
                               f"{own}.{field}", expr)
             # In a static body there is no `self`, so a sibling static call must go through the type.
@@ -1915,13 +2222,98 @@ class Translator:
         expr = re.sub(r"\b([A-Za-z_][\w\.]*)\.Substring\(([^(),]+),\s*([^(),]+)\)",
                       r"\1[\2:\2 + \3]", expr)
         expr = re.sub(r"\b([A-Za-z_][\w\.]*)\.Substring\(([^(),]+)\)", r"\1[\2:]", expr)
-        # `StringAssert.Contains(needle, actual)` — NUnit takes the needle first.
-        expr = re.sub(r"\bStringAssert\.Contains\(([^,()]+),\s*([^()]*)\)", r"(\1 in \2)", expr)
-        expr = re.sub(r"\bStringAssert\.DoesNotContain\(([^,()]+),\s*([^()]*)\)", r"(\1 not in \2)", expr)
+        # A `StringComparison` comparer argument has no Python equivalent: Python comparisons
+        # are ordinal already. Drop it from every call that takes one (`IndexOf`, `Equals`, ...).
+        expr = re.sub(r",\s*StringComparison\.\w+", "", expr)
+        # `s.StartsWith(prefix, StringComparison.Ordinal)` -> `s.startswith(prefix)`; the
+        # StringComparison overload argument has no Python equivalent and is dropped.
+        expr = re.sub(r"\b([A-Za-z_][\w\.]*)\.StartsWith\(([^,()]+),\s*[^()]+\)",
+                      r"\1.startswith(\2)", expr)
+        expr = re.sub(r"\b([A-Za-z_][\w\.]*)\.EndsWith\(([^,()]+),\s*[^()]+\)",
+                      r"\1.endswith(\2)", expr)
+        expr = re.sub(r"\b([A-Za-z_][\w\.]*)\.StartsWith\(", r"\1.startswith(", expr)
+        expr = re.sub(r"\b([A-Za-z_][\w\.]*)\.EndsWith\(", r"\1.endswith(", expr)
+        # `StringAssert.Contains(needle, actual)` — NUnit takes the needle first. These must stay
+        # *assertions*: rewriting them to a bare `(needle in haystack)` expression produced a
+        # no-op statement that could never fail, so the test reported PASS with a dead check.
+        expr = re.sub(r"\bStringAssert\.Contains\(([^,()]+),\s*([^()]*)\)",
+                      r"Assert.IsTrue((\1) in (\2), 'StringAssert.Contains failed')", expr)
+        expr = re.sub(r"\bStringAssert\.DoesNotContain\(([^,()]+),\s*([^()]*)\)",
+                      r"Assert.IsTrue((\1) not in (\2), 'StringAssert.DoesNotContain failed')", expr)
         # C# switch on enum for `Type.Member` comparisons done above; `.Length` → `CS_count(...)`
         expr = re.sub(r"([A-Za-z_][\w\.]*)\.Length\b", r"CS_count(\1)", expr)
+        # `.ToString(...)` -> the CS_to_string shim. The receiver may be a parenthesised
+        # expression (`(Mathf.Round(number)).ToString(...)`), and the arguments may be a format
+        # literal, a `CultureInfo...` path (with or without its `System.Globalization.` prefix,
+        # which the namespace strip above rewrites), or a variable (`value.ToString("0.##",
+        # culture)`). A provider argument is dropped: the shim formats for the invariant culture
+        # anyway, and falls back to str(value) when it cannot interpret the format.
+        _recv = r"((?:\((?:[^()]|\([^()]*\))*\)|[A-Za-z_][\w\.]*))"
+        expr = re.sub(_recv + r"\.ToString\(\s*([^(),]+),\s*([^(),]+)\s*\)",
+                      r"CS_to_string(\1, \2)", expr)
+        expr = re.sub(_recv + r"\.ToString\(\s*([^(),]+)\s*\)",
+                      r"CS_to_string(\1, \2)", expr)
         # Zero-argument member calls map onto the runtime helpers (`x.ToString()` -> `str(x)`).
-        expr = re.sub(r"\b([A-Za-z_][\w\.]*)\.ToString\(\)", r"CS_to_string(\1)", expr)
+        expr = re.sub(_recv + r"\.ToString\(\s*\)", r"CS_to_string(\1)", expr)
+        # `s.Substring(start)` / `s.Substring(start, length)` -> slicing. The argument may carry
+        # a nested call (`header[1].Substring(Math.Min(2, header[1].Length))`), so the pattern
+        # allows one parenthesised group per argument.
+        _arg = r"((?:[^(),]|\([^()]*\))+)"
+        # The receiver may itself be indexed: `header[1].Substring(...)`.
+        _sub_recv = r"((?:\((?:[^()]|\([^()]*\))*\)|[A-Za-z_][\w\.\[\]]*))"
+        expr = re.sub(_sub_recv + r"\.Substring\(" + _arg + r",\s*" + _arg + r"\)",
+                      r"(\1)[\2:\2+(\3)]", expr)
+        expr = re.sub(_sub_recv + r"\.Substring\(" + _arg + r"\)",
+                      r"(\1)[\2:]", expr)
+
+        # Reflection used by GameSettingsData.CopyFrom: `typeof(T).GetFields(flags)` -> a list of
+        # field descriptors (the flag argument only selects public/instance, which is what the
+        # shim returns anyway), and `nameof(x)` -> the plain name.
+        expr = re.sub(
+            r"\b(?:typeof\(\s*([A-Za-z_][\w\.]*)\s*\)|([A-Za-z_][\w\.]*))"
+            r"\.GetFields\((?:[^()]|\([^()]*\))*\)",
+            lambda m: f"CS_get_fields({m.group(1) or m.group(2)})", expr)
+        expr = re.sub(r"\bnameof\(\s*([A-Za-z_]\w*)\s*\)", r'"\1"', expr)
+        # `ReferenceEquals(a, b)` — Python's `is` is the same reference test.
+        expr = re.sub(r"\bReferenceEquals\(", "CS_ref_equals(", expr)
+
+        # `list.Sort()` / `list.Sort(comparer)` -> list.sort().
+        expr = re.sub(r"\.Sort\(\s*[A-Za-z_][\w\.]*\s*\)", ".sort()", expr)
+        expr = re.sub(r"\.Sort\(\s*\)", ".sort()", expr)
+        # `(expr).Invoke(args)` / `foo(x).Invoke(args)` — a parenthesised receiver, as in
+        # `((Action<T>)invocationList[i]).Invoke(gameEvent)` after the cast strip above.
+        while True:
+            match = re.search(r"\)\.Invoke\(", expr)
+            if not match:
+                break
+            close_recv = match.start()
+            depth, k, open_recv = 0, close_recv, -1
+            while k >= 0:
+                if expr[k] == ")":
+                    depth += 1
+                elif expr[k] == "(":
+                    depth -= 1
+                    if depth == 0:
+                        open_recv = k
+                        break
+                k -= 1
+            if open_recv < 0:
+                break
+            before = expr[:open_recv]
+            call_match = re.search(r"([A-Za-z_][\w\.]*)$", before)
+            if call_match:
+                region_start = call_match.start()          # `foo(x).Invoke(...)` — receiver is the call
+            else:
+                region_start = open_recv                    # grouping parens: `(a + b).Invoke(...)`
+                while region_start > 0 and expr[region_start - 1] == "(":
+                    region_start -= 1                       # consume redundant `((...))` wrappers
+            receiver = expr[open_recv + 1:close_recv] if not call_match else expr[region_start:close_recv + 1]
+            open_call = match.end() - 1
+            close_call = find_matching(expr, open_call, "(", ")")
+            arguments = expr[open_call + 1:close_call]
+            replacement = (f"({receiver}({arguments}) if {receiver} is not None else None)")
+            expr = expr[:region_start] + replacement + expr[close_call + 1:]
+
         # Delegate invocation: `callback.Invoke(args)` -> `callback(args)`. The `?.` collapse above
         # erased the null check, so it is restored here: an unsubscribed event must stay a no-op.
         search_from = 0
@@ -1938,6 +2330,13 @@ class Translator:
             expr = expr[:start] + replacement + expr[close_paren + 1:]
             search_from = start + len(replacement)
 
+        # `dict.ContainsKey(k)` -> membership; `str.Replace(a, b)` -> str.replace. `File.Replace`
+        # also lowercases, but the file backend never runs headlessly.
+        expr = re.sub(r"\b([A-Za-z_][\w\.]*)\.ContainsKey\(([^()]+)\)", r"(\2 in \1)", expr)
+        expr = re.sub(r"\.Replace\(", ".replace(", expr)
+        # `envelope.Split(separator)` -> str.split (Python keeps empty entries, like C#).
+        expr = re.sub(r"\.Split\(", ".split(", expr)
+
         # `.IndexOf(x)` is a list search; `.Keys` / `.Values` on a dict are its views.
         expr = re.sub(r"\b([A-Za-z_][\w\.]*)\.IndexOf\(([^()]*)\)", r"(CS_index_of(\1, \2))", expr)
         expr = re.sub(r"\b([A-Za-z_][\w\.]*)\.Keys\b(?!\s*\()", r"list(\1.keys())", expr)
@@ -1950,7 +2349,10 @@ class Translator:
         expr = re.sub(r"\b([A-Za-z_][\w\.]*)\.Add\(([^()]*)\)",
                       lambda m: (f"{m.group(1)}.append({m.group(2)})") if m.group(1).endswith("_pages")
                       else f"{m.group(1)}.append({m.group(2)})", expr)
-        expr = re.sub(r"\b([A-Za-z_][\w\.]*)\.Contains\(([^()]*)\)", r"(\2 in \1)", expr)
+        # The receiver may be a call: `controller.DescribeFocusedRow().Contains(":")`.
+        expr = re.sub(
+            r"\b([A-Za-z_][\w\.]*(?:\((?:[^()]|\([^()]*\))*\))?)\.Contains\(([^()]*)\)",
+            r"(\2 in \1)", expr)
         expr = re.sub(r"\b([A-Za-z_][\w\.]*)\.Remove\(([^()]*)\)", r"CS_remove(\1, \2)", expr)
         expr = re.sub(r"\bstring\.Empty\b", '""', expr)
         expr = re.sub(r"\bnameof\(([^)]*)\)", lambda m: f'"{m.group(1).split(".")[-1]}"', expr)
@@ -2007,6 +2409,17 @@ class Translator:
                 open_paren = search_from + match.end() - 1
                 close_paren = find_matching(out, open_paren, "(", ")")
                 receiver = match.group(1)
+                # A receiver whose declared type is known and is not a BCL collection has its own
+                # `Add`/`Clear` fluent API — `JsonValue array = JsonValue.NewArray()` must keep
+                # calling JsonValue.Add, not Python's list.append.
+                root = receiver.split(".", 1)[0]
+                receiver_type = getattr(self, "_local_types", {}).get(root, "")
+                if (receiver_type and "var" not in receiver_type
+                        and not any(kind in receiver_type for kind in (
+                            "List", "HashSet", "ISet", "Queue", "Stack", "LinkedList",
+                            "Dictionary", "Lookup"))):
+                    search_from = open_paren + 1
+                    continue
                 arguments = out[open_paren + 1:close_paren]
                 replacement = f"{receiver}.{python_name}({arguments})"
                 out = out[:start] + replacement + out[close_paren + 1:]
@@ -2014,8 +2427,10 @@ class Translator:
 
         # `Foo(args).Count` — the receiver is a call, so the plain identifier rule misses it.
         out = re.sub(r"\b([A-Za-z_][\w\.]*\([^()]*\))\.Count\b(?!\s*\()", r"CS_count(\1)", out)
-        # `.Count` / `.Length` are properties in C# and CS_count()/len() in Python.
-        out = re.sub(r"\b([A-Za-z_][\w\.]*)\.(?:Count|Length)\b(?!\s*\()", r"CS_count(\1)", out)
+        # `.Count` / `.Length` are properties in C# and CS_count()/len() in Python. The receiver
+        # may be indexed (`header[1].Length`).
+        out = re.sub(r"\b([A-Za-z_][\w\.\[\]]*)\.(?:Count|Length)\b(?!\s*\()",
+                     r"CS_count(\1)", out)
         return out
 
     def _dictionary_try_get(self, expr: str) -> str:
@@ -2031,7 +2446,8 @@ class Translator:
                 return expr
             start = search_from + match.start()
             open_paren = search_from + match.end() - 1
-            close_paren = find_matching(expr, open_paren, "(", ")")
+            # Masked so a `)` inside a string argument cannot close the call early.
+            close_paren = find_matching(mask_string_contents(expr), open_paren, "(", ")")
             if close_paren < 0:
                 return expr
             arguments = split_top_level(expr[open_paren + 1:close_paren], ",")
@@ -2052,19 +2468,24 @@ class Translator:
         tuple element, so the call site becomes a walrus sequence: call once, bind `v`, yield the
         method's own return value as the expression's value.
         """
-        pattern = re.compile(r"\bout\s+(?:var|[A-Za-z_][\w<>\[\].]*)\s+([A-Za-z_]\w*)")
+        pattern = re.compile(OUT_PARAM_RE)
         search_from = 0
         while True:
-            match = pattern.search(expr, search_from)
+            # Hunt on a string-masked copy: a message like `"... is out of range."` contains the
+            # word `out` and would otherwise be rewritten as an out-parameter binding.
+            match = pattern.search(mask_string_contents(expr), search_from)
             if not match:
                 return expr
             name = match.group(1)
             # Walk back to the '(' that opens the argument list containing this `out`.
+            # The walk runs on a string-masked copy: `Parse("{ not json", out var error)` would
+            # otherwise see the `{` inside the literal and conclude this is not a call.
+            masked = mask_string_contents(expr)
             depth = 0
             k = match.start()
             open_paren = -1
             while k >= 0:
-                ch = expr[k]
+                ch = masked[k]
                 if ch in ")]}":
                     depth += 1
                 elif ch in "([{":
@@ -2080,7 +2501,7 @@ class Translator:
             if open_paren < 0:
                 search_from = match.end()
                 continue
-            close_paren = find_matching(expr, open_paren, "(", ")")
+            close_paren = find_matching(masked, open_paren, "(", ")")
             callee = re.search(r"([A-Za-z_][\w\.]*)\s*$", expr[:open_paren])
             if not callee:
                 search_from = match.end()

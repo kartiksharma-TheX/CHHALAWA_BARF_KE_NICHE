@@ -188,7 +188,10 @@ namespace Chhalawa.Tests.EditMode
         {
             var service = Service(out var backend);
             service.Save(1, Sample(), "manual");
-            var raw = backend.ReadAllText("slot_1.sav").Replace("\"v\":1", "\"v\":99");
+            // The envelope header is `v=<schema>` (not JSON): bump it past CurrentVersion so the
+            // file looks like it came from a future build. The `"v":1` pattern this replaces never
+            // matched the `v=2` header, so the test could not fail the load it asserts on.
+            var raw = backend.ReadAllText("slot_1.sav").Replace("v=2", "v=99");
 
             backend.WriteAllTextAtomic("slot_1.sav", raw);
             backend.Delete("slot_1.sav.bak");

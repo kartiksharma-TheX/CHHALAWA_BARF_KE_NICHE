@@ -1,0 +1,8 @@
+# Gate tooling (Tools/gates + Tools/content). CI installs exactly this file:
+#   pip install -r requirements.txt
+PyYAML>=6.0          # check_assets reads the generated Unity YAML
+tree-sitter>=0.21    # G1-static syntax check (gatelib.csharp falls back to regex without it)
+tree-sitter-c-sharp>=0.21
+
+# Art pipeline only (Tools/art_pipeline, Tools/unity_assets previews) — not needed for the gates:
+#   pip install numpy noise
