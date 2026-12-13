@@ -134,7 +134,7 @@ UNITY_NAMESPACES = {
     "UnityEngine.Playables", "UnityEngine.Animations", "UnityEngine.Networking",
     "UnityEngine.Video", "UnityEngine.Tilemaps", "UnityEngine.ParticleSystemJobs",
     "UnityEditor", "UnityEditor.SceneManagement", "UnityEditor.AddressableAssets",
-    "UnityEditor.Build.Reporting",
+    "UnityEditor.Build", "UnityEditor.Build.Reporting",
     "UnityEditor.Animations", "UnityEngine.InputSystem", "UnityEngine.InputSystem.UI",
     "UnityEngine.InputSystem.Controls", "UnityEngine.Animations.Rigging",
     "UnityEngine.TestTools", "NUnit.Framework", "UnityEditor.TestTools",
