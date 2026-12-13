@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T22:54:31Z",
+  "generatedAt": "2026-12-13T23:06:30Z",
   "overall": "GREEN",
   "gates": [
     {
@@ -20,11 +20,11 @@
         "PASS G1-architecture/folders: Folder structure matches the modular assembly contract.",
         "PASS G1-architecture/layering: Assembly references respect the declared layer order.",
         "PASS G1-architecture/cycles: Assembly graph acyclic (11 assemblies).",
-        "PASS G1-architecture/references: 11 assemblies resolve against 32 manifest packages.",
+        "PASS G1-architecture/references: 11 assemblies resolve against 33 manifest packages.",
         "PASS G1-architecture/namespaces: Every C# file lives in its assembly's root namespace.",
         "PASS G1-architecture/editor-guards: Zero editor namespace leaks across 72 runtime source files (0 files legitimately use guarded editor blocks).",
         "  metric assemblies = 11",
-        "  metric packages = 32",
+        "  metric packages = 33",
         "G1-architecture: GREEN \u2014 7 pass, 0 fail, 0 warn, 0 skip"
       ]
     },
