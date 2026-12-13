@@ -62,6 +62,18 @@ jobs:
       - name: Build APK
         run: |
           IMG=unityci/editor:ubuntu-6000.3.30f1-android-4.0.0
+          echo "Pulling $IMG ..."
+          PULL_OK=1
+          for i in 1 2 3; do
+            if docker pull "$IMG" > pull.log 2>&1; then PULL_OK=0; break; fi
+            echo "pull attempt $i failed: $(tail -1 pull.log)"
+            sleep $((i * 30))
+          done
+          if [ "$PULL_OK" -ne 0 ]; then
+            echo "::error::docker pull failed after 3 attempts:"
+            tail -8 pull.log | tr '\n' '|' | cut -c1-2500 | sed 's/^/::error::pull: /'
+            exit 1
+          fi
           docker run --rm -v "$PWD":/project -w /project \
             -e UNITY_EMAIL -e UNITY_PASSWORD \
             "$IMG" bash -c '
@@ -100,12 +112,19 @@ jobs:
                 -projectPath /project \
                 -executeMethod Chhalawa.EditorTools.AndroidBuild.PerformBuild \
                 -logFile /project/Build-ci.log
-            ' 2>&1 | tail -60 | sed 's/^/::notice::docker: /'
-          RC=${PIPESTATUS[0]}
-          echo "Docker/Unity exit code: $RC"
-          if [ -f Build-ci.log ]; then
-            echo "Build-ci.log lines: $(wc -l < Build-ci.log)"
+            ' > docker-out.log 2> docker-err.log
+          RC=$?
+          head -5 docker-out.log | sed 's/^/::notice::out: /'
+          if [ "$RC" -ne 0 ]; then
+            echo "::error::docker run failed (rc=$RC). Container stdout tail:"
+            tail -8 docker-out.log | tr '\n' '|' | cut -c1-2500 | sed 's/^/::error::out: /'
+            echo "::error::Container stderr tail:"
+            tail -8 docker-err.log | tr '\n' '|' | cut -c1-2500 | sed 's/^/::error::err: /'
+          else
+            echo "Build succeeded. Builds/ contents:"
+            ls -la Builds/ 2>/dev/null | tail -5 || true
           fi
+          if [ -f Build-ci.log ]; then echo "Build-ci.log lines: $(wc -l < Build-ci.log)"; fi
           exit $RC
 
       # Job logs and artifacts are not fetchable from the sandbox (blocked
@@ -133,6 +152,9 @@ jobs:
           path: |
             Build-ci.log
             licensing-activate.log
+            docker-out.log
+            docker-err.log
+            pull.log
           if-no-files-found: ignore
 
       - name: Upload APK artifact
