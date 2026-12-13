@@ -1,6 +1,7 @@
 // Chhalawa.Platform — supported device classes, honest capability reporting, storage paths.
 using System;
 using UnityEngine;
+using Chhalawa.Core;
 
 namespace Chhalawa.Platform
 {

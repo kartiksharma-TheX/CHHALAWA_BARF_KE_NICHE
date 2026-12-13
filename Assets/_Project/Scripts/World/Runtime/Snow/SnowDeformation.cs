@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using Chhalawa.Core;
 using UnityEngine;
+using Chhalawa.World.Weather;
 
 namespace Chhalawa.World.Snow
 {

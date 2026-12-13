@@ -75,11 +75,12 @@ namespace Chhalawa.Audio
             SetBusVolume(AudioBus.UI, settings.sfxVolume);
 
             AudioListener.volume = 1f;
-            AudioSettings.GetConfiguration();
             if (settings.spatialAudio)
             {
+                // The spatializer plugin itself is a project-level Audio setting
+                // (AudioManager.asset); AudioConfiguration has no runtime field for
+                // it and SetSpatializerPluginName is editor-only.
                 var config = AudioSettings.GetConfiguration();
-                config.spatializerPlugin = 0; // platform default → HRTF where available
                 config.dspBufferSize = 512;
                 AudioSettings.Reset(config);
             }
