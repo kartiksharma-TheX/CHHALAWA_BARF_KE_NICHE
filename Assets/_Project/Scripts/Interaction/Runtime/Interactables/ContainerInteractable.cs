@@ -63,7 +63,7 @@ namespace Chhalawa.Interaction.Interactables
         public event Action<ContainerInteractable, bool> Opened;
 
         public string SaveKey => $"container.{interactionId}";
-        public string CaptureState() => $"{(_locked ? 1 : 0)}|{(_contentsTaken ? 1 : 0)}|{IsOpen && Progress > 0.99f ? 1 : 0}";
+        public string CaptureState() => $"{(_locked ? 1 : 0)}|{(_contentsTaken ? 1 : 0)}|{(IsOpen && Progress > 0.99f ? 1 : 0)}";
 
         public void RestoreState(string state)
         {
