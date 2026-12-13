@@ -37,7 +37,7 @@ jobs:
       # The Unity 6 Android editor image is ~9 GB compressed; the runner only
       # has ~14 GB free by default. GameCI recommends this for Android builds.
       - name: Free disk space
-        uses: jlumbroso/free-disk-space@v1
+        uses: jlumbroso/free-disk-space@v1.3.1
         with:
           tool-cache: false
           large-packages: false
