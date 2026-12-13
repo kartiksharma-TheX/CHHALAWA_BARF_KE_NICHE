@@ -48,11 +48,21 @@ namespace Chhalawa.EditorTools
             }
             GraphicsSettings.defaultRenderPipeline = androidUrp;
 
-            if (!EditorUserBuildSettings.SwitchActiveBuildTarget(
-                    BuildTargetGroup.Android, BuildTarget.Android))
+            // Switching the active target mid-method triggers a domain reload that
+            // silently aborts the build in batchmode. The workflow passes
+            // `-buildTarget android` so the switch already happened at startup;
+            // the guard keeps local menu use safe too.
+            if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.Android)
             {
-                Fail("could not switch the active build target to Android "
- + "(is the Android Build Support module installed?)");
+                if (!EditorUserBuildSettings.SwitchActiveBuildTarget(
+                        BuildTargetGroup.Android, BuildTarget.Android))
+                {
+                    Fail("could not switch the active build target to Android "
+                         + "(is the Android Build Support module installed?)");
+                    return;
+                }
+                Fail("active build target was not Android - re-run with -buildTarget android "
+                     + "so the switch happens before the build method starts");
                 return;
             }
 
