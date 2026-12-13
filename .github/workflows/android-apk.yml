@@ -142,9 +142,12 @@ jobs:
         run: |
           if [ -f Build-ci.log ]; then
             echo "::error::Build-ci.log ($(wc -l < Build-ci.log) lines); error-CS count: $(grep -c 'error CS' Build-ci.log || true)"
-            echo "::error::phases: $(grep -nE 'Compilation|Building Player|BuildPlayer|IL2CPP|BuildReport|Exiting batchmode|Unhandled|\[Build\]|Aborting|Reloading assemblies' Build-ci.log | tail -10 | tr '\n' '|' | cut -c1-1800)"
-            tail -30 Build-ci.log | tr -cd '\11\12\15\40-\176' | tr '\n' '|' | cut -c1-3400 | sed 's/^/::error::log-tail: /'
-            echo "::error::disk: $(df -h / | tail -1 | tr -s ' ') | mem: $(free -m | sed -n 2p | tr -s ' ')"
+            grep "error CS" Build-ci.log | sort -u | head -10 | sed 's/^/::error::E: /'
+            grep "Script Compilation Error for" Build-ci.log | tail -5 | sed 's/^/::error::ASM: /'
+            RSP=$(ls Library/Bee/artifacts/*.dag/Chhalawa.EditorTools.rsp 2>/dev/null | head -1)
+            echo "::error::rsp-nav: $(grep -c 'AI.Navigation' $RSP 2>/dev/null || echo nofile) | pkg-nav: $(ls Library/PackageCache 2>/dev/null | grep -ci nav)"
+            echo "::error::phases: $(grep -nE 'Building Player|BuildPlayer|IL2CPP|BuildReport|Exiting batchmode|Unhandled|\[Build\]|Aborting|Reloading assemblies|SwitchActiveBuildTarget' Build-ci.log | tail -8 | tr '\n' '|' | cut -c1-1400)"
+            tail -25 Build-ci.log | tr -cd '\11\12\15\40-\176' | tr '\n' '|' | cut -c1-3000 | sed 's/^/::error::log-tail: /'
           else
             echo "::error::No Build-ci.log was produced. Package diagnostics:"
             echo "::error::PackageCache nav: $(ls Library/PackageCache 2>/dev/null | grep -i 'ai.nav' | tr '\n' ' ' | cut -c1-300)"
