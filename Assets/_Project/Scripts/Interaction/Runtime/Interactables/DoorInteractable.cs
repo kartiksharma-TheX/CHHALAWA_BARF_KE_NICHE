@@ -123,7 +123,7 @@ namespace Chhalawa.Interaction.Interactables
                 maximumForce = 4000f
             };
             _joint.targetAngularVelocity = Vector3.zero;
-            _joint.rotationDriveMode = RotationDriveMode.YZOnly;
+            _joint.rotationDriveMode = RotationDriveMode.XYAndZ; // per-axis drives (X locked, YZ driven); enum is XYAndZ/Slerp
         }
 
         public InteractionPrompt GetPrompt(InteractionContext context)
