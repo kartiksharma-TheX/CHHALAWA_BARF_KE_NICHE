@@ -457,6 +457,8 @@ def urp_renderer_asset(name: str) -> str:
   m_Script: {{fileID: 11500000, guid: {URP_RENDERER_SCRIPT_GUID}, type: 3}}
   m_Name: {name}
   m_EditorClassIdentifier: 
+  m_RendererFeatures: []
+  m_RendererFeatureMap: []
   debugShaders:
     m_ObjectHideFlags: 0
     m_CorrespondingSourceObject: {{fileID: 0}}
