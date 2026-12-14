@@ -19,7 +19,7 @@ jobs:
   build:
     name: Build APK (Unity 6, Android 10+)
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 360
     steps:
       - name: Preflight - license secrets present?
         env:
@@ -138,7 +138,7 @@ jobs:
       # Job logs and artifacts are not fetchable from the sandbox (blocked
       # hosts), so turn failures into check-run annotations, which are.
       - name: Surface failure as annotations
-        if: failure()
+        if: failure() || cancelled()
         run: |
           if [ -f Build-ci.log ]; then
             echo "::error::Build-ci.log ($(wc -l < Build-ci.log) lines); error-CS count: $(grep -c 'error CS' Build-ci.log || true)"
@@ -162,7 +162,7 @@ jobs:
           fi
 
       - name: Upload diagnostics
-        if: failure()
+        if: failure() || cancelled()
         uses: actions/upload-artifact@v4
         with:
           name: build-diagnostics
