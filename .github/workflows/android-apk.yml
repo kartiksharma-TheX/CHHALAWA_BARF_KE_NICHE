@@ -19,7 +19,7 @@ jobs:
   build:
     name: Build APK (Unity 6, Android 10+)
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 180
     steps:
       - name: Preflight - license secrets present?
         env:
@@ -115,9 +115,6 @@ jobs:
               grep -E "Seat ID|ASSIGN_SEAT|Status:" "$ACT" | tail -4
               unity-editor -batchmode -nographics -quit \
                 -buildTarget android \
-                -projectPath /project \
-                -logFile /project/Import-ci.log || exit $?
-              unity-editor -batchmode -nographics -quit \
                 -projectPath /project \
                 -executeMethod Chhalawa.EditorTools.AndroidBuild.PerformBuild \
                 -logFile /project/Build-ci.log
