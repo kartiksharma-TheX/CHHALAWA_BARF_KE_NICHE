@@ -135,6 +135,7 @@ PACKAGE_SCRIPT_GUIDS = {
     "97c23e3b12dc18c42a140437e53d3951",  # Tonemapping.cs
     "66f335fb1ffd8684294ad653bf1c7564",  # ColorAdjustments.cs
     "29fa0085f50d5e54f8144f766051a691",  # FilmGrain.cs
+    "cf852408f2e174538bcd9b7fda1c5ae7",  # URP package debugReplacementPS shader
 }
 
 

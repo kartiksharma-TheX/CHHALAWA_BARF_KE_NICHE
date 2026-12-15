@@ -164,9 +164,10 @@ jobs:
           fi
           if [ -f Build-ci.log ]; then
             echo "::error::Build-ci.log ($(wc -l < Build-ci.log) lines); error-CS count: $(grep -c 'error CS' Build-ci.log || true)"
-            grep "RENDERERDIAG" Build-ci.log | head -14 | sed 's/^/::error::RD: /'
-            grep "error CS" Build-ci.log | sort -u | head -10 | sed 's/^/::error::E: /'
-            grep "Script Compilation Error for" Build-ci.log | tail -5 | sed 's/^/::error::ASM: /'
+            grep "RENDERERDIAG" Build-ci.log | head -10 | sed 's/^/::error::RD: /' || true
+            grep -E "URP_Chhalawa|Failed to import|Broken text PPtr|doesn't have a valid|Import Error" Build-ci.log | head -6 | sed 's/^/::error::IMP: /' || true
+            grep "error CS" Build-ci.log | sort -u | head -10 | sed 's/^/::error::E: /' || true
+            grep "Script Compilation Error for" Build-ci.log | tail -5 | sed 's/^/::error::ASM: /' || true
             RSP=$(ls Library/Bee/artifacts/*.dag/Chhalawa.EditorTools.rsp 2>/dev/null | head -1)
             echo "::error::rsp-nav: $(grep -c 'AI.Navigation' $RSP 2>/dev/null || echo nofile) | pkg-nav: $(ls Library/PackageCache 2>/dev/null | grep -ci nav)"
             echo "::error::refdll-nav: $(grep -ac NavMeshSurface Library/Bee/artifacts/*.dag/Unity.AI.Navigation.ref.dll 2>/dev/null | tr '\n' ' ') | scriptassm-nav: $(grep -ac NavMeshSurface Library/ScriptAssemblies/Unity.AI.Navigation.dll 2>/dev/null || echo missing)"

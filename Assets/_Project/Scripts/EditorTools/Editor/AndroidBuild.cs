@@ -137,8 +137,19 @@ namespace Chhalawa.EditorTools
                     var entry = listProp.GetArrayElementAtIndex(i).objectReferenceValue;
                     if (entry == null)
                     {
-                        Debug.Log("[Build] RENDERERDIAG " + path + "[" + i + "]=MISSING-REFERENCE");
-                        continue;
+                        // Self-heal: rebind by our naming convention (X.asset ->
+                        // X_Renderer.asset). Also reports whether the renderer
+                        // asset itself even imports (load=False means it does not).
+                        string expected = path.Substring(0, path.Length - ".asset".Length)
+                            + "_Renderer.asset";
+                        var rebound = AssetDatabase.LoadAssetAtPath<ScriptableRendererData>(expected);
+                        Debug.Log("[Build] RENDERERDIAG " + path + "[" + i
+                            + "]=MISSING-REFERENCE rebind=" + expected
+                            + " load=" + (rebound != null));
+                        if (rebound == null) continue;
+                        listProp.GetArrayElementAtIndex(i).objectReferenceValue = rebound;
+                        rpSo.ApplyModifiedPropertiesWithoutUndo();
+                        entry = rebound;
                     }
                     var data = entry as ScriptableRendererData;
                     bool nullList = data == null || data.rendererFeatures == null;
