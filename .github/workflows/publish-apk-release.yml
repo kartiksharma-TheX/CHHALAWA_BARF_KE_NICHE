@@ -45,10 +45,17 @@ jobs:
           set -euo pipefail
           mkdir -p publish
           gh run download "$RUN_ID" -R "$GITHUB_REPOSITORY" -n chhalawa-barf-ke-niche-apk -D publish
-          unzip -o -q publish/*.zip -d publish/apk
-          APK=$(find publish/apk -name '*.apk' | head -1)
+          # gh run download may extract the zip itself; handle both shapes.
+          APK=$(find publish -name '*.apk' -type f | head -1)
           if [ -z "$APK" ]; then
-            echo "::error::No .apk inside the artifact zip."
+            ZIP=$(find publish -name '*.zip' -type f | head -1)
+            if [ -n "$ZIP" ]; then
+              unzip -o -q "$ZIP" -d publish/apk
+              APK=$(find publish/apk -name '*.apk' -type f | head -1)
+            fi
+          fi
+          if [ -z "$APK" ]; then
+            echo "::error::No .apk inside the artifact."
             find publish -maxdepth 3 | sed 's/^/::error::artifact: /'
             exit 1
           fi
