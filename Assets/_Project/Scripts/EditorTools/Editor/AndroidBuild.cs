@@ -17,6 +17,7 @@ using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 
 namespace Chhalawa.EditorTools
 {
@@ -87,6 +88,8 @@ namespace Chhalawa.EditorTools
                 options = BuildOptions.None,
             };
 
+            RepairNullRendererFeatureLists();
+
             var report = BuildPipeline.BuildPlayer(options);
             var summary = report.summary;
             if (summary.result == BuildResult.Succeeded)
@@ -103,6 +106,67 @@ namespace Chhalawa.EditorTools
             {
                 Fail($"build {summary.result}: {summary.totalErrors} error(s), "
  + $"{summary.totalWarnings} warning(s) — see the Editor log");
+            }
+        }
+
+        // URP 17.3's ScreenSpaceAmbientOcclusionPersistentResourcesStripper runs
+        // during BuildPlayer (via GraphicsSettings OnBeforeSerialize) and does
+        // `foreach (rendererFeature in rendererData.rendererFeatures)` at
+        // ScreenSpaceAmbientOcclusionStripper.cs:52. A null list throws there and
+        // the exception wedges the batch process instead of failing the build.
+        // Walk every pipeline asset the stripper can see: log its view
+        // (RENDERERDIAG lines surface through the workflow's failure handler)
+        // and repair a null feature list by writing an explicit empty list.
+        static void RepairNullRendererFeatureLists()
+        {
+            string[] guids = AssetDatabase.FindAssets("t:UniversalRenderPipelineAsset");
+            Debug.Log("[Build] RENDERERDIAG pipeline-count=" + guids.Length
+                + " default=" + GraphicsSettings.defaultRenderPipeline);
+            foreach (string guid in guids)
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                var rp = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(path);
+                if (rp == null) continue;
+                var rpSo = new SerializedObject(rp);
+                SerializedProperty listProp = rpSo.FindProperty("m_RendererDataList");
+                int size = (listProp != null && listProp.isArray) ? listProp.arraySize : -1;
+                Debug.Log("[Build] RENDERERDIAG pipeline=" + path + " list-size=" + size);
+                if (listProp == null || !listProp.isArray) continue;
+                for (int i = 0; i < listProp.arraySize; i++)
+                {
+                    var entry = listProp.GetArrayElementAtIndex(i).objectReferenceValue;
+                    if (entry == null)
+                    {
+                        Debug.Log("[Build] RENDERERDIAG " + path + "[" + i + "]=MISSING-REFERENCE");
+                        continue;
+                    }
+                    var data = entry as ScriptableRendererData;
+                    bool nullList = data == null || data.rendererFeatures == null;
+                    int count = (data != null && data.rendererFeatures != null)
+                        ? data.rendererFeatures.Count : -1;
+                    Debug.Log("[Build] RENDERERDIAG " + path + "[" + i + "]=" + entry.name
+                        + " type=" + entry.GetType().Name
+                        + " features-null=" + nullList + " count=" + count);
+                    if (data == null || data.rendererFeatures != null) continue;
+                    var dataSo = new SerializedObject(entry);
+                    SerializedProperty feats = dataSo.FindProperty("m_RendererFeatures");
+                    if (feats == null || !feats.isArray)
+                    {
+                        Debug.Log("[Build] RENDERERDIAG repair-failed: no m_RendererFeatures on "
+                            + entry.name);
+                        continue;
+                    }
+                    // Force a write so the asset ends up with an explicit empty list.
+                    feats.arraySize = 1;
+                    dataSo.ApplyModifiedPropertiesWithoutUndo();
+                    dataSo.Update();
+                    feats = dataSo.FindProperty("m_RendererFeatures");
+                    feats.DeleteArrayElementAtIndex(0);
+                    dataSo.ApplyModifiedPropertiesWithoutUndo();
+                    AssetDatabase.SaveAssets();
+                    Debug.Log("[Build] RENDERERDIAG repaired " + entry.name
+                        + " features-null-now=" + (data.rendererFeatures == null));
+                }
             }
         }
 

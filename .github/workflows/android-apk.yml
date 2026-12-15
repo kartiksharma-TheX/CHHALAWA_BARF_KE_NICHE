@@ -79,6 +79,7 @@ jobs:
           fi
           echo "::notice::checkpoint: docker run starting"
           set +e
+          : > build-heartbeat.log
           docker run --rm -v "$PWD":/project -w /project \
             -e UNITY_EMAIL -e UNITY_PASSWORD \
             "$IMG" bash -c '
@@ -118,7 +119,24 @@ jobs:
                 -projectPath /project \
                 -executeMethod Chhalawa.EditorTools.AndroidBuild.PerformBuild \
                 -logFile /project/Build-ci.log
-            ' > docker-out.log 2> docker-err.log
+            ' > docker-out.log 2> docker-err.log &
+          DPID=$!
+          HB=0
+          while kill -0 "$DPID" 2>/dev/null; do
+            sleep 60
+            HB=$((HB + 60))
+            {
+              printf '%s +%dmin | ' "$(date -u +%H:%M:%S)" $((HB / 60))
+              tail -c 200 Build-ci.log 2>/dev/null | tr '\n' ' '
+              printf '\n'
+            } >> build-heartbeat.log
+            case $HB in
+              1800|3600|5400|7200|10800|14400|18000)
+                echo "::notice::build alive $((HB / 60))min: $(tail -c 150 Build-ci.log 2>/dev/null | tr '\n' ' ' | cut -c1-130)"
+                ;;
+            esac
+          done
+          wait "$DPID"
           RC=$?
           set -e
           echo "::notice::checkpoint: docker run rc=$RC"
@@ -140,8 +158,13 @@ jobs:
       - name: Surface failure as annotations
         if: failure() || cancelled()
         run: |
+          if [ -f build-heartbeat.log ]; then
+            echo "::error::build heartbeat (last 8):"
+            tail -8 build-heartbeat.log | tr '\n' '|' | cut -c1-2800 | sed 's/^/::error::hb: /'
+          fi
           if [ -f Build-ci.log ]; then
             echo "::error::Build-ci.log ($(wc -l < Build-ci.log) lines); error-CS count: $(grep -c 'error CS' Build-ci.log || true)"
+            grep "RENDERERDIAG" Build-ci.log | head -14 | sed 's/^/::error::RD: /'
             grep "error CS" Build-ci.log | sort -u | head -10 | sed 's/^/::error::E: /'
             grep "Script Compilation Error for" Build-ci.log | tail -5 | sed 's/^/::error::ASM: /'
             RSP=$(ls Library/Bee/artifacts/*.dag/Chhalawa.EditorTools.rsp 2>/dev/null | head -1)
@@ -173,7 +196,16 @@ jobs:
             docker-out.log
             docker-err.log
             pull.log
+            build-heartbeat.log
           if-no-files-found: ignore
+
+      - name: Save Unity Library cache (non-success runs)
+        if: failure() || cancelled()
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: Library
+          key: Library-android-v2-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
