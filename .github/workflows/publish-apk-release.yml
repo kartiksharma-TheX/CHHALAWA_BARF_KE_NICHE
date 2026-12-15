@@ -4,12 +4,13 @@ name: Publish APK Release
 # it as a GitHub Release asset, so phones can install straight from a stable
 # releases/download link (the raw Actions artifact URL lives behind the
 # Actions UI and is awkward on mobile).
-workflow_dispatch:
-  inputs:
-    run_id:
-      description: "Build run to publish (empty = latest successful Build Android APK run)"
-      required: false
-      default: ""
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Build run to publish (empty = latest successful Build Android APK run)"
+        required: false
+        default: ""
 
 permissions:
   contents: write
