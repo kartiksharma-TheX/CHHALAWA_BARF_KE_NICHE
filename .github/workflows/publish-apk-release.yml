@@ -1,0 +1,72 @@
+name: Publish APK Release
+
+# Takes the APK artifact of a successful Build Android APK run and publishes
+# it as a GitHub Release asset, so phones can install straight from a stable
+# releases/download link (the raw Actions artifact URL lives behind the
+# Actions UI and is awkward on mobile).
+workflow_dispatch:
+  inputs:
+    run_id:
+      description: "Build run to publish (empty = latest successful Build Android APK run)"
+      required: false
+      default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Resolve run id
+        id: resolve
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          INPUT_RUN_ID: ${{ inputs.run_id }}
+        run: |
+          set -euo pipefail
+          RID="${INPUT_RUN_ID}"
+          if [ -z "$RID" ]; then
+            RID=$(gh run list -R "$GITHUB_REPOSITORY" -w "Build Android APK" --status success --limit 1 --json databaseId --jq '.[0].databaseId')
+          fi
+          if [ -z "$RID" ] || [ "$RID" = "null" ]; then
+            echo "::error::No successful Build Android APK run found to publish."
+            exit 1
+          fi
+          echo "Using run $RID"
+          echo "run_id=$RID" >> "$GITHUB_OUTPUT"
+
+      - name: Download APK artifact
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_ID: ${{ steps.resolve.outputs.run_id }}
+        run: |
+          set -euo pipefail
+          mkdir -p publish
+          gh run download "$RUN_ID" -R "$GITHUB_REPOSITORY" -n chhalawa-barf-ke-niche-apk -D publish
+          unzip -o -q publish/*.zip -d publish/apk
+          APK=$(find publish/apk -name '*.apk' | head -1)
+          if [ -z "$APK" ]; then
+            echo "::error::No .apk inside the artifact zip."
+            find publish -maxdepth 3 | sed 's/^/::error::artifact: /'
+            exit 1
+          fi
+          echo "APK: $APK ($(stat -c%s "$APK") bytes)"
+          cp "$APK" chhalawa-barf-ke-niche.apk
+
+      - name: Create or update release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_ID: ${{ steps.resolve.outputs.run_id }}
+        run: |
+          set -euo pipefail
+          NOTES="Android 10+ (API 29) build from Actions run ${RUN_ID}. Open in a phone browser, download, allow unknown sources, install."
+          if gh release view apk-latest -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload apk-latest chhalawa-barf-ke-niche.apk --clobber -R "$GITHUB_REPOSITORY"
+            gh release edit apk-latest --notes "$NOTES" -R "$GITHUB_REPOSITORY"
+          else
+            gh release create apk-latest chhalawa-barf-ke-niche.apk \
+              --title "Chhalawa Barf Ke Niche - Android APK" \
+              --notes "$NOTES" --latest -R "$GITHUB_REPOSITORY"
+          fi
+          echo "::notice::Release published: $(gh release view apk-latest -R "$GITHUB_REPOSITORY" --json url --jq .url)"
