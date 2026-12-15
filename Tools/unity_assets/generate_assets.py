@@ -460,11 +460,7 @@ def urp_renderer_asset(name: str) -> str:
   m_RendererFeatures: []
   m_RendererFeatureMap: []
   debugShaders:
-    m_ObjectHideFlags: 0
-    m_CorrespondingSourceObject: {{fileID: 0}}
-    m_PrefabInstance: {{fileID: 0}}
-    m_PrefabAsset: {{fileID: 0}}
-    m_Shader: {{fileID: 0}}
+    debugReplacementPS: {{fileID: 4800000, guid: cf852408f2e174538bcd9b7fda1c5ae7, type: 3}}
   m_RenderingMode: 0
   m_DepthPrimingMode: 0
   m_CopyDepthMode: 1
@@ -608,7 +604,6 @@ def zone_scene(layout: dict, registry_guid: str, builder_script_guid: str, trigg
   serializedVersion: 6
   m_Component:
   - component: {{fileID: {root_tf}}}
-  - component: {{fileID: {content_tf}}}
   - component: {{fileID: {new()}}}
   m_Layer: 0
   m_Name: {layout['zoneId']}
@@ -633,6 +628,20 @@ def zone_scene(layout: dict, registry_guid: str, builder_script_guid: str, trigg
   - {{fileID: {volume_tf}}}
   m_Father: {{fileID: 0}}
   m_LocalEulerAnglesHint: {{x: 0, y: 0, z: 0}}"""))
+    docs.append(doc(CLASS_GAMEOBJECT, content_go, f"""  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {{fileID: 0}}
+  m_PrefabInstance: {{fileID: 0}}
+  m_PrefabAsset: {{fileID: 0}}
+  serializedVersion: 6
+  m_Component:
+  - component: {{fileID: {content_tf}}}
+  m_Layer: 0
+  m_Name: Content
+  m_TagString: Untagged
+  m_Icon: {{fileID: 0}}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1"""))
     docs.append(doc(CLASS_TRANSFORM, content_tf, f"""  m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {{fileID: 0}}
   m_PrefabInstance: {{fileID: 0}}
